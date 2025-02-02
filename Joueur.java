@@ -8,7 +8,7 @@ public class Joueur {
     public Joueur(){
         this.score=0;
         this.didAnnouceTamalou=false;
-        this.main= new ArrayList<Carte>(4);
+        this.main= new ArrayList<Carte>();
     }
 
     public void setScore(int score){
