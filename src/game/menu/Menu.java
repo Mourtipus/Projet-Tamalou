@@ -1,9 +1,12 @@
+package game.menu;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
+import game.music_de_fond.Musique;
 
 public class Menu extends JPanel {
 

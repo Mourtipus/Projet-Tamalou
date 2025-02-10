@@ -1,7 +1,12 @@
+package game;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import game.carte.*;
+import game.view.CarteVue;
+
 
 public class Game {
     public static void main(String[] args) {
@@ -10,8 +15,8 @@ public class Game {
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLayout(new FlowLayout());
 
-            Carte carte1 = new Carte(Carte.Couleur.COEUR, Carte.Type.AS);
-            Carte carte2 = new Carte(Carte.Couleur.PIQUE, Carte.Type.ROI);
+            Carte carte1 = new Carte(Couleur.COEUR, Type.AS);
+            Carte carte2 = new Carte(Couleur.PIQUE, Type.ROI);
 
             CarteVue vue1 = new CarteVue(carte1);
             CarteVue vue2 = new CarteVue(carte2);
@@ -37,3 +42,4 @@ public class Game {
         });
     }
 }
+

@@ -1,3 +1,6 @@
+package game.view;
+import game.carte.Carte;
+
 import javax.swing.*;
 import java.awt.*;
 import java.io.File;
