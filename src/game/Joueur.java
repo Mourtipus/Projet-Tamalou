@@ -1,7 +1,6 @@
 package game;
 
 import game.carte.Carte;
-
 import java.util.ArrayList;
 
 public class Joueur {
@@ -18,4 +17,15 @@ public class Joueur {
     public void addCarte(Carte carte){
         this.main.add(carte);
     }
+
+    public void calcScore(){    //calcule le score du joueur
+        for (Carte elem : this.main) {
+            this.score+=Carte.determineValue(elem.getCouleur(), elem.getType());
+        }
+    }
+
+    public int getScore(){
+        return this.score;
+    }
+
 }

@@ -1,9 +1,6 @@
 package game;
 
 import game.carte.Carte;
-import game.carte.Couleur;
-import game.carte.Type;
-
 import java.util.ArrayList;
 
 public class Manche {
@@ -32,6 +29,17 @@ public class Manche {
     }             //comme une vrai distribution de cartes en rond
    }
   }
+ }
+
+ public Joueur calcScoreJoueur(ArrayList<Joueur> j){ //calcule les scores des joueurs et 
+    Joueur perdant=j.getFirst();    //renvoi le joueur avec le score le plus élevé
+    for (Joueur elem : j) {
+        elem.calcScore();
+        if(elem.getScore()>perdant.getScore()){
+            perdant=elem;
+        }
+    }
+    return perdant;
  }
 
 }
