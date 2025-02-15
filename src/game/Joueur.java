@@ -64,5 +64,32 @@ public class Joueur {
             carteDefaussee.activerEffet(this, deck);
         }
     */
+
+    public boolean brulerCarte(Deck deck, int indexCarte, boolean dejaBruler) {
+        if (!dejaBruler) {
+            Carte carteBrulee = mainJoueur.get(indexCarte); 
+            Carte carteDefausse = deck.voirDerniereCarteDefausse(); 
+        
+            if (carteDefausse != null && carteBrulee.getValeur() == carteDefausse.getValeur()) {
+                mainJoueur.remove(indexCarte); 
+                deck.ajouterCarteDefausse(carteBrulee); 
+                return true; 
+            }
+            else{
+                this.mainJoueur.add(deck.piocher());
+                //on ajoute une nouvelle carte dans la main du joueur
+            }
+        }
+    
+    
+        return false;
+    }
+    
+
+    
+
+    public void resetTamalou() {
+        this.didAnnounceTamalou = false;
+    }
     
 }
