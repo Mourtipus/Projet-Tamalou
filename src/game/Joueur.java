@@ -26,4 +26,12 @@ public class Joueur {
     public boolean aAnnonceTamalou() {
         return this.didAnnounceTamalou;
     }
+
+    public void ajouterCarte(Carte carte) {
+        if (mainJoueur.size() < 4) {
+            mainJoueur.add(carte);
+        }
+    }
+
+    
 }
