@@ -7,15 +7,15 @@ import java.util.ArrayList;
 public class Joueur {
     private int score;
     private boolean didAnnouceTamalou;
-    private ArrayList<Carte> main; //a changer l'attribut car 'main' est ambigue // mainJoueur ?
+    private ArrayList<Carte> mainJoueur;
 
     public Joueur() {
         this.score = 0;
         this.didAnnouceTamalou = false;
-        this.main = new ArrayList<>();
+        this.mainJoueur = new ArrayList<>(4);
     }
 
     public void addCarte(Carte carte){
-        this.main.add(carte);
+        this.mainJoueur.add(carte);
     }
 }
