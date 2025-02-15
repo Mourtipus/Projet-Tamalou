@@ -6,16 +6,24 @@ import java.util.ArrayList;
 
 public class Joueur {
     private int score;
-    private boolean didAnnouceTamalou;
+    private boolean didAnnounceTamalou;
     private ArrayList<Carte> mainJoueur;
 
     public Joueur() {
         this.score = 0;
-        this.didAnnouceTamalou = false;
+        this.didAnnounceTamalou = false;
         this.mainJoueur = new ArrayList<>(4);
     }
 
     public void addCarte(Carte carte){
         this.mainJoueur.add(carte);
+    }
+
+    public void annoncerTamalou() {
+        this.didAnnounceTamalou = true;
+    }
+
+    public boolean aAnnonceTamalou() {
+        return this.didAnnounceTamalou;
     }
 }
