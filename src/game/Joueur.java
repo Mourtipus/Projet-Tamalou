@@ -33,5 +33,13 @@ public class Joueur {
         }
     }
 
+    public Carte piocherCarte(Deck deck, int choixPiocheOuDefausse) {
+        if (choixPiocheOuDefausse == 1) {
+            return deck.piocher(); 
+        } else if (choixPiocheOuDefausse == 2) {
+            return deck.recupererDerniereCarteDefausse(); 
+        }
+        return null;
+    }
     
 }
