@@ -41,5 +41,28 @@ public class Joueur {
         }
         return null;
     }
+
+    public void gererAction(Deck deck, Carte piochee, int action, int indexCarteEchange) {
+        if (action == 1) {  
+            echangerCarte(deck, piochee, indexCarteEchange);
+        } else {  
+            defausserCarte(deck, piochee);
+        }
+    }
+
+    public void echangerCarte(Deck deck, Carte piochee, int indexCarteEchange) {
+        Carte carteRemplacee = mainJoueur.set(indexCarteEchange, piochee);
+        deck.ajouterCarteDefausse(carteRemplacee);  
+    }
+
+    public void defausserCarte(Deck deck, Carte piochee) {
+        deck.ajouterCarteDefausse(piochee); 
+    }
+
+    /*  defausserCarte(Deck deck, Carte piochee, boolean effet) 
+     if (a activer effet boolean et que il y a un effet dans la carte) {
+            carteDefaussee.activerEffet(this, deck);
+        }
+    */
     
 }
