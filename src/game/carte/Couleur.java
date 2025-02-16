@@ -1,9 +1,8 @@
 package game.carte;
 
-public enum Couleur{
+public enum Couleur {
     PIQUE,
     TREFLE,
     COEUR,
     CARREAU
 }
-
