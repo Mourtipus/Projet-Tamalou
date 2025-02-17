@@ -7,7 +7,6 @@ import java.awt.event.MouseEvent;
 import game.carte.*;
 import game.view.CarteVue;
 
-
 public class Game {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -42,4 +41,3 @@ public class Game {
         });
     }
 }
-
