@@ -2,42 +2,43 @@ package game;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-import game.carte.*;
+import game.carte.Carte;
+import game.carte.Couleur;
+import game.carte.Type;
 import game.view.CarteVue;
 
 public class Game {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Test des Cartes");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setLayout(new FlowLayout());
+            // Création du joueur et du plateau
+            Joueur joueur = new Joueur();
+            Plateau plateau = new Plateau(800, 600);
 
-            Carte carte1 = new Carte(Couleur.COEUR, Type.AS);
-            Carte carte2 = new Carte(Couleur.PIQUE, Type.ROI);
+            // Fenêtre principale
+            JFrame fenetre = new JFrame("Jeu de Cartes");
+            fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            fenetre.setLayout(new BorderLayout());
 
-            CarteVue vue1 = new CarteVue(carte1);
-            CarteVue vue2 = new CarteVue(carte2);
-
-            // Ajouter un clic pour retourner les cartes
-            vue1.addMouseListener(new java.awt.event.MouseAdapter() {
-                public void mouseClicked(java.awt.event.MouseEvent evt) {
-                    vue1.retournerCarte();
+            Deck deck = new Deck(52);
+            for (Couleur couleur : Couleur.values()) { // On utilise Couleur directement
+                for (Type type : Type.values()) { // On utilise Type directement
+                    deck.ajouterCartePioche(new Carte(couleur, type));
                 }
-            });
-
-            vue2.addMouseListener(new java.awt.event.MouseAdapter() {
-                public void mouseClicked(java.awt.event.MouseEvent evt) {
-                    vue2.retournerCarte();
+            }
+            deck.melangerPioche();
+            for (int i = 0; i < 4; i++) {
+                if (!deck.piocheEstVide()) {
+                    joueur.ajouterCarte(deck.piocher());
                 }
-            });
+            }
 
-            frame.add(vue1);
-            frame.add(vue2);
-
-            frame.pack();
-            frame.setVisible(true);
+            // Création du plateau graphique
+            PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, deck);
+            fenetre.add(plateauGraphique, BorderLayout.CENTER);
+            fenetre.setUndecorated(true);
+            fenetre.pack();
+            fenetre.setLocationRelativeTo(null);
+            fenetre.setVisible(true);
         });
     }
 }

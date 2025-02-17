@@ -148,4 +148,8 @@ public class Joueur {
         }
     }
 
+    public ArrayList<Carte> getMain() {
+        return mainJoueur;
+    }
+
 }
