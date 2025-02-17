@@ -131,15 +131,17 @@ public class PlateauGraphique extends JPanel {
 
     @Override
     protected void paintComponent(Graphics g) {
-        super.paintComponent(g);
-        g.setColor(Color.GRAY);
-        g.fillRect(0, 0, getWidth(), getHeight());
-        int margin = 25;
-        int tableX = margin;
-        int tableY = margin;
-        int tableWidth = getWidth() - 2 * margin;
-        int tableHeight = getHeight() - 2 * margin;
-        g.drawImage(tapisImage, tableX, tableY, tableWidth, tableHeight, this);
+        super.paintComponent(g); // Appel à super pour que le composant soit bien dessiné
+        // Ne pas dessiner de fond gris
+        // g.setColor(Color.GRAY); // Cette ligne est supprimée
+        // g.fillRect(0, 0, getWidth(), getHeight()); // Cette ligne est supprimée
+
+        // Redimensionner l'image pour qu'elle prenne toute la taille du composant
+        int width = getWidth();
+        int height = getHeight();
+
+        // Dessiner l'image de fond
+        g.drawImage(tapisImage, 0, 0, width, height, this);
     }
 
     // Méthode pour gérer la pioche d'une carte
