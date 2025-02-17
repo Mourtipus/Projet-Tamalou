@@ -18,4 +18,21 @@ public class Joueur {
     public void addCarte(Carte carte){
         this.main.add(carte);
     }
+
+    public int getScore() {
+        return score;
+    }
+
+    public boolean isDidAnnouceTamalou() {
+        return didAnnouceTamalou;
+    }
+
+    public ArrayList<Carte> getMain() {
+        return main;
+    }
+
+    //cette fonction complete une autre fontion dans Manche, celle-ci en elle meme est insuffisante
+    public void announceTamalou(){
+        this.didAnnouceTamalou = true;
+    }
 }
