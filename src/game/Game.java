@@ -35,7 +35,7 @@ public class Game {
             // Création du plateau graphique
             PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, deck);
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
-
+            fenetre.setUndecorated(true);
             fenetre.pack();
             fenetre.setLocationRelativeTo(null);
             fenetre.setVisible(true);

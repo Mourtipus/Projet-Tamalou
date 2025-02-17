@@ -3,14 +3,13 @@ package game;
 import game.carte.Carte;
 import game.view.*;
 
-
-
-
 import javax.swing.*;
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 public class PlateauGraphique extends JPanel {
     private Plateau plateau;
@@ -19,11 +18,20 @@ public class PlateauGraphique extends JPanel {
     private Deck deck;
     private JLabel piocheLabel;
     private JLabel compteurLabel;
+    private JPanel vueCartePiochéePanel;
+    private JLabel cartePiochéeLabel; // Affichage temporaire de la carte piochée
+    private JLabel carteAnimeeLabel;
+    private int animationX, animationY;
+    private Timer animationTimer;
 
     public PlateauGraphique(Plateau plateau, Joueur joueur, Deck deck) {
         this.plateau = plateau;
         this.deck = deck;
-        this.setPreferredSize(new Dimension(plateau.getLargeur(), plateau.getHauteur()));
+        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+        int width = (int) screenSize.getWidth();
+        int height = (int) screenSize.getHeight();
+
+        this.setPreferredSize(new Dimension(width, height));
 
         try {
             tapisImage = ImageIO.read(new File("Images/tapis.png"));
@@ -39,10 +47,11 @@ public class PlateauGraphique extends JPanel {
         mainPanel.add(mainJoueurVue);
         this.add(mainPanel, BorderLayout.SOUTH);
 
-        // Panneau pour la défausse et la pioche côte à côte, centré
-        JPanel defaussePiochePanel = new JPanel(new GridLayout(1, 2, 20, 0));
+        // Panneau pour la défausse, la carte piochée et la pioche
+        JPanel defaussePiochePanel = new JPanel(new GridLayout(1, 3, 20, 0));
         defaussePiochePanel.setOpaque(false);
 
+        // Défausse
         JPanel defaussePanel = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -62,6 +71,15 @@ public class PlateauGraphique extends JPanel {
         };
         defaussePanel.setPreferredSize(new Dimension(80, 120));
 
+        // Vue Carte Piochée (au centre)
+        vueCartePiochéePanel = new JPanel(new BorderLayout());
+        vueCartePiochéePanel.setOpaque(false);
+        vueCartePiochéePanel.setPreferredSize(new Dimension(80, 120));
+
+        cartePiochéeLabel = new JLabel("Aucune carte", SwingConstants.CENTER);
+        vueCartePiochéePanel.add(cartePiochéeLabel, BorderLayout.CENTER);
+
+        // Pioche
         JPanel piochePanel = new JPanel(new BorderLayout());
         piochePanel.setOpaque(false);
         piochePanel.setPreferredSize(new Dimension(80, 120));
@@ -81,10 +99,12 @@ public class PlateauGraphique extends JPanel {
         piochePanel.add(piocheLabel, BorderLayout.CENTER);
         piochePanel.add(compteurLabel, BorderLayout.SOUTH);
 
+        // Ajout au panel principal
         defaussePiochePanel.add(defaussePanel);
+        defaussePiochePanel.add(vueCartePiochéePanel);
         defaussePiochePanel.add(piochePanel);
 
-        // Ajout de la défausse et de la pioche dans un panneau centré
+        // Ajout du panel centré
         JPanel centerPanel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -92,8 +112,21 @@ public class PlateauGraphique extends JPanel {
         gbc.anchor = GridBagConstraints.CENTER;
         centerPanel.setOpaque(false);
         centerPanel.add(defaussePiochePanel, gbc);
-        
+        carteAnimeeLabel = new JLabel();
+        carteAnimeeLabel.setSize(80, 120);
+        carteAnimeeLabel.setVisible(false);
+        this.add(carteAnimeeLabel);
+
         this.add(centerPanel, BorderLayout.CENTER);
+
+        // Ajout d'un événement de clic sur la pioche
+        piocheLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                if (!deck.piocheEstVide())
+                    piocherCarte();
+            }
+        });
     }
 
     @Override
@@ -108,4 +141,64 @@ public class PlateauGraphique extends JPanel {
         int tableHeight = getHeight() - 2 * margin;
         g.drawImage(tapisImage, tableX, tableY, tableWidth, tableHeight, this);
     }
+
+    // Méthode pour gérer la pioche d'une carte
+    private void piocherCarte() {
+        Carte carte = deck.piocher();
+        if (carte != null) {
+            try {
+                String couleur = carte.getCouleur().toString().toLowerCase();
+                String valeur;
+                switch (carte.getType()) {
+                    case VALET -> valeur = "V";
+                    case DAME -> valeur = "D";
+                    case ROI -> valeur = "R";
+                    default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
+                }
+                Image img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
+                img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+                carteAnimeeLabel.setIcon(new ImageIcon(img));
+            } catch (IOException e) {
+                carteAnimeeLabel.setText("Carte piochée");
+            }
+            Point piochePosition = SwingUtilities.convertPoint(piocheLabel, 0, 0, this);
+            animationX = piochePosition.x;
+            animationY = piochePosition.y;
+            carteAnimeeLabel.setLocation(animationX, animationY);
+            carteAnimeeLabel.setVisible(true);
+
+            Point targetPosition = SwingUtilities.convertPoint(vueCartePiochéePanel,
+                    vueCartePiochéePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2,
+                    vueCartePiochéePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2,
+                    this);
+            int targetX = targetPosition.x;
+            int targetY = targetPosition.y;
+
+            animationTimer = new Timer(10, new ActionListener() {
+                int step = 0;
+                int steps = 20;
+
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    step++;
+                    int divisor = Math.max(1, (steps - step + 1)); // Empêche division par zéro
+                    animationX += (targetX - animationX) / divisor;
+                    animationY += (targetY - animationY) / divisor;
+
+                    carteAnimeeLabel.setLocation(animationX, animationY);
+                    if (step >= steps) {
+                        animationTimer.stop();
+                        carteAnimeeLabel.setVisible(false);
+                        cartePiochéeLabel.setIcon(carteAnimeeLabel.getIcon());
+                        cartePiochéeLabel.setText("");
+                    }
+                }
+            });
+            animationTimer.start();
+            compteurLabel.setText("Cartes: " + deck.getTaillePioche());
+        } else {
+            cartePiochéeLabel.setText("Pioche vide");
+        }
+    }
+
 }

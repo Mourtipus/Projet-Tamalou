@@ -1,6 +1,6 @@
 package game.view;
-import game.carte.Carte;
 
+import game.carte.Carte;
 
 import javax.swing.*;
 import java.awt.*;
@@ -18,9 +18,14 @@ public class CarteVue extends JPanel {
     public CarteVue(Carte carte) {
         this.carte = carte;
         this.imageLabel = new JLabel();
-        this.setPreferredSize(new Dimension(80, 120));
-        this.setBorder(BorderFactory.createLineBorder(Color.BLACK));
-        actualiserAffichage();
+        this.setPreferredSize(new Dimension(80, 120)); // Taille par défaut
+
+        // Désactivation des bordures et marges du JLabel
+        imageLabel.setBorder(null);
+        imageLabel.setOpaque(false);
+
+        this.setLayout(new BorderLayout());
+        this.add(imageLabel, BorderLayout.CENTER); // Ajouter l'imageLabel dans le centre du JPanel
 
         // Ajouter un écouteur de clic pour retourner la carte
         this.addMouseListener(new MouseAdapter() {
@@ -50,25 +55,37 @@ public class CarteVue extends JPanel {
         }
     }
 
+    // Méthode pour redimensionner l'image en fonction de la taille du panneau
     public void actualiserAffichage() {
-        try {
-            String imagePath = getImagePath();
-            BufferedImage img = ImageIO.read(new File(imagePath));
-            Image scaledImage = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
-            imageLabel.setIcon(new ImageIcon(scaledImage));
-        } catch (IOException e) {
-            imageLabel.setText("Erreur chargement");
-            this.setBackground(Color.GRAY);
-        }
+        // S'assurer que la taille du panneau est valide
+        if (getWidth() > 0 && getHeight() > 0) {
+            try {
+                String imagePath = getImagePath();
+                BufferedImage img = ImageIO.read(new File(imagePath));
+                // Redimensionner l'image en fonction des dimensions du panneau
+                Image scaledImage = img.getScaledInstance(getWidth(), getHeight(), Image.SCALE_SMOOTH);
+                imageLabel.setIcon(new ImageIcon(scaledImage));
+            } catch (IOException e) {
+                imageLabel.setText("Erreur chargement");
+                this.setBackground(Color.GRAY);
+            }
 
-        this.removeAll();
-        this.add(imageLabel);
-        this.revalidate();
-        this.repaint();
+            this.removeAll();
+            this.add(imageLabel, BorderLayout.CENTER);
+            this.revalidate();
+            this.repaint();
+        }
     }
 
     public void retournerCarte() {
         carte.retourner();
+        actualiserAffichage();
+    }
+
+    @Override
+    public void doLayout() {
+        // Appel à actualiserAffichage lorsque le layout est mis à jour
+        super.doLayout();
         actualiserAffichage();
     }
 }
