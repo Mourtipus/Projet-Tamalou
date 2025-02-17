@@ -20,27 +20,16 @@ public class Manche {
         initJeuPlayer();
     }
 
-    // Distribuer les cartes aux joueurs
+    // fonction qui distribue a chaque joueur ses 4 cartes au debut du jeu
     void initJeuPlayer() {
-        for (int i = 0; i < 4; i++) { // Chaque joueur reçoit 4 cartes
+        for (int i = 0; i < 4; i++) { // chaque joueur recevra 4 cartes
             for (Joueur j : players) {
                 Carte c = this.deck.piocher();
                 if (c != null) {
-                    j.ajouterCarte(c);
-                }
+                    j.ajouterCarte(c);// donne au joueur la carte au dessu de la pioche
+                } // comme une vrai distribution de cartes en rond
             }
         }
     }
 
-    // Fonction pour gérer un tour de jeu
-    public void jouerTour() {
-        System.out.println("C'est au tour de : " + turnPlayer);
-
-        passerAuJoueurSuivant();
-    }
-
-    private void passerAuJoueurSuivant() {
-        int currentIndex = players.indexOf(turnPlayer);
-        turnPlayer = players.get((currentIndex + 1) % players.size());
-    }
 }
