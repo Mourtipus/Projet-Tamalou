@@ -28,11 +28,12 @@ public class Manche {
    for (Joueur j : players){
     Carte c = this.deck.piocher();
     if (c != null){
-     j.addCarte(c); //donne au joueur la carte au dessu de la pioche
+     j.ajouterCarte(c); //donne au joueur la carte au dessu de la pioche
     }             //comme une vrai distribution de cartes en rond
    }
   }
  }
+
 
  //fonction qui retourne l'indice du joueur dont le tour sera le suivant
  int quiEstLeSuivant(){
@@ -50,8 +51,8 @@ public class Manche {
  }
 
  //fonction qui gere l'annonce du Tamalou et declanche les actions qui en resultent
- void announceTamalou(int indiceJoueur){
-  this.players.get(indiceJoueur).announceTamalou();
+ void annoncerTamalou(int indiceJoueur){
+  this.players.get(indiceJoueur).annoncerTamalou();
   annoncantDuTamalou = indiceJoueur;
   this.isTamalouAnnouced = true;
   finManche();

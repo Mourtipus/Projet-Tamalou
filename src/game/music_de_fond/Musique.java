@@ -13,7 +13,7 @@ public class Musique {
             AudioInputStream audioStream = AudioSystem.getAudioInputStream(musicFile);
             clip = AudioSystem.getClip();
             clip.open(audioStream);
-            clip.loop(Clip.LOOP_CONTINUOUSLY); // Répète la musique
+           // clip.loop(Clip.LOOP_CONTINUOUSLY); // Répète la musique
             clip.start(); // Démarre la musique
         } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
             System.err.println("Erreur lors de la lecture de la musique : " + e.getMessage());

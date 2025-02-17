@@ -22,7 +22,7 @@ public class Menu extends JPanel {
     private ImageIcon quitHoverIcon;
     private Font customFont;
 
-    public Menu() {
+    public Menu(JFrame frame) {
         try {
             background = ImageIO.read(new File("imageMenu/fond.jpg"));
             customFont = Font.createFont(Font.TRUETYPE_FONT, new File("font/CoffeetinInitials-YXJ2.ttf")).deriveFont(60f);  // font du titre + la taille 
@@ -49,7 +49,12 @@ public class Menu extends JPanel {
 
         btnPlay = createImageButton(playIcon, playHoverIcon);
         btnPlay.setLocation(middleW - 100, middleH - 200);
-        //btnPlay.addActionListener(); a mettre
+        btnPlay.addActionListener(e -> {
+            Musique musicPlayer = new Musique();
+            musicPlayer.playMusic("Musique/Letsgo.wav"); 
+            frame.setContentPane(new SelectionMode(frame));
+            frame.revalidate();
+        });        
         add(btnPlay);
 
         btnOptions = createImageButton(optionsIcon, optionsHoverIcon);
@@ -97,10 +102,10 @@ public class Menu extends JPanel {
     public static void main(String[] args) {
         JFrame frame = new JFrame("TAMALOUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
 
-        Musique musicPlayer = new Musique();
-        musicPlayer.playMusic("Musique/wii.wav"); 
+       /// Musique musicPlayer = new Musique();
+        //musicPlayer.playMusic("Musique/wii.wav"); 
 
-        Menu menu = new Menu();
+        Menu menu = new Menu(frame);
         frame.setContentPane(menu);
 
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
