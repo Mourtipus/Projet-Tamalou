@@ -91,5 +91,9 @@ public class Joueur {
     public void resetTamalou() {
         this.didAnnounceTamalou = false;
     }
+    public ArrayList<Carte> getMain() {
+        return mainJoueur;
+    }
+    
     
 }
