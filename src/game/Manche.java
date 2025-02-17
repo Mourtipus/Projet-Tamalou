@@ -28,7 +28,7 @@ public class Manche {
    for (Joueur j : players){
     Carte c = this.deck.piocher();
     if (c != null){
-     j.addCarte(c); //donne au joueur la carte au dessu de la pioche
+     j.ajouterCarte(c); //donne au joueur la carte au dessu de la pioche
     }             //comme une vrai distribution de cartes en rond
    }
   }

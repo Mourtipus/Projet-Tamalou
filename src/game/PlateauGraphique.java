@@ -16,11 +16,12 @@ public class PlateauGraphique extends JPanel {
     private Plateau plateau;
     private Image tapisImage;
     private MainJoueurVue mainJoueurVue;
+    private MainJoueurIAVue mainJoueurIAVue; // Vue pour la main de l'IA
     private Deck deck;
     private JLabel piocheLabel;
     private JLabel compteurLabel;
 
-    public PlateauGraphique(Plateau plateau, Joueur joueur, Deck deck) {
+    public PlateauGraphique(Plateau plateau, Joueur joueur, JoueurIA iaJoueur, Deck deck) {
         this.plateau = plateau;
         this.deck = deck;
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
@@ -37,7 +38,11 @@ public class PlateauGraphique extends JPanel {
 
         this.setLayout(new BorderLayout());
 
+        // Vue pour la main du joueur
         this.mainJoueurVue = new MainJoueurVue(joueur);
+        // Vue pour la main de l'IA
+        this.mainJoueurIAVue = new MainJoueurIAVue(iaJoueur);
+
         JPanel mainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         mainPanel.setOpaque(false);
         mainPanel.add(mainJoueurVue);
@@ -88,7 +93,7 @@ public class PlateauGraphique extends JPanel {
         defaussePiochePanel.add(defaussePanel);
         defaussePiochePanel.add(piochePanel);
 
-        // Ajout de la défausse et de la pioche dans un panneau centré
+        // Panneau pour la défausse et la pioche dans un panneau centré
         JPanel centerPanel = new JPanel(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -96,24 +101,24 @@ public class PlateauGraphique extends JPanel {
         gbc.anchor = GridBagConstraints.CENTER;
         centerPanel.setOpaque(false);
         centerPanel.add(defaussePiochePanel, gbc);
-        
+
         this.add(centerPanel, BorderLayout.CENTER);
+
+        // Ajouter la main de l'IA à droite de l'écran (est)
+        JPanel iaPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        iaPanel.setOpaque(false);
+        iaPanel.add(mainJoueurIAVue);
+        this.add(iaPanel, BorderLayout.EAST);  // Positionner à l'est
     }
 
- 
     @Override
-protected void paintComponent(Graphics g) {
-    super.paintComponent(g);  // Appel à super pour que le composant soit bien dessiné
-    // Ne pas dessiner de fond gris
-    // g.setColor(Color.GRAY); // Cette ligne est supprimée
-    // g.fillRect(0, 0, getWidth(), getHeight()); // Cette ligne est supprimée
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        int width = getWidth();
+        int height = getHeight();
 
-    // Redimensionner l'image pour qu'elle prenne toute la taille du composant
-    int width = getWidth();
-    int height = getHeight();
-
-    // Dessiner l'image de fond
-    g.drawImage(tapisImage, 0, 0, width, height, this);
+        // Dessiner l'image de fond
+        g.drawImage(tapisImage, 0, 0, width, height, this);
+    }
 }
 
-    }

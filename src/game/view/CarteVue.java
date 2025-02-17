@@ -13,6 +13,7 @@ import java.awt.image.BufferedImage;
 public class CarteVue extends JPanel {
     private Carte carte;
     private JLabel imageLabel;
+    private static String themeFolder = "1"; // Thème par défaut
 
     public CarteVue(Carte carte) {
         this.carte = carte;
@@ -36,6 +37,8 @@ public class CarteVue extends JPanel {
     }
 
     private String getImagePath() {
+        // Utiliser le dossier du thème pour construire le chemin
+        String themePath = "Images/" + themeFolder + "/";  // Exemple: Images/1/
         if (carte.isVisible()) {
             String couleur = carte.getCouleur().toString().toLowerCase();
             String valeur;
@@ -48,9 +51,9 @@ public class CarteVue extends JPanel {
                 default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
             }
 
-            return "Images/" + valeur + "-" + couleur + "-1.png"; // Exemple: "Images/07-trefle-1.png"
+            return themePath + valeur + "-" + couleur + "-1.png"; // Exemple: Images/1/07-trefle-1.png
         } else {
-            return "Images/dos-bleu-1.png";
+            return themePath + "dos-bleu-1.png";
         }
     }
 
@@ -87,4 +90,10 @@ public class CarteVue extends JPanel {
         super.doLayout();
         actualiserAffichage();
     }
+
+    // Méthode pour définir le dossier du thème
+    public static void setThemeFolder(String theme) {
+        themeFolder = theme;
+    }
 }
+
