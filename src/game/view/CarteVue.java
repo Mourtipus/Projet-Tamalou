@@ -37,7 +37,7 @@ public class CarteVue extends JPanel {
     }
 
     private String getImagePath() {
-        if (carte.isVisible()) {
+        if (!carte.isVisible()) {
             String couleur = carte.getCouleur().toString().toLowerCase();
             String valeur;
 
@@ -49,7 +49,7 @@ public class CarteVue extends JPanel {
                 default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
             }
 
-            return "Images/" + valeur + "-" + couleur + "-1.png"; // Exemple: "Images/07-trefle-1.png"
+            return "Images/" + valeur + "-" + couleur + "-1.png";
         } else {
             return "Images/dos-bleu-1.png";
         }

@@ -15,6 +15,8 @@ public class PlateauGraphique extends JPanel {
     private Plateau plateau;
     private Image tapisImage;
     private MainJoueurVue mainJoueurVue;
+    private MainJoueurIAVue mainJoueurIAVue;
+    private Joueur joueur;
     private Deck deck;
     private JLabel piocheLabel;
     private JLabel compteurLabel;
@@ -23,10 +25,13 @@ public class PlateauGraphique extends JPanel {
     private JLabel carteAnimeeLabel;
     private int animationX, animationY;
     private Timer animationTimer;
+    private JButton boutonDefausser;
+    private Carte cartePiochée;
 
-    public PlateauGraphique(Plateau plateau, Joueur joueur, Deck deck) {
+    public PlateauGraphique(Plateau plateau, Joueur joueur, JoueurIA iaJoueur, Deck deck) {
         this.plateau = plateau;
         this.deck = deck;
+        this.joueur = joueur;
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         int width = (int) screenSize.getWidth();
         int height = (int) screenSize.getHeight();
@@ -41,11 +46,20 @@ public class PlateauGraphique extends JPanel {
 
         this.setLayout(new BorderLayout());
 
+        // Vue pour la main du joueur
         this.mainJoueurVue = new MainJoueurVue(joueur);
+        // Vue pour la main de l'IA
+        this.mainJoueurIAVue = new MainJoueurIAVue(iaJoueur);
+
         JPanel mainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         mainPanel.setOpaque(false);
         mainPanel.add(mainJoueurVue);
         this.add(mainPanel, BorderLayout.SOUTH);
+        // Vue pour la main de l'IA
+        JPanel mainIAPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        mainIAPanel.setOpaque(false);
+        mainIAPanel.add(mainJoueurIAVue);
+        this.add(mainIAPanel, BorderLayout.NORTH);
 
         // Panneau pour la défausse, la carte piochée et la pioche
         JPanel defaussePiochePanel = new JPanel(new GridLayout(1, 3, 20, 0));
@@ -146,7 +160,8 @@ public class PlateauGraphique extends JPanel {
 
     // Méthode pour gérer la pioche d'une carte
     private void piocherCarte() {
-        Carte carte = deck.piocher();
+        Carte carte = joueur.piocherCarte(deck, 1);
+
         if (carte != null) {
             try {
                 String couleur = carte.getCouleur().toString().toLowerCase();

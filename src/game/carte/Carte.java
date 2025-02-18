@@ -22,6 +22,8 @@ public class Carte {
         this.valeur = determineValue(couleur, type);
         this.couleur = couleur;
         this.type = type;
+        System.out.println("Création de la carte " + this + " isVisible=" + this.isVisible);
+
     }
 
     // fonction qui determine la valeure d'une carte en fonction de la couleur et du
@@ -96,8 +98,9 @@ public class Carte {
         return isVisible ? type + " de " + couleur : "Carte cachée";
     }
 
-    public void activerEffet(Joueur joueur, List<Joueur> joueurs) {
-        if (joueur instanceof JoueurIA ia) { // Vérifie si c'est une IA et la cast
+    public void activerEffet(Joueur joueur) {
+        List<Joueur> joueurs = joueur.getJoueursPartie(); // Récupère la liste
+        if (joueur instanceof JoueurIA ia) {
             switch (this.type) {
                 case SEPT, HUIT:
                     System.out.println(ia + " (IA) regarde une de ses cartes.");
@@ -106,12 +109,12 @@ public class Carte {
 
                 case NEUF, DIX:
                     System.out.println(ia + " (IA) regarde une carte d'un adversaire.");
-                    // ia.regarderCarteAdversaireAutomatique(joueurs);
+                    ia.regarderCarteAdversaireAutomatique(joueurs);
                     break;
 
                 case VALET, DAME:
                     System.out.println(ia + " (IA) échange deux cartes cachées.");
-                    ia.echangerCartesCacheesAutomatique(joueurs); // 🔹 Passer la liste des joueurs
+                    ia.echangerCartesCacheesAutomatique(joueurs);
                     break;
 
                 case ROI:
@@ -123,7 +126,6 @@ public class Carte {
                     System.out.println("Cette carte n'a pas d'effet.");
             }
         } else {
-            // 🎮 Joueur humain → on lui demande quoi faire
             switch (this.type) {
                 case SEPT, HUIT:
                     System.out.println(joueur + " regarde une de ses cartes.");
@@ -132,7 +134,7 @@ public class Carte {
 
                 case NEUF, DIX:
                     System.out.println(joueur + " regarde une carte d'un adversaire.");
-                    // joueur.regarderCarteAdversaire(joueurs);
+                    joueur.regarderCarteAdversaire(joueurs);
                     break;
 
                 case VALET, DAME:

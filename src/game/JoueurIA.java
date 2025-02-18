@@ -51,7 +51,7 @@ public class JoueurIA extends Joueur {
         // 4️⃣ Activation du pouvoir si la carte est défaussée
         if (action == 2 && cartePiochee.possedeEffet()) {
             System.out.println("L'IA active l'effet de la carte !");
-            cartePiochee.activerEffet(this, joueurs);
+            //cartePiochee.activerEffet(this);
         }
     }
 

@@ -12,10 +12,15 @@ public class MainJoueurVue extends JPanel {
         setLayout(new GridLayout(2, 2, 10, 10));
         setOpaque(false);
 
-        
         List<Carte> mainJoueur = joueur.getMain();
         for (Carte carte : mainJoueur) {
             add(new CarteVue(carte));
         }
     }
+
+    public void mettreAJourAffichage() {
+        this.revalidate();
+        this.repaint();
+    }
+
 }
