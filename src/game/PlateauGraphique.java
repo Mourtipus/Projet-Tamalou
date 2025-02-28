@@ -181,7 +181,7 @@ public class PlateauGraphique extends JPanel {
         compteurLabel.setText("Cartes: " + deck.getTaillePioche());
     }
 
-    
+
     // Échanger la carte piochée avec une carte de la main
     private void echangerCarteAvecMain(Carte cartePiochée) {
         if (joueur.getMain().isEmpty()) {
@@ -219,6 +219,33 @@ public class PlateauGraphique extends JPanel {
         cartePiochéeLabel.setIcon(null);
     }
 
-    
+    // Méthode pour afficher la dernière carte de la défausse dans le defaussePanel
+    private void afficherDerniereCarteDefausse() {
+        Carte carteDefausse = deck.voirDerniereCarteDefausse(); // Récupère la dernière carte de la pile de défausse
+        if (carteDefausse != null) {
+            try {
+                String couleur = carteDefausse.getCouleur().toString().toLowerCase();
+                String valeur;
+                switch (carteDefausse.getType()) {
+                    case VALET -> valeur = "V";
+                    case DAME -> valeur = "D";
+                    case ROI -> valeur = "R";
+                    default -> valeur = String.format("%02d", carteDefausse.getType().ordinal() + 1);
+                }
+                // Chargement de l'image de la carte
+                Image img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
+                img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+                // Mise à jour du defaussePanel avec l'image de la carte
+                defaussePanel.removeAll(); // Supprime toute image/texte précédent
+                defaussePanel.setIcon(new ImageIcon(img));
+                defaussePanel.revalidate();  // Forcer la réévaluation du panneau
+                defaussePanel.repaint(); // Redessine le panneau
+            } catch (IOException e) {
+                defaussePanel.setText("Erreur de chargement de la carte de la défausse");
+            }
+        } else {
+            defaussePanel.setText("Aucune carte dans la défausse");
+        }
+    }
 
 }
