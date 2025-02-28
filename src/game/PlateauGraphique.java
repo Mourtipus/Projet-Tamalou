@@ -16,6 +16,7 @@ public class PlateauGraphique extends JPanel {
     private Plateau plateau;
     private Image tapisImage;
     private MainJoueurVue mainJoueurVue;
+    private MainJoueurIAVue mainJoueurIAVue;
     private Deck deck;
     private Joueur joueur;
     private JLabel piocheLabel;
@@ -24,7 +25,7 @@ public class PlateauGraphique extends JPanel {
     private JLabel cartePiochéeLabel;
     private JLabel defaussePanel;  
 
-    public PlateauGraphique(Plateau plateau, Joueur joueur, Deck deck) {
+    public PlateauGraphique(Plateau plateau, Joueur joueur,JoueurIA iaJoueur, Deck deck) {
         this.plateau = plateau;
         this.deck = deck;
         this.joueur = joueur;
@@ -41,6 +42,10 @@ public class PlateauGraphique extends JPanel {
         }
 
         this.setLayout(new BorderLayout());
+        // Vue pour la main du joueur
+        this.mainJoueurVue = new MainJoueurVue(joueur);
+        // Vue pour la main de l'IA
+        this.mainJoueurIAVue = new MainJoueurIAVue(iaJoueur);
 
         this.mainJoueurVue = new MainJoueurVue(joueur);
         JPanel mainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
@@ -102,6 +107,11 @@ public class PlateauGraphique extends JPanel {
         centerPanel.add(defaussePiochePanel, gbc);
 
         this.add(centerPanel, BorderLayout.CENTER);
+        // Ajouter la main de l'IA à droite de l'écran (est)
+        JPanel iaPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        iaPanel.setOpaque(false);
+        iaPanel.add(mainJoueurIAVue);
+        this.add(iaPanel, BorderLayout.EAST);  // Positionner à l'est
 
         // Ajout d'un événement de clic sur la pioche
         piocheLabel.addMouseListener(new java.awt.event.MouseAdapter() {

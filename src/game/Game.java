@@ -12,6 +12,7 @@ public class Game {
         SwingUtilities.invokeLater(() -> {
             // Création du joueur et du plateau
             Joueur joueur = new Joueur();
+            JoueurIA joueurIA = new JoueurIA(0);
             Plateau plateau = new Plateau(800, 600);
 
             // Fenêtre principale
@@ -29,11 +30,12 @@ public class Game {
             for (int i = 0; i < 4; i++) {
                 if (!deck.piocheEstVide()) {
                     joueur.ajouterCarte(deck.piocher());
+                    joueurIA.ajouterCarte(deck.piocher());
                 }
             }
 
             // Création du plateau graphique
-            PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, deck);
+            PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur,joueurIA, deck);
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
             fenetre.setUndecorated(true);
             fenetre.pack();
