@@ -1,6 +1,6 @@
 package game.carte;
 
-public enum Type{
+public enum Type {
     AS,
     DEUX,
     TROIS,

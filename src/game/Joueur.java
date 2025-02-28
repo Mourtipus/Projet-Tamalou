@@ -152,5 +152,4 @@ public class Joueur {
         return mainJoueur;
     }
 
-
 }
