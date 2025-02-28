@@ -27,6 +27,7 @@ public class PlateauGraphique extends JPanel {
     public PlateauGraphique(Plateau plateau, Joueur joueur, Deck deck) {
         this.plateau = plateau;
         this.deck = deck;
+        this.joueur = joueur;
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         int width = (int) screenSize.getWidth();
         int height = (int) screenSize.getHeight();
@@ -34,7 +35,7 @@ public class PlateauGraphique extends JPanel {
         this.setPreferredSize(new Dimension(width, height));
 
         try {
-            tapisImage = ImageIO.read(new File("Images/tapis.png"));
+            tapisImage = ImageIO.read(new File("Images/tableee.jpg"));
         } catch (IOException e) {
             System.err.println("Erreur : Impossible de charger l'image du tapis.");
         }
