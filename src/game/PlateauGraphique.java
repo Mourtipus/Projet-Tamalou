@@ -110,25 +110,43 @@ public class PlateauGraphique extends JPanel {
                     piocherCarte();
             }
         });
+
+        defaussePanel.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                if(!deck.defausseEstVide())
+                piocherCarteDefausse();
+            }
+        });
     }
 
     @Override
     protected void paintComponent(Graphics g) {
-        super.paintComponent(g); // Appel à super pour que le composant soit bien dessiné
-        // Ne pas dessiner de fond gris
-        // g.setColor(Color.GRAY); // Cette ligne est supprimée
-        // g.fillRect(0, 0, getWidth(), getHeight()); // Cette ligne est supprimée
-
-        // Redimensionner l'image pour qu'elle prenne toute la taille du composant
-        int width = getWidth();
-        int height = getHeight();
-
-        // Dessiner l'image de fond
-        g.drawImage(tapisImage, 0, 0, width, height, this);
+        super.paintComponent(g);
+        int margin = 0;
+        int tableX = margin;
+        int tableY = margin;
+        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+        int width = (int) screenSize.getWidth();
+        int height = (int) screenSize.getHeight();
+        g.drawImage(tapisImage, tableX, tableY, width, height, this);
     }
 
     private void piocherCarte() {
         Carte carte = deck.piocher();
+        if (carte != null) {
+            afficherCartePiochée(carte);
+            afficherPopupChoix(carte);
+        } else {
+            cartePiochéeLabel.setText("Pioche vide");
+        }
+    }
+
+    private void piocherCarteDefausse() {
+        Carte carte = deck.recupererDerniereCarteDefausse();
+        if(deck.defausseEstVide()){
+            defaussePanel.setText("Aucune carte");
+        }
         if (carte != null) {
             afficherCartePiochée(carte);
             afficherPopupChoix(carte);
