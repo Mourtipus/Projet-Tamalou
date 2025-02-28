@@ -137,27 +137,27 @@ public class PlateauGraphique extends JPanel {
         }
     }
     
-        // Afficher l'image de la carte piochée
-        private void afficherCartePiochée(Carte carte) {
-            try {
-                String couleur = carte.getCouleur().toString().toLowerCase();
-                String valeur;
-                switch (carte.getType()) {
-                    case VALET -> valeur = "V";
-                    case DAME -> valeur = "D";
-                    case ROI -> valeur = "R";
-                    default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
-                }
-                Image img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
-                img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
-                cartePiochéeLabel.setIcon(new ImageIcon(img));
-                cartePiochéeLabel.setText("");
-            } catch (IOException e) {
-                cartePiochéeLabel.setText("Carte piochée");
+    // Afficher l'image de la carte piochée
+    private void afficherCartePiochée(Carte carte) {
+        try {
+            String couleur = carte.getCouleur().toString().toLowerCase();
+            String valeur;
+            switch (carte.getType()) {
+                case VALET -> valeur = "V";
+                case DAME -> valeur = "D";
+                case ROI -> valeur = "R";
+                default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
             }
+            Image img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
+            img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+            cartePiochéeLabel.setIcon(new ImageIcon(img));
+            cartePiochéeLabel.setText("");
+        } catch (IOException e) {
+            cartePiochéeLabel.setText("Carte piochée");
         }
+    }
 
-            // Afficher une popup pour choisir entre défausser ou échanger la carte
+    // Afficher une popup pour choisir entre défausser ou échanger la carte
     private void afficherPopupChoix(Carte cartePiochée) {
         String[] options = {"Échanger", "Défausser"};
         int choix = JOptionPane.showOptionDialog(
@@ -170,7 +170,6 @@ public class PlateauGraphique extends JPanel {
                 options,
                 options[0]
         );
-
         if (choix == 0) { // Échanger
             echangerCarteAvecMain(cartePiochée);
         } else { // Défausser
@@ -179,8 +178,47 @@ public class PlateauGraphique extends JPanel {
             cartePiochéeLabel.setText("Aucune carte");
             cartePiochéeLabel.setIcon(null);
         }
-
         compteurLabel.setText("Cartes: " + deck.getTaillePioche());
     }
+
+    
+    // Échanger la carte piochée avec une carte de la main
+    private void echangerCarteAvecMain(Carte cartePiochée) {
+        if (joueur.getMain().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Vous n'avez pas de carte à échanger.");
+            return;
+        }
+
+        String[] cartesMain = new String[joueur.getMain().size()];
+        for (int i = 0; i < joueur.getMain().size(); i++) {
+            cartesMain[i] = "Carte " + (i + 1);
+        }
+    
+        String choixCarte = (String) JOptionPane.showInputDialog(
+                this,
+                "Choisissez une carte à échanger :",
+                "Échange de carte",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                cartesMain,
+                cartesMain[0]
+        );
+    
+        if (choixCarte != null) {
+            int indexCarteEchange = Integer.parseInt(choixCarte.split(" ")[1]) - 1;
+            joueur.echangerCarte(deck, cartePiochée, indexCarteEchange);
+            cartePiochée.retourner();
+            afficherDerniereCarteDefausse();
+    
+            // FORCER LA MISE À JOUR DE L'AFFICHAGE
+            mainJoueurVue.actualiserAffichage(joueur);  // Met à jour les cartes affichées
+            this.repaint();  // Redessine l'interface
+        }
+    
+        cartePiochéeLabel.setText("Aucune carte");
+        cartePiochéeLabel.setIcon(null);
+    }
+
+    
 
 }
