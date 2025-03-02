@@ -3,13 +3,14 @@ package game;
 import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;
+import game.music_de_fond.Musique;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Stack;
 
 public class Deck {
-    private Stack <Carte> defausse;
+    private Stack<Carte> defausse;
     private ArrayList<Carte> pioche;
     private int capaciteMax;
 
@@ -18,6 +19,7 @@ public class Deck {
         this.defausse = new Stack<>();
         this.pioche = new ArrayList<>();
         initPioche();
+
     }
 
     public Stack<Carte> getDefausse() {
@@ -44,6 +46,7 @@ public class Deck {
     public Carte piocher() {
         if (!pioche.isEmpty()) {
             Carte carte = pioche.remove(0);
+
             carte.retourner();
             return carte;
         }
@@ -76,11 +79,11 @@ public class Deck {
         }
     }
 
-    //fonction qui initialise la pioche de 52 cartes
-    void initPioche(){
-        for (Couleur couleur : Couleur.values()){
-            for (Type type : Type.values()){
-                this.ajouterCartePioche(new Carte(couleur,type));
+    // fonction qui initialise la pioche de 52 cartes
+    void initPioche() {
+        for (Couleur couleur : Couleur.values()) {
+            for (Type type : Type.values()) {
+                this.ajouterCartePioche(new Carte(couleur, type));
             }
         }
     }

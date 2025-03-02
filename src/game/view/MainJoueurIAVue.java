@@ -17,4 +17,13 @@ public class MainJoueurIAVue extends JPanel {
             add(new CarteVue(carte)); // CarteVue affiche la carte
         }
     }
+
+    public void actualiserAffichage(Joueur joueur) {
+        this.removeAll(); // Supprime les anciennes cartes affichées
+        for (Carte carte : joueur.getMain()) {
+            add(new CarteVue(carte));
+        }
+        this.revalidate(); // Force le réarrangement des composants
+        this.repaint(); // Redessine l'affichage
+    }
 }

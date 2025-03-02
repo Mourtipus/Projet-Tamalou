@@ -51,7 +51,7 @@ public class JoueurIA extends Joueur {
         // 4️⃣ Activation du pouvoir si la carte est défaussée
         if (action == 2 && cartePiochee.possedeEffet()) {
             System.out.println("L'IA active l'effet de la carte !");
-            cartePiochee.activerEffet(this, joueurs);
+            // cartePiochee.activerEffet(this, joueurs);
         }
     }
 
@@ -106,7 +106,7 @@ public class JoueurIA extends Joueur {
     private int choisirCarteAEchanger() {
         int pireIndex = 0;
         for (int i = 1; i < mainJoueur.size(); i++) {
-            if (mainJoueur.get(i).getValeur() < mainJoueur.get(pireIndex).getValeur()) {
+            if (mainJoueur.get(i).getValeur() > mainJoueur.get(pireIndex).getValeur()) {
                 pireIndex = i;
             }
         }
@@ -115,7 +115,7 @@ public class JoueurIA extends Joueur {
 
     private boolean meilleureQueUneCarte(Carte cartePiochee) {
         for (Carte c : mainJoueur) {
-            if (cartePiochee.getValeur() > c.getValeur()) {
+            if (cartePiochee.getValeur() < c.getValeur()) {
                 return true;
             }
         }

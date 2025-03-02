@@ -2,18 +2,34 @@ package game;
 
 import javax.swing.*;
 import java.awt.*;
+import java.util.ArrayList;
+
 import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;
+import game.music_de_fond.Musique;
 import game.view.CarteVue;
 
 public class Game {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             // Création du joueur et du plateau
+            ArrayList<Joueur> joueurs = new ArrayList<>();
+
+            // Création du joueur humain et du joueur IA
             Joueur joueur = new Joueur();
             JoueurIA joueurIA = new JoueurIA(0);
+
+            // Ajout des joueurs à la liste
+            joueurs.add(joueur);
+            joueurs.add(joueurIA);
+
+            // Passer la liste des joueurs à chaque joueur
+            joueur.setJoueursPartie(joueurs);
+            joueurIA.setJoueursPartie(joueurs);
+
             Plateau plateau = new Plateau(800, 600);
+            Musique musicPlayer = new Musique();
 
             // Fenêtre principale
             JFrame fenetre = new JFrame("Jeu de Cartes");
@@ -35,7 +51,8 @@ public class Game {
             }
 
             // Création du plateau graphique
-            PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur,joueurIA, deck);
+            PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, deck, musicPlayer);
+            joueur.ajouterObservateur(plateauGraphique);
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
             fenetre.setUndecorated(true);
             fenetre.pack();

@@ -1,21 +1,55 @@
 package game;
 
 import game.carte.Carte;
+import game.view.MainJoueurVue;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
+import javax.swing.JOptionPane;
+
 public class Joueur {
     private int score;
+    private PlateauGraphique plateauGraphique;
     private boolean didAnnounceTamalou;
     public ArrayList<Carte> mainJoueur;
+    private MainJoueurVue mainJoueurVue;
+    private List<Observateur> observateurs = new ArrayList<>();
+    private ArrayList<Joueur> joueursPartie;
 
     public Joueur() {
         this.score = 0;
         this.didAnnounceTamalou = false;
         this.mainJoueur = new ArrayList<>(4);
+        this.mainJoueurVue = new MainJoueurVue(this);
+
+    }
+
+    public void setJoueursPartie(ArrayList<Joueur> joueursPartie) {
+        this.joueursPartie = joueursPartie;
+    }
+
+    // Getter pour accéder à la liste des joueurs
+    public ArrayList<Joueur> getJoueursPartie() {
+        return joueursPartie;
+    }
+
+    public void ajouterObservateur(Observateur observateur) {
+        observateurs.add(observateur);
+    }
+
+    // Supprimer un observateur
+    public void supprimerObservateur(Observateur observateur) {
+        observateurs.remove(observateur);
+    }
+
+    // Notifier tous les observateurs
+    private void notifierObservateurs() {
+        for (Observateur observateur : observateurs) {
+            observateur.actualiser();
+        }
     }
 
     public void setScore(int score) {
@@ -58,6 +92,97 @@ public class Joueur {
         }
     }
 
+    public void activerEffetCarte(Carte carte, Deck deck) {
+        if (!carte.possedeEffet()) {
+            return; // Pas d'effet à activer
+        }
+
+        switch (carte.getType()) {
+            case SEPT, HUIT -> {
+                // Effet : Regarder une de ses cartes
+                int choix = demanderChoixCarteARegarder();
+                Carte carteRegardee = this.getCarte(choix);
+                // carteRegardee.retourner(); // La rendre visible
+                System.out.println("Vous avez regardé : " + carteRegardee);
+            }
+            case NEUF, DIX -> {
+                // Effet : Regarder une carte d'un autre joueur
+                Joueur autreJoueur = choisirAdversaire();
+                if (autreJoueur != null) {
+                    int choix = demanderChoixCarteARegarder(autreJoueur);
+                    Carte carteRegardee = autreJoueur.getCarte(choix);
+                    // carteRegardee.retourner(); // La rendre visible
+                    System.out.println("Vous avez regardé : " + carteRegardee);
+                }
+            }
+            case VALET, DAME -> {
+                // Effet : Échanger deux cartes faces cachées
+                // Étape 1 : Choisir le premier joueur et une de ses cartes
+                Joueur joueur1 = choisirJoueur(); // Le joueur choisit un autre joueur
+                if (joueur1 != null) {
+                    Carte carte1 = choisirCarteFaceCachee(joueur1); // Le joueur choisit une carte de ce joueur
+                    if (carte1 != null) {
+                        // Étape 2 : Choisir le deuxième joueur et une de ses cartes
+                        Joueur joueur2 = choisirJoueur(); // Le joueur choisit un autre joueur
+                        if (joueur2 != null) {
+                            Carte carte2 = choisirCarteFaceCachee(joueur2); // Le joueur choisit une carte de ce joueur
+                            if (carte2 != null) {
+                                // Échange les deux cartes
+                                int index1 = joueur1.getMain().indexOf(carte1);
+                                int index2 = joueur2.getMain().indexOf(carte2);
+
+                                joueur1.getMain().set(index1, carte2);
+                                joueur2.getMain().set(index2, carte1);
+
+                                System.out.println("Vous avez échangé deux cartes.");
+                                notifierObservateurs(); // Met à jour l'affichage
+                            }
+                        }
+                    }
+                }
+            }
+            case ROI -> {
+                // Effet : Regarder une carte et décider de l'échanger
+                // Étape 1 : Choisir un joueur et une de ses cartes
+                Joueur joueur1 = choisirJoueur(); // Le joueur choisit un joueur (y compris lui-même)
+                if (joueur1 != null) {
+                    Carte carteRegardee = choisirCarteFaceCachee(joueur1); // Le joueur choisit une carte de ce joueur
+                    if (carteRegardee != null) {
+                        // carteRegardee.retourner(); // La rendre visible
+                        System.out.println("Vous avez regardé : " + carteRegardee);
+
+                        // Étape 2 : Demander si le joueur veut échanger cette carte
+                        boolean echanger = demanderSiEchanger();
+                        if (echanger) {
+                            // Étape 3 : Choisir un autre joueur et une de ses cartes
+                            Joueur joueur2 = choisirJoueur(); // Le joueur choisit un autre joueur (y compris lui-même)
+                            if (joueur2 != null) {
+                                Carte carteEchange = choisirCarteFaceCachee(joueur2); // Le joueur choisit une carte de
+                                                                                      // ce joueur
+                                if (carteEchange != null) {
+                                    // Échange les deux cartes
+                                    int index1 = joueur1.getMain().indexOf(carteRegardee);
+                                    int index2 = joueur2.getMain().indexOf(carteEchange);
+
+                                    joueur1.getMain().set(index1, carteEchange);
+                                    joueur2.getMain().set(index2, carteRegardee);
+
+                                    System.out
+                                            .println("Vous avez échangé : " + carteRegardee + " avec " + carteEchange);
+
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            default -> System.out.println("Aucun effet à activer.");
+        }
+
+        // Notifier les observateurs après avoir utilisé un effet
+        notifierObservateurs();
+    }
+
     public Carte getCarte(int pos) {
         if (pos >= 0 && pos < mainJoueur.size()) {
             return mainJoueur.get(pos);
@@ -94,58 +219,170 @@ public class Joueur {
         return false;
     }
 
+    private int demanderChoixCarteARegarder() {
+        // Afficher une boîte de dialogue pour choisir une carte à regarder
+        String[] options = new String[mainJoueur.size()];
+        for (int i = 0; i < mainJoueur.size(); i++) {
+            options[i] = "Carte " + (i + 1);
+        }
+        int choix = JOptionPane.showOptionDialog(
+                null,
+                "Choisissez une carte à regarder :",
+                "Choix de la carte",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]);
+        return choix;
+    }
+
+    private int demanderChoixCarteARegarder(Joueur autreJoueur) {
+        String[] options = new String[autreJoueur.getMain().size()];
+        for (int i = 0; i < autreJoueur.getMain().size(); i++) {
+            options[i] = "Carte " + (i + 1);
+        }
+
+        int choix = JOptionPane.showOptionDialog(
+                null,
+                "Choisissez une carte à regarder :",
+                "Choix de la carte",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]);
+
+        return choix;
+    }
+
+    private boolean demanderSiEchanger() {
+        // Afficher une boîte de dialogue pour demander si le joueur veut échanger
+        int choix = JOptionPane.showConfirmDialog(
+                null,
+                "Voulez-vous échanger cette carte ?",
+                "Échange de carte",
+                JOptionPane.YES_NO_OPTION);
+        return choix == JOptionPane.YES_OPTION;
+    }
+
+    private int demanderChoixCarteAEchanger() {
+        // Afficher une boîte de dialogue pour choisir une carte à échanger
+        String[] options = new String[mainJoueur.size()];
+        for (int i = 0; i < mainJoueur.size(); i++) {
+            options[i] = "Carte " + (i + 1);
+        }
+        int choix = JOptionPane.showOptionDialog(
+                null,
+                "Choisissez une carte à échanger :",
+                "Choix de la carte",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]);
+        return choix;
+    }
+
+    private Joueur choisirAdversaire() {
+        if (joueursPartie == null || joueursPartie.size() <= 1) {
+            return null; // Pas d'adversaire disponible
+        }
+
+        // Crée une liste des noms des adversaires (excluant this)
+        String[] nomsAdversaires = new String[joueursPartie.size() - 1];
+        int index = 0;
+        for (int i = 0; i < joueursPartie.size(); i++) {
+            if (joueursPartie.get(i) != this) { // Exclure le joueur actuel
+                nomsAdversaires[index] = "Joueur " + (i + 1);
+                index++;
+            }
+        }
+
+        // Affiche une boîte de dialogue pour choisir un adversaire
+        String choix = (String) JOptionPane.showInputDialog(
+                null,
+                "Choisissez un adversaire :",
+                "Choix de l'adversaire",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                nomsAdversaires,
+                nomsAdversaires[0]);
+
+        // Retourne l'adversaire correspondant au choix
+        if (choix != null) {
+            int indexChoisi = Integer.parseInt(choix.split(" ")[1]) - 1;
+            return joueursPartie.get(indexChoisi);
+        }
+
+        return null; // Si aucun choix n'a été fait
+    }
+
+    private Joueur choisirJoueur() {
+        if (joueursPartie == null || joueursPartie.isEmpty()) {
+            return null; // Pas de joueurs disponibles
+        }
+
+        // Crée une liste des noms des joueurs (y compris this)
+        String[] nomsJoueurs = new String[joueursPartie.size()];
+        for (int i = 0; i < joueursPartie.size(); i++) {
+            nomsJoueurs[i] = "Joueur " + (i + 1); // Identifie les joueurs par leur index
+        }
+
+        // Affiche une boîte de dialogue pour choisir un joueur
+        String choix = (String) JOptionPane.showInputDialog(
+                null,
+                "Choisissez un joueur :",
+                "Choix du joueur",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                nomsJoueurs,
+                nomsJoueurs[0]);
+
+        // Retourne le joueur correspondant au choix
+        if (choix != null) {
+            int indexChoisi = Integer.parseInt(choix.split(" ")[1]) - 1;
+            return joueursPartie.get(indexChoisi);
+        }
+
+        return null; // Si aucun choix n'a été fait
+    }
+
+    private Carte choisirCarteFaceCachee(Joueur joueur) {
+        // Crée une liste des cartes face cachée du joueur
+        ArrayList<Carte> cartesFaceCachee = new ArrayList<>();
+        ArrayList<String> descriptions = new ArrayList<>();
+
+        // Parcours les cartes du joueur
+        for (int i = 0; i < joueur.getMain().size(); i++) {
+            Carte carte = joueur.getCarte(i);
+            if (carte.isVisible()) { // Si la carte est face cachée
+                cartesFaceCachee.add(carte);
+                descriptions.add("Carte " + (i + 1) + " de Joueur " + (joueursPartie.indexOf(joueur) + 1));
+            }
+        }
+
+        // Affiche une boîte de dialogue pour choisir une carte
+        String choix = (String) JOptionPane.showInputDialog(
+                null,
+                "Choisissez une carte face cachée de Joueur " + (joueursPartie.indexOf(joueur) + 1) + " :",
+                "Choix de la carte",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                descriptions.toArray(new String[0]),
+                descriptions.get(0));
+
+        // Retourne la carte correspondante
+        if (choix != null) {
+            int indexChoisi = descriptions.indexOf(choix);
+            return cartesFaceCachee.get(indexChoisi);
+        }
+
+        return null; // Si aucun choix n'a été fait
+    }
+
     public void resetTamalou() {
         this.didAnnounceTamalou = false;
-    }
-
-    public void echangerCartesCachees() {
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Choisissez la première carte à échanger (0-3)");
-        int index1 = scanner.nextInt();
-        System.out.println("Choisissez la deuxième carte à échanger (0-3)");
-        int index2 = scanner.nextInt();
-
-        Collections.swap(mainJoueur, index1, index2);
-        System.out.println("Deux cartes ont été échangées !");
-    }
-
-    public void regarderCarteAdversaire(List<Joueur> adversaires) {
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Choisissez un adversaire (0-" + (adversaires.size() - 1) + ")");
-        int joueurIndex = scanner.nextInt();
-        Joueur adversaire = adversaires.get(joueurIndex);
-
-        System.out.println("Choisissez une carte de l'adversaire (0-3)");
-        int carteIndex = scanner.nextInt();
-        adversaire.mainJoueur.get(carteIndex).retourner();
-        System.out.println("Vous voyez : " + adversaire.mainJoueur.get(carteIndex));
-    }
-
-    public void regarderEtPossiblementEchanger() {
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Choisissez une carte à regarder (0-3)");
-        int index1 = scanner.nextInt();
-        mainJoueur.get(index1).retourner();
-        System.out.println("Vous voyez : " + mainJoueur.get(index1));
-
-        System.out.println("Voulez-vous l'échanger avec une autre carte ? (oui/non)");
-        String reponse = scanner.next();
-        if (reponse.equalsIgnoreCase("oui")) {
-            System.out.println("Choisissez une autre carte à échanger (0-3)");
-            int index2 = scanner.nextInt();
-            Collections.swap(mainJoueur, index1, index2);
-            System.out.println("Échange effectué !");
-        }
-    }
-
-    public void regarderCarte() {
-        Scanner scanner = new Scanner(System.in);
-        System.out.println("Quelle carte voulez-vous regarder ? (0-3)");
-        int choix = scanner.nextInt();
-        if (choix >= 0 && choix < mainJoueur.size()) {
-            mainJoueur.get(choix).retourner();
-            System.out.println("Vous voyez : " + mainJoueur.get(choix));
-        }
     }
 
     public ArrayList<Carte> getMain() {

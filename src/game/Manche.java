@@ -13,10 +13,14 @@ public class Manche {
     private Joueur turnPlayer;
 
     public Manche(ArrayList<Joueur> players) {
-        this.deck = new Deck(52);
+        // this.deck = new Deck(52);
         this.players = players;
         this.isTamalouAnnouced = false;
         this.turnPlayer = players.get(0);
+        for (Joueur joueur : players) {
+            joueur.setJoueursPartie(players);
+        }
+
         initJeuPlayer();
     }
 
