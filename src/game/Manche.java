@@ -4,6 +4,7 @@ import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;
 
+import javax.swing.*;
 import java.util.ArrayList;
 
 public class Manche {
@@ -11,7 +12,8 @@ public class Manche {
  private ArrayList<Joueur> players;
  private boolean isTamalouAnnouced = false;
  private int turnPlayer; //indice du joueur dont le tour est en cours
- private int annoncantDuTamalou = -1; //indice du joueur ayant annoncé Tamalou (au début de la mache personne n'as annoncé tamalou: initialisé à -1)
+ private boolean playerTurnOver = false; //pour suivre si le tour du joueur courant est terminé
+ private int annoncantDuTamalou = -1; //indice du joueur ayant annoncé Tamalou (au début de la manche personne n'a annoncé tamalou: initialisé à -1)
  private boolean estTerminee = false; //indique si la manche est terminee ou est en cours
 
  public Manche(ArrayList<Joueur> players) {
@@ -45,9 +47,29 @@ public class Manche {
   this.turnPlayer = quiEstLeSuivant();
  }
 
- //fonction qui declenche le tour d'un joueur et lui propose toutes les actions qui lui sont possibles
+ //fonction qui propose toutes les actions qui sont possibles au joueur
  void letJoueurPlay(){ //permet specifiquement au joueur dont l'indice correspond a turnPlayer
+  playerTurnOver = false;
 
+  //activation des boutons actions du joueur courant
+  enablePlayerActions();
+
+  JButton endTurnButton = new JButton("Fin du tour"); //bouton permettant au joueur d'arreter son tour
+  endTurnButton.addActionListener(e -> playerTurnOver = true);
+
+  //boucle d'attente du tour
+  new Thread(() -> {
+   while (!playerTurnOver) {
+    try {
+     Thread.sleep(100); //attendre pour eviter une boucle trop rapide
+    } catch (InterruptedException ex) {
+     ex.printStackTrace();
+    }
+   }
+
+   //fin du tour, desactivation des actions et passage au joueur suivant
+   SwingUtilities.invokeLater(() -> endPlayerTurn());
+  }).start();
  }
 
  //fonction qui gere l'annonce du Tamalou et declanche les actions qui en resultent
@@ -56,6 +78,31 @@ public class Manche {
   annoncantDuTamalou = indiceJoueur;
   this.isTamalouAnnouced = true;
   finManche();
+ }
+
+ //active les actions effectuables par le joueur courant (turnplayer)
+ private void enablePlayerActions() {
+//  boutonPiocher.setEnabled(true);
+//  boutonDefausser.setEnabled(true);
+//  boutonJouerEffetCarte.setEnabled(true);
+//  boutonBrulerCarte.setEnabled(true);
+//  boutonAnnoncerTamalou.setEnabled(true);
+ }
+
+ //desactive les actions effectuables par le joueur courant (turnplayer)
+ private void disablePlayerActions() {
+//  boutonPiocher.setEnabled(false);
+//  boutonDefausser.setEnabled(false);
+//  boutonJouerEffetCarte.setEnabled(false);
+//  boutonBrulerCarte.setEnabled(false);
+//  boutonAnnoncerTamalou.setEnabled(false);
+ }
+
+ //termine le
+ private void endPlayerTurn() {
+  disablePlayerActions();
+  System.out.println("Tour terminé pour : " + players.get(turnPlayer).getJoueurID());
+  tourDuSuivant(); //passe au joueur suivant
  }
 
  //fontion qui verifie que tout les joueur ont le meme nombre de cartes
@@ -79,5 +126,13 @@ public class Manche {
     }
    }
    this.estTerminee = true; //on termine la manche pour de bon
+ }
+
+ //fonction principale de Manche
+ public void jouerManche(){
+  while (!isTamalouAnnouced){
+   this.letJoueurPlay();
+  }
+  finManche();
  }
 }

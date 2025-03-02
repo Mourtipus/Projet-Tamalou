@@ -12,11 +12,12 @@ import game.view.CarteVue;
 
 
 public class Game {
-
+    private int numberOfPlayers;
     private ArrayList<Joueur> players;
     private int limiteScore = 50;
 
-    public Game(ArrayList<Joueur> players, int limiteScore) {
+    public Game(int numberOfPlayers, ArrayList<Joueur> players, int limiteScore) {
+        this.numberOfPlayers = numberOfPlayers;
         this.players = players;
         this.limiteScore = limiteScore;
     }
@@ -31,23 +32,44 @@ public class Game {
         return false;
     }
 
-    void finirOuContinuer(){
-        if (estTermine()){
-            afficherFinGame();
-        } else {
-            initNouvelleManche();
-        }
-    }
-
+    //affiche le score de chaque joueur, puis le joueur gagnant
     void afficherFinGame(){
-
+        //affichage calcScoreJoueur()
+        for(Joueur j : players){
+            //afficher score de chacun
+        }
+        //afficher gagnant
     }
 
+    //creation d'une nouvelle manche et la debuter
     void initNouvelleManche(){
+        Manche manche = new Manche(this.players);
+        manche.jouerManche();
+    }
 
+    //fonction principale de game: debute une partie
+    void initGame(){
+        while(!estTermine()){
+            initNouvelleManche();
+            for(Joueur j : players){
+                //calcule des score de la manche j.calcScore
+                j.resetTamalou();
+            }
+        }
+        afficherFinGame();
     }
 
     public static void main(String[] args) {
+        Game game = new Game(4, new ArrayList<Joueur>(), 50);
+        for (int i=0; i<=game.numberOfPlayers; i++){
+            game.players.add(new Joueur());
+        }
+        game.initGame();
+
+    }
+
+
+//    public static void main(String[] args) {
 //        SwingUtilities.invokeLater(() -> {
 //            JFrame frame = new JFrame("Test des Cartes");
 //            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -78,7 +100,7 @@ public class Game {
 //            frame.pack();
 //            frame.setVisible(true);
 //        });
-    }
+//    }
 
 
 }

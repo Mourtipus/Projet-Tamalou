@@ -8,11 +8,15 @@ import java.util.List;
 import java.util.Scanner;
 
 public class Joueur {
+    public static int nb = 0; //le nombre d'instances de Joueurs
+    public int joueurID;
     private int score;
     private boolean didAnnounceTamalou;
     public ArrayList<Carte> mainJoueur;
 
     public Joueur() {
+        nb++;
+        this.joueurID = nb;
         this.score = 0;
         this.didAnnounceTamalou = false;
         this.mainJoueur = new ArrayList<>(4);
@@ -26,12 +30,15 @@ public class Joueur {
         return score;
     }
 
+    public int getJoueurID() {
+        return joueurID;
+    }
 
     public ArrayList<Carte> getMain() {
         return mainJoueur;
     }
 
-    public void annoncerTamalou() { //keep
+    public void annoncerTamalou() {
         this.didAnnounceTamalou = true;
     }
 
@@ -119,6 +126,9 @@ public class Joueur {
         System.out.println("Choisissez un adversaire (0-" + (adversaires.size() - 1) + ")");
         int joueurIndex = scanner.nextInt();
         Joueur adversaire = adversaires.get(joueurIndex);
+
+        if (adversaire.didAnnounceTamalou) return; //lever une exception car le jeu de l'annonceur
+                                            // de tamalou est intouchable
 
         System.out.println("Choisissez une carte de l'adversaire (0-3)");
         int carteIndex = scanner.nextInt();
