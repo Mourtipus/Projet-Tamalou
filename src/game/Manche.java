@@ -23,6 +23,19 @@ public class Manche {
   initJeuPlayer();
  }
 
+ /*
+    public Manche(ArrayList<Joueur> players) {
+        // this.deck = new Deck(52);
+        this.players = players;
+        this.isTamalouAnnouced = false;
+        this.turnPlayer = players.get(0);
+        for (Joueur joueur : players) {
+            joueur.setJoueursPartie(players);
+        }
+
+        initJeuPlayer();
+    }*/
+
 
  //fonction qui distribue a chaque joueur ses 4 cartes au debut du jeu
  void initJeuPlayer(){
@@ -71,6 +84,7 @@ public class Manche {
    SwingUtilities.invokeLater(() -> endPlayerTurn());
   }).start();
  }
+
 
  //fonction qui gere l'annonce du Tamalou et declanche les actions qui en resultent
  void annoncerTamalou(int indiceJoueur){

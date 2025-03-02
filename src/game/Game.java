@@ -1,13 +1,15 @@
 
+
 package game;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 
-import game.carte.*;
+import game.carte.Carte;
+import game.carte.Couleur;
+import game.carte.Type;
+import game.music_de_fond.Musique;
 import game.view.CarteVue;
 
 
@@ -68,41 +70,59 @@ public class Game {
 
     }
 
-
 //    public static void main(String[] args) {
 //        SwingUtilities.invokeLater(() -> {
-//            JFrame frame = new JFrame("Test des Cartes");
-//            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-//            frame.setLayout(new FlowLayout());
+//            // Création du joueur et du plateau
+//            ArrayList<Joueur> joueurs = new ArrayList<>();
 //
-//            Carte carte1 = new Carte(Couleur.COEUR, Type.AS);
-//            Carte carte2 = new Carte(Couleur.PIQUE, Type.ROI);
+//            // Création du joueur humain et du joueur IA
+//            Joueur joueur = new Joueur();
+//            JoueurIA joueurIA = new JoueurIA(0);
 //
-//            CarteVue vue1 = new CarteVue(carte1);
-//            CarteVue vue2 = new CarteVue(carte2);
+//            // Ajout des joueurs à la liste
+//            joueurs.add(joueur);
+//            joueurs.add(joueurIA);
 //
-//            // Ajouter un clic pour retourner les cartes
-//            vue1.addMouseListener(new java.awt.event.MouseAdapter() {
-//                public void mouseClicked(java.awt.event.MouseEvent evt) {
-//                    vue1.retournerCarte();
+//            // Passer la liste des joueurs à chaque joueur
+//            joueur.setJoueursPartie(joueurs);
+//            joueurIA.setJoueursPartie(joueurs);
+//
+//            Plateau plateau = new Plateau(800, 600);
+//            Musique musicPlayer = new Musique();
+//
+//            // Fenêtre principale
+//            JFrame fenetre = new JFrame("Jeu de Cartes");
+//            fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+//            fenetre.setLayout(new BorderLayout());
+//
+//            Deck deck = new Deck(52);
+//            for (Couleur couleur : Couleur.values()) { // On utilise Couleur directement
+//                for (Type type : Type.values()) { // On utilise Type directement
+//                    deck.ajouterCartePioche(new Carte(couleur, type));
 //                }
-//            });
-//
-//            vue2.addMouseListener(new java.awt.event.MouseAdapter() {
-//                public void mouseClicked(java.awt.event.MouseEvent evt) {
-//                    vue2.retournerCarte();
+//            }
+//            deck.melangerPioche();
+//            for (int i = 0; i < 4; i++) {
+//                if (!deck.piocheEstVide()) {
+//                    joueur.ajouterCarte(deck.piocher());
+//                    joueurIA.ajouterCarte(deck.piocher());
 //                }
-//            });
+//            }
 //
-//            frame.add(vue1);
-//            frame.add(vue2);
-//
-//            frame.pack();
-//            frame.setVisible(true);
+//            // Création du plateau graphique
+//            PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, deck, musicPlayer);
+//            joueur.ajouterObservateur(plateauGraphique);
+//            fenetre.add(plateauGraphique, BorderLayout.CENTER);
+//            fenetre.setUndecorated(true);
+//            fenetre.pack();
+//            fenetre.setLocationRelativeTo(null);
+//            fenetre.setVisible(true);
 //        });
 //    }
 
 
 }
+
+
 
 

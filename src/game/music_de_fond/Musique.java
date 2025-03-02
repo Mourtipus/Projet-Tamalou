@@ -20,9 +20,27 @@ public class Musique {
         }
     }
 
+    public void playMusic2(String filePath) {
+        try {
+            File musicFile = new File(filePath);
+            AudioInputStream audioStream = AudioSystem.getAudioInputStream(musicFile);
+            clip = AudioSystem.getClip();
+            clip.open(audioStream);
+            clip.loop(Clip.LOOP_CONTINUOUSLY); // Répète la musique
+            clip.start(); // Démarre la musique
+        } catch (UnsupportedAudioFileException | IOException | LineUnavailableException e) {
+            System.err.println("Erreur lors de la lecture de la musique : " + e.getMessage());
+        }
+    }
+
     public void stopMusic() {
         if (clip != null && clip.isRunning()) {
             clip.stop();
         }
     }
+
+    public Clip getClip() {
+        return clip;
+    }
+    
 }

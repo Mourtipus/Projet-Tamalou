@@ -21,8 +21,10 @@ public class Menu extends JPanel {
     private ImageIcon quitIcon;
     private ImageIcon quitHoverIcon;
     private Font customFont;
+    private Musique musicPlayer; 
 
-    public Menu(JFrame frame) {
+    public Menu(JFrame frame, Musique musicPlayer) {
+        this.musicPlayer = musicPlayer;
         try {
             background = ImageIO.read(new File("imageMenu/fond.jpg"));
             customFont = Font.createFont(Font.TRUETYPE_FONT, new File("font/CoffeetinInitials-YXJ2.ttf")).deriveFont(60f);  // font du titre + la taille 
@@ -50,7 +52,6 @@ public class Menu extends JPanel {
         btnPlay = createImageButton(playIcon, playHoverIcon);
         btnPlay.setLocation(middleW - 100, middleH - 200);
         btnPlay.addActionListener(e -> {
-            Musique musicPlayer = new Musique();
             musicPlayer.playMusic("Musique/Letsgo.wav"); 
             frame.setContentPane(new SelectionMode(frame));
             frame.revalidate();
@@ -59,7 +60,10 @@ public class Menu extends JPanel {
 
         btnOptions = createImageButton(optionsIcon, optionsHoverIcon);
         btnOptions.setLocation(middleW - 100, middleH-100);
-        //btnOptions.addActionListener(); a mettre
+        btnOptions.addActionListener(e -> {
+            frame.setContentPane(new OptionsMenu(frame, musicPlayer));
+            frame.revalidate();
+        });        
         add(btnOptions);
 
         btnQuit = createImageButton(quitIcon, quitHoverIcon);
@@ -102,10 +106,10 @@ public class Menu extends JPanel {
     public static void main(String[] args) {
         JFrame frame = new JFrame("TAMALOUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
 
-       /// Musique musicPlayer = new Musique();
-        //musicPlayer.playMusic("Musique/wii.wav"); 
+        Musique musicPlayer = new Musique();
+        musicPlayer.playMusic2("Musique/wii.wav"); 
 
-        Menu menu = new Menu(frame);
+        Menu menu = new Menu(frame,musicPlayer);
         frame.setContentPane(menu);
 
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
