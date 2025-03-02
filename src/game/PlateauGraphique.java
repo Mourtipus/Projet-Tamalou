@@ -3,14 +3,13 @@ package game;
 import game.carte.Carte;
 import game.music_de_fond.Musique;
 import game.view.*;
-
-import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import javax.swing.*;
 
 public class PlateauGraphique extends JPanel implements Observateur {
     private Plateau plateau;
@@ -19,7 +18,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private MainJoueurIAVue mainJoueurIAVue;
     private Deck deck;
     private Joueur joueur;
-    private JoueurIA iaJoueur;
+    private Joueur iaJoueur;
     private JLabel piocheLabel;
     private JLabel compteurLabel;
     private JPanel vueCartePiochéePanel;
@@ -30,7 +29,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private Timer animationTimer;
     private Musique musique;
 
-    public PlateauGraphique(Plateau plateau, Joueur joueur, JoueurIA iaJoueur, Deck deck, Musique musique) {
+    public PlateauGraphique(Plateau plateau, Joueur joueur, Joueur iaJoueur, Deck deck, Musique musique) {
         this.musique = musique;
         this.plateau = plateau;
         this.deck = deck;
@@ -153,6 +152,35 @@ public class PlateauGraphique extends JPanel implements Observateur {
         g.drawImage(tapisImage, tableX, tableY, width, height, this);
     }
 
+    public void popupDefausseOuPioche(){
+        String[] options = { "Pioche", "Défausse" };
+        int choix = JOptionPane.showOptionDialog(
+                this,
+                "Voulez-vous piocher dans la pioche ou dans la défausse ?",
+                "Choix de l'action",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                options,
+                options[0]);
+        if(choix==0){
+            piocherCarte();
+        }else{
+            piocherCarteDefausse();
+        }
+    }
+
+    public void popupAnnonceTamalou(){
+        int choix = JOptionPane.showConfirmDialog(
+                this,
+                "Voulez-vous annoncer Tamalou ?",
+                "Choix de l'action",
+                JOptionPane.YES_NO_OPTION);
+        if(choix==JOptionPane.YES_OPTION){
+            joueur.annoncerTamalou();
+        }
+    }
+
     private void piocherCarte() {
         Carte carte = deck.piocher();
         musique.playMusic("Musique/Cartepioche.wav");
@@ -208,7 +236,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             });
             animationTimer.start();
             compteurLabel.setText("Cartes: " + deck.getTaillePioche());
-
+            mettreAJourAffichage();
             afficherPopupChoix(carte);
 
         } else {

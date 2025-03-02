@@ -2,12 +2,8 @@ package game;
 
 import game.carte.Carte;
 import game.view.MainJoueurVue;
-
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Scanner;
-
 import javax.swing.JOptionPane;
 
 public class Joueur {
@@ -52,6 +48,14 @@ public class Joueur {
         }
     }
 
+    public void calcScore(){    //calcule le score du joueur
+        for (Carte elem : this.mainJoueur) {
+            this.score+=Carte.determineValue(elem.getCouleur(), elem.getType());
+        }
+        this.score = (this.score <= 5) ? 0 : this.score;
+    }
+
+
     public void setScore(int score) {
         this.score = (score <= 5) ? 0 : score;
     }
@@ -66,6 +70,10 @@ public class Joueur {
 
     public boolean aAnnonceTamalou() {
         return this.didAnnounceTamalou;
+    }
+
+    public void clearHand(){
+        mainJoueur.clear();
     }
 
     public void ajouterCarte(Carte carte) {
