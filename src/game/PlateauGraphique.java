@@ -152,11 +152,32 @@ public class PlateauGraphique extends JPanel implements Observateur {
         g.drawImage(tapisImage, tableX, tableY, width, height, this);
     }
 
-    public void popupDefausseOuPioche(){
+    public void popupConsulterCartes(Joueur joueur) {
+        JOptionPane.showMessageDialog(
+                this,
+                "Joueur " + joueur.getJoueurID() + ", vous pouvez consulter vos 2 cartes pendant 5 secondes.",
+                "Consultation des cartes",
+                JOptionPane.INFORMATION_MESSAGE
+        );
+
+
+        String messageCartes = "Vos cartes : " + joueur.getMain().get(2) + " et " + joueur.getMain().get(3);
+        JLabel label = new JLabel(messageCartes);
+        JDialog dialog = new JDialog((Frame) null, "Vos cartes", true);
+        dialog.add(label);
+        dialog.setSize(300, 150);
+        dialog.setLocationRelativeTo(this);
+
+        new Timer(5000, e -> dialog.dispose()).start();
+
+        dialog.setVisible(true);
+    }
+
+    public void popupDefausseOuPioche(Joueur joueur){
         String[] options = { "Pioche", "Défausse" };
         int choix = JOptionPane.showOptionDialog(
                 this,
-                "Voulez-vous piocher dans la pioche ou dans la défausse ?",
+                "Joueur "+joueur.getJoueurID()+": Voulez-vous piocher dans la pioche ou dans la défausse ?",
                 "Choix de l'action",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE,
@@ -170,10 +191,10 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
     }
 
-    public void popupAnnonceTamalou(){
+    public void popupAnnonceTamalou(Joueur joueur){
         int choix = JOptionPane.showConfirmDialog(
                 this,
-                "Voulez-vous annoncer Tamalou ?",
+                "Joueur "+joueur.getJoueurID()+": Voulez-vous annoncer Tamalou ?",
                 "Choix de l'action",
                 JOptionPane.YES_NO_OPTION);
         if(choix==JOptionPane.YES_OPTION){

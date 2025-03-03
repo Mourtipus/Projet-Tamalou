@@ -7,6 +7,8 @@ import java.util.List;
 import javax.swing.JOptionPane;
 
 public class Joueur {
+    public static int nb = 0; //le nombre d'instances de Joueurs
+    public int joueurID;
     private int score;
     private PlateauGraphique plateauGraphique;
     private boolean didAnnounceTamalou;
@@ -16,11 +18,17 @@ public class Joueur {
     private ArrayList<Joueur> joueursPartie;
 
     public Joueur() {
+        nb++;
+        this.joueurID = nb;
         this.score = 0;
         this.didAnnounceTamalou = false;
         this.mainJoueur = new ArrayList<>(4);
         this.mainJoueurVue = new MainJoueurVue(this);
 
+    }
+
+    public int getJoueurID() {
+        return joueurID;
     }
 
     public void setJoueursPartie(ArrayList<Joueur> joueursPartie) {

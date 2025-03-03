@@ -33,20 +33,20 @@ public class Game {
             // Création du joueur humain et du joueur IA
             Joueur joueur = new Joueur();
             JoueurIA joueurIA = new JoueurIA(0);
-            JoueurIA joueurIA1 = new JoueurIA(0);
-            JoueurIA joueurIA2 = new JoueurIA(0);
+//            JoueurIA joueurIA1 = new JoueurIA(0);
+//            JoueurIA joueurIA2 = new JoueurIA(0);
 
             // Ajout des joueurs à la liste
             joueurs.add(joueur);
             joueurs.add(joueurIA);
-            joueurs.add(joueurIA1);
-            joueurs.add(joueurIA2);
+//            joueurs.add(joueurIA1);
+//            joueurs.add(joueurIA2);
 
             // Passer la liste des joueurs à chaque joueur
             joueur.setJoueursPartie(joueurs);
             joueurIA.setJoueursPartie(joueurs);
-            joueurIA1.setJoueursPartie(joueurs);
-            joueurIA2.setJoueursPartie(joueurs);
+//            joueurIA1.setJoueursPartie(joueurs);
+//            joueurIA2.setJoueursPartie(joueurs);
 
             fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             fenetre.setLayout(new BorderLayout());

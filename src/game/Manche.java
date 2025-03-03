@@ -23,6 +23,10 @@ public class Manche {
  }
 
  public void jouerManche(){
+     for (int i = 0; i < players.size(); i++) {
+        afficherConsulter();
+        tourDuSuivant();
+     }
     while(!isTamalouAnnouced){
         afficher();
         if(players.get(turnPlayer).aAnnonceTamalou()){
@@ -32,7 +36,7 @@ public class Manche {
         tourDuSuivant();
     }
      while(annoncantDuTamalou!=turnPlayer) {
-        afficher();
+        afficherTamalou();
         tourDuSuivant();
     }
     calcScoreJoueur(players);
@@ -48,10 +52,35 @@ public class Manche {
             Game.fenetre.pack();
             Game.fenetre.setLocationRelativeTo(null);
             Game.fenetre.setVisible(true);
-            plateauGraphique.popupDefausseOuPioche();
-            plateauGraphique.popupAnnonceTamalou();
+            Joueur j = players.get(turnPlayer);
+            plateauGraphique.popupDefausseOuPioche(j);
+            plateauGraphique.popupAnnonceTamalou(j);
             
  }
+
+    public void afficherTamalou(){
+        // Création du plateau graphique
+        PlateauGraphique plateauGraphique = new PlateauGraphique(Game.plateau, players.get(turnPlayer),players.get(quiEstLeSuivant()), deck, Game.musicPlayer);
+        players.get(turnPlayer).ajouterObservateur(plateauGraphique);
+        Game.fenetre.add(plateauGraphique, BorderLayout.CENTER);
+        //fenetre.setUndecorated(true);
+        Game.fenetre.pack();
+        Game.fenetre.setLocationRelativeTo(null);
+        Game.fenetre.setVisible(true);
+        plateauGraphique.popupDefausseOuPioche(players.get(turnPlayer));
+    }
+
+    public void afficherConsulter(){
+        // Création du plateau graphique
+        PlateauGraphique plateauGraphique = new PlateauGraphique(Game.plateau, players.get(turnPlayer),players.get(quiEstLeSuivant()), deck, Game.musicPlayer);
+        players.get(turnPlayer).ajouterObservateur(plateauGraphique);
+        Game.fenetre.add(plateauGraphique, BorderLayout.CENTER);
+        //fenetre.setUndecorated(true);
+        Game.fenetre.pack();
+        Game.fenetre.setLocationRelativeTo(null);
+        Game.fenetre.setVisible(true);
+        plateauGraphique.popupConsulterCartes(players.get(turnPlayer));
+    }
 
  public void calcScoreJoueur(ArrayList<Joueur> j){ //calcule les scores des joueurs et 
     Joueur perdant=j.getFirst();    //renvoi le joueur avec le score le plus élevé
