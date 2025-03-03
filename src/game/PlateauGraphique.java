@@ -15,10 +15,15 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private Plateau plateau;
     private Image tapisImage;
     private MainJoueurVue mainJoueurVue;
-    private MainJoueurIAVue mainJoueurIAVue;
+    private MainJoueurIAVue mainJoueurIAVue1; // IA à droite
+    private MainJoueurIAVue mainJoueurIAVue2; // IA en haut
+    private MainJoueurIAVue mainJoueurIAVue3; // IA à gauche
+
     private Deck deck;
     private Joueur joueur;
-    private Joueur iaJoueur;
+    private Joueur iaJoueur1;
+    private Joueur iaJoueur2;
+    private Joueur iaJoueur3;
     private JLabel piocheLabel;
     private JLabel compteurLabel;
     private JPanel vueCartePiochéePanel;
@@ -29,12 +34,14 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private Timer animationTimer;
     private Musique musique;
 
-    public PlateauGraphique(Plateau plateau, Joueur joueur, Joueur iaJoueur, Deck deck, Musique musique) {
+    public PlateauGraphique(Plateau plateau, Joueur joueur, Joueur iaJoueur1, Joueur iaJoueur2, Joueur iaJoueur3, Deck deck, Musique musique) {
         this.musique = musique;
         this.plateau = plateau;
         this.deck = deck;
         this.joueur = joueur;
-        this.iaJoueur = iaJoueur;
+        this.iaJoueur1 = iaJoueur1;
+        this.iaJoueur2 = iaJoueur2;
+        this.iaJoueur3 = iaJoueur3;
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         int width = (int) screenSize.getWidth();
         int height = (int) screenSize.getHeight();
@@ -48,16 +55,34 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
 
         this.setLayout(new BorderLayout());
-        // Vue pour la main du joueur
-        this.mainJoueurVue = new MainJoueurVue(joueur);
-        // Vue pour la main de l'IA
-        this.mainJoueurIAVue = new MainJoueurIAVue(iaJoueur);
 
+        // Vue pour la main du joueur
         this.mainJoueurVue = new MainJoueurVue(joueur);
         JPanel mainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         mainPanel.setOpaque(false);
         mainPanel.add(mainJoueurVue);
         this.add(mainPanel, BorderLayout.SOUTH);
+
+        // Vue pour la main de l'IA à droite
+        this.mainJoueurIAVue1 = new MainJoueurIAVue(iaJoueur1);
+        JPanel iaPanelRight = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        iaPanelRight.setOpaque(false);
+        iaPanelRight.add(mainJoueurIAVue1);
+        this.add(iaPanelRight, BorderLayout.EAST);
+
+        // Vue pour la main de l'IA en haut
+        this.mainJoueurIAVue2 = new MainJoueurIAVue(iaJoueur2);
+        JPanel iaPanelTop = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        iaPanelTop.setOpaque(false);
+        iaPanelTop.add(mainJoueurIAVue2);
+        this.add(iaPanelTop, BorderLayout.NORTH);
+
+        // Vue pour la main de l'IA à gauche
+        this.mainJoueurIAVue3 = new MainJoueurIAVue(iaJoueur3);
+        JPanel iaPanelLeft = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+        iaPanelLeft.setOpaque(false);
+        iaPanelLeft.add(mainJoueurIAVue3);
+        this.add(iaPanelLeft, BorderLayout.WEST);
 
         // Panneau pour la défausse, la carte piochée et la pioche
         JPanel defaussePiochePanel = new JPanel(new GridLayout(1, 3, 20, 0));
@@ -116,11 +141,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         this.add(carteAnimeeLabel);
 
         this.add(centerPanel, BorderLayout.CENTER);
-        // Ajouter la main de l'IA à droite de l'écran (est)
-        JPanel iaPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
-        iaPanel.setOpaque(false);
-        iaPanel.add(mainJoueurIAVue);
-        this.add(iaPanel, BorderLayout.EAST); // Positionner à l'est
 
         // Ajout d'un événement de clic sur la pioche
         piocheLabel.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -385,7 +405,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
     private void mettreAJourAffichage() {
         mainJoueurVue.actualiserAffichage(joueur); // Met à jour la main du joueur
-        mainJoueurIAVue.actualiserAffichage(iaJoueur);
+        mainJoueurIAVue1.actualiserAffichage(iaJoueur1);
+        mainJoueurIAVue2.actualiserAffichage(iaJoueur2);
+        mainJoueurIAVue3.actualiserAffichage(iaJoueur3);
         afficherDerniereCarteDefausse(); // Met à jour la défausse
         this.revalidate(); // Revalide le panneau
         this.repaint(); // Redessine le panneau

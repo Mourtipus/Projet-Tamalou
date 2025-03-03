@@ -39,19 +39,37 @@ public class Manche {
 
  }
 
- public void afficher(){
-            // Création du plateau graphique
-            PlateauGraphique plateauGraphique = new PlateauGraphique(Game.plateau, players.get(turnPlayer),players.get(quiEstLeSuivant()), deck, Game.musicPlayer);
-            players.get(turnPlayer).ajouterObservateur(plateauGraphique);
-            Game.fenetre.add(plateauGraphique, BorderLayout.CENTER);
-            //fenetre.setUndecorated(true);
-            Game.fenetre.pack();
-            Game.fenetre.setLocationRelativeTo(null);
-            Game.fenetre.setVisible(true);
-            plateauGraphique.popupDefausseOuPioche();
-            plateauGraphique.popupAnnonceTamalou();
-            
- }
+ public void afficher() {
+    // Récupérer les joueurs depuis la liste `players`
+    Joueur joueurHumain = players.get(turnPlayer); // Le joueur humain
+    Joueur iaJoueur1 = players.get(1); // Premier joueur IA
+    Joueur iaJoueur2 = players.get(2); // Deuxième joueur IA
+    Joueur iaJoueur3 = players.get(3); // Troisième joueur IA
+
+    // Initialiser PlateauGraphique avec les trois joueurs IA
+    PlateauGraphique plateauGraphique = new PlateauGraphique(
+        Game.plateau, // Le plateau de jeu
+        joueurHumain,  // Le joueur humain
+        iaJoueur1,    // Premier joueur IA
+        iaJoueur2,    // Deuxième joueur IA
+        iaJoueur3,    // Troisième joueur IA
+        deck,         // Le deck de cartes
+        Game.musicPlayer // Le lecteur de musique
+    );
+
+    // Ajouter l'observateur au joueur humain
+    joueurHumain.ajouterObservateur(plateauGraphique);
+
+    // Ajouter le plateau graphique à la fenêtre
+    Game.fenetre.add(plateauGraphique, BorderLayout.CENTER);
+    Game.fenetre.pack();
+    Game.fenetre.setLocationRelativeTo(null);
+    Game.fenetre.setVisible(true);
+
+    // Afficher les popups
+    plateauGraphique.popupDefausseOuPioche();
+    plateauGraphique.popupAnnonceTamalou();
+}
 
  public void calcScoreJoueur(ArrayList<Joueur> j){ //calcule les scores des joueurs et 
     Joueur perdant=j.getFirst();    //renvoi le joueur avec le score le plus élevé
