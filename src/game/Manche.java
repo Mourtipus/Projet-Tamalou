@@ -102,6 +102,7 @@ public class Manche {
   for (int i=0; i<4 ; i++){ //chaque joueur recevra 4 cartes
    for (Joueur j : players){
     Carte c = this.deck.piocher();
+    c.retourner();
     if (c != null){
      j.ajouterCarte(c); //donne au joueur la carte au dessu de la pioche
     }             //comme une vrai distribution de cartes en rond

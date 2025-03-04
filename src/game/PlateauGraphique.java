@@ -160,8 +160,12 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 JOptionPane.INFORMATION_MESSAGE
         );
 
-
-        String messageCartes = "Vos cartes : " + joueur.getMain().get(2) + " et " + joueur.getMain().get(3);
+        Carte c1 = joueur.getMain().get(2);
+        Carte c2 = joueur.getMain().get(3);
+        c1.retourner();
+        c2.retourner();
+        actualiser();
+        String messageCartes = "Vos cartes : " + c1 + " et " + c2;
         JLabel label = new JLabel(messageCartes);
         JDialog dialog = new JDialog((Frame) null, "Vos cartes", true);
         dialog.add(label);
@@ -169,7 +173,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
         dialog.setLocationRelativeTo(this);
 
         new Timer(5000, e -> dialog.dispose()).start();
-
+        c1.retourner();
+        c2.retourner();
+        actualiser();
         dialog.setVisible(true);
     }
 
