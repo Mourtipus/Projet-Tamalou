@@ -110,8 +110,15 @@ public class Joueur {
                 // Effet : Regarder une de ses cartes
                 int choix = demanderChoixCarteARegarder();
                 Carte carteRegardee = this.getCarte(choix);
-                // carteRegardee.retourner(); // La rendre visible
+                 carteRegardee.retourner(); // La rendre visible
+                 notifierObservateurs();
+            try {
+                Thread.sleep(3000);
+            } catch (InterruptedException ex) {
+            }
                 System.out.println("Vous avez regardé : " + carteRegardee);
+                carteRegardee.retourner();
+                notifierObservateurs();
             }
             case NEUF, DIX -> {
                 // Effet : Regarder une carte d'un autre joueur
@@ -119,8 +126,14 @@ public class Joueur {
                 if (autreJoueur != null) {
                     int choix = demanderChoixCarteARegarder(autreJoueur);
                     Carte carteRegardee = autreJoueur.getCarte(choix);
-                    // carteRegardee.retourner(); // La rendre visible
+                     carteRegardee.retourner(); // La rendre visible
+                     notifierObservateurs();
+                     try {
+                        Thread.sleep(3000);
+                    } catch (InterruptedException ex) {
+                    }
                     System.out.println("Vous avez regardé : " + carteRegardee);
+                    carteRegardee.retourner();
                 }
             }
             case VALET, DAME -> {
@@ -156,8 +169,9 @@ public class Joueur {
                 if (joueur1 != null) {
                     Carte carteRegardee = choisirCarteFaceCachee(joueur1); // Le joueur choisit une carte de ce joueur
                     if (carteRegardee != null) {
-                        // carteRegardee.retourner(); // La rendre visible
+                         carteRegardee.retourner(); // La rendre visible
                         System.out.println("Vous avez regardé : " + carteRegardee);
+                        carteRegardee.retourner();
 
                         // Étape 2 : Demander si le joueur veut échanger cette carte
                         boolean echanger = demanderSiEchanger();
@@ -364,7 +378,7 @@ public class Joueur {
         // Parcours les cartes du joueur
         for (int i = 0; i < joueur.getMain().size(); i++) {
             Carte carte = joueur.getCarte(i);
-            if (carte.isVisible()) { // Si la carte est face cachée
+            if (!carte.isVisible()) { // Si la carte est face cachée
                 cartesFaceCachee.add(carte);
                 descriptions.add("Carte " + (i + 1) + " de Joueur " + (joueursPartie.indexOf(joueur) + 1));
             }
