@@ -248,7 +248,22 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
         int width = (int) screenSize.getWidth();
         int height = (int) screenSize.getHeight();
         g.drawImage(tapisImage, tableX, tableY, width, height, this);
+        afficherScores(g);
 
+    }
+
+    public void afficherScores(Graphics g) {
+        g.setFont(new Font("Arial", Font.PLAIN, 12)); 
+        g.setColor(Color.WHITE); 
+
+        int x = 10; // Position X (gauche)
+        int y = 20; // Position Y (haut)
+        
+        // Afficher le score de chaque joueur
+        g.drawString("Joueur 1: " + joueurs.get(0).getScore(), x, y);
+        g.drawString("Joueur 2: " + joueurs.get(1).getScore(), x, y + 15);
+        g.drawString("Joueur 3: " + joueurs.get(2).getScore(), x, y + 30);
+        g.drawString("Joueur 4: " + joueurs.get(3).getScore(), x, y + 45);
     }
 
     private void piocherCarte() {
