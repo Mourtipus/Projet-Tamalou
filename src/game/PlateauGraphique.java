@@ -18,6 +18,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private Image tapisImage;
     private MainJoueurVue mainJoueurVue;
     private MainJoueurIAVue mainJoueurIAVue;
+    private MainJoueurIAVue mainJoueurIAVue2;
+    private MainJoueurIAVue mainJoueurIAVue3;
     private Deck deck;
     private Joueur joueur;
     private JoueurIA iaJoueur;
@@ -38,165 +40,203 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private JButton btnTamalou;
     private Game game;
 
-    public PlateauGraphique(Plateau plateau, Joueur joueur, JoueurIA iaJoueur, Deck deck, Musique musique,
-            ArrayList<Joueur> joueurs, Game game) {
-        this.game = game;
-        this.musique = musique;
-        this.plateau = plateau;
-        this.deck = deck;
-        this.joueur = joueur;
-        this.iaJoueur = iaJoueur;
-        this.joueurs = joueurs;
-        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        int width = (int) screenSize.getWidth();
-        int height = (int) screenSize.getHeight();
+    public PlateauGraphique(Plateau plateau, Joueur joueur, JoueurIA iaJoueur, JoueurIA iaJoueur2, JoueurIA iaJoueur3, Deck deck, Musique musique,
+        ArrayList<Joueur> joueurs, Game game) {
+    this.game = game;
+    this.musique = musique;
+    this.plateau = plateau;
+    this.deck = deck;
+    this.joueur = joueur;
+    this.iaJoueur = iaJoueur;
+    this.joueurs = joueurs;
+    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+    int width = (int) screenSize.getWidth();
+    int height = (int) screenSize.getHeight();
 
-        this.setPreferredSize(new Dimension(width, height));
+    this.setPreferredSize(new Dimension(width, height));
 
-        try {
-            tapisImage = ImageIO.read(new File("Images/tableee.jpg"));
-        } catch (IOException e) {
-            System.err.println("Erreur : Impossible de charger l'image du tapis.");
-        }
-
-        this.setLayout(new BorderLayout());
-        // Création du panneau de score en haut à gauche
-        scorePanel = new JPanel();
-        scorePanel.setLayout(new GridLayout(joueurs.size(), 1)); // Une ligne par joueur
-        scorePanel.setOpaque(true);
-        scorePanel.setBackground(new Color(255, 255, 255, 150)); // Fond semi-transparent
-
-        // Initialisation des labels pour chaque joueur
-        scoreLabels = new ArrayList<>();
-        for (Joueur j : joueurs) {
-            JLabel label = new JLabel(j.getNom() + " : " + j.getScore() + " points");
-            scoreLabels.add(label);
-            scorePanel.add(label);
-        }
-
-        // Ajout du panneau des scores en haut à gauche
-        this.add(scorePanel, BorderLayout.WEST);
-
-        // Vue pour la main du joueur
-        this.mainJoueurVue = new MainJoueurVue(joueur);
-        // Vue pour la main de l'IA
-        this.mainJoueurIAVue = new MainJoueurIAVue(iaJoueur);
-        // Panel pour contenir la main du joueur et le bouton
-        JPanel southPanel = new JPanel(new BorderLayout());
-        southPanel.setOpaque(false);
-
-        // Panel pour la main du joueur (au centre du southPanel)
-        JPanel mainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
-        mainPanel.setOpaque(false);
-        mainPanel.add(mainJoueurVue);
-        southPanel.add(mainPanel, BorderLayout.CENTER);
-
-        // Panel pour le bouton (en bas à droite du southPanel)
-        JPanel panelBouton = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        panelBouton.setOpaque(false);
-        btnTamalou = new JButton("Annoncer Tamalou");
-        btnTamalou.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                game.annoncerTamalou(joueur);
-                btnTamalou.setEnabled(false);
-                mettreAJourAffichage();
-            }
-        });
-        panelBouton.add(btnTamalou);
-        southPanel.add(panelBouton, BorderLayout.SOUTH);
-
-        // Ajout du panneau sud contenant la main du joueur et le bouton
-        this.add(southPanel, BorderLayout.SOUTH);
-
-        // Panneau pour la défausse, la carte piochée et la pioche
-        JPanel defaussePiochePanel = new JPanel(new GridLayout(1, 3, 20, 0));
-        defaussePiochePanel.setOpaque(false);
-
-        // Défausse
-        defaussePanel = new JLabel();
-        defaussePanel.setPreferredSize(new Dimension(80, 120)); // Taille de la carte
-        defaussePanel.setHorizontalAlignment(SwingConstants.CENTER);
-        defaussePanel.setBackground(Color.BLACK);
-
-        // Vue Carte Piochée (au centre)
-        vueCartePiochéePanel = new JPanel(new BorderLayout());
-        vueCartePiochéePanel.setOpaque(false);
-        vueCartePiochéePanel.setPreferredSize(new Dimension(80, 120));
-
-        cartePiochéeLabel = new JLabel("Aucune carte", SwingConstants.CENTER);
-        vueCartePiochéePanel.add(cartePiochéeLabel, BorderLayout.CENTER);
-
-        // Pioche
-        JPanel piochePanel = new JPanel(new BorderLayout());
-        piochePanel.setOpaque(false);
-        piochePanel.setPreferredSize(new Dimension(80, 120));
-
-        piocheLabel = new JLabel();
-        try {
-            Image img = ImageIO.read(new File("Images/dos-bleu-1.png"));
-            img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
-            piocheLabel.setIcon(new ImageIcon(img));
-        } catch (IOException e) {
-            piocheLabel.setText("Erreur");
-        }
-        piocheLabel.setHorizontalAlignment(SwingConstants.CENTER);
-
-        compteurLabel = new JLabel("Cartes: " + deck.getTaillePioche(), SwingConstants.CENTER);
-
-        piochePanel.add(piocheLabel, BorderLayout.CENTER);
-        piochePanel.add(compteurLabel, BorderLayout.SOUTH);
-
-        // Ajout au panel principal
-        defaussePiochePanel.add(defaussePanel);
-        defaussePiochePanel.add(vueCartePiochéePanel);
-        defaussePiochePanel.add(piochePanel);
-
-        // Ajout du panel centré
-        JPanel centerPanel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.anchor = GridBagConstraints.CENTER;
-        centerPanel.setOpaque(false);
-        centerPanel.add(defaussePiochePanel, gbc);
-        carteAnimeeLabel = new JLabel();
-        carteAnimeeLabel.setSize(80, 120);
-        carteAnimeeLabel.setVisible(false);
-        this.add(carteAnimeeLabel);
-
-        this.add(centerPanel, BorderLayout.CENTER);
-        // Ajouter la main de l'IA à droite de l'écran (est)
-        JPanel iaPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
-        iaPanel.setOpaque(false);
-        iaPanel.add(mainJoueurIAVue);
-        this.add(iaPanel, BorderLayout.EAST); // Positionner à l'est
-
-        // Ajout d'un événement de clic sur la pioche
-        piocheLabel.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                if (!deck.piocheEstVide() && currentPlayerIndex == 0)
-                    piocherCarte();
-            }
-        });
-
-        defaussePanel.addMouseListener(new java.awt.event.MouseAdapter() {
-            @Override
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                if (!deck.defausseEstVide() && currentPlayerIndex == 0)
-                    piocherCarteDefausse();
-            }
-        });
-
-        // Ajouter un label pour indiquer le tour actuel
-        tourActuelLabel = new JLabel("Tour de : " + joueurs.get(currentPlayerIndex).getClass().getSimpleName());
-        tourActuelLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        tourActuelLabel.setForeground(Color.WHITE);
-        tourActuelLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        this.add(tourActuelLabel, BorderLayout.NORTH);
-
+    try {
+        tapisImage = ImageIO.read(new File("Images/tableee.jpg"));
+    } catch (IOException e) {
+        System.err.println("Erreur : Impossible de charger l'image du tapis.");
     }
+
+    this.setLayout(new BorderLayout());
+
+    // Création du panneau de score en haut à gauche
+    scorePanel = new JPanel();
+    scorePanel.setLayout(new GridLayout(joueurs.size(), 1)); // Une ligne par joueur
+    scorePanel.setOpaque(true);
+    scorePanel.setBackground(new Color(255, 255, 255, 150)); // Fond semi-transparent
+
+    // Initialisation des labels pour chaque joueur
+    scoreLabels = new ArrayList<>();
+    for (Joueur j : joueurs) {
+        JLabel label = new JLabel(j.getNom() + " : " + j.getScore() + " points");
+        scoreLabels.add(label);
+        scorePanel.add(label);
+    }
+
+    // Ajout du panneau des scores en haut à gauche
+    this.add(scorePanel, BorderLayout.WEST);
+
+    // Vue pour la main du joueur
+    this.mainJoueurVue = new MainJoueurVue(joueur);
+    // Vue pour la main de l'IA
+    this.mainJoueurIAVue = new MainJoueurIAVue(iaJoueur);
+    this.mainJoueurIAVue2 = new MainJoueurIAVue(iaJoueur2);
+    this.mainJoueurIAVue3 = new MainJoueurIAVue(iaJoueur3);
+
+    // Panel pour contenir la main du joueur et le bouton
+    JPanel southPanel = new JPanel(new BorderLayout());
+    southPanel.setOpaque(false);
+
+    // Panel pour la main du joueur (au centre du southPanel)
+    JPanel mainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+    mainPanel.setOpaque(false);
+    mainPanel.add(mainJoueurVue);
+    southPanel.add(mainPanel, BorderLayout.CENTER);
+
+    // Panel pour le bouton (en bas à droite du southPanel)
+    JPanel panelBouton = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    panelBouton.setOpaque(false);
+    btnTamalou = new JButton("Annoncer Tamalou");
+    btnTamalou.addActionListener(new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            game.annoncerTamalou(joueur);
+            btnTamalou.setEnabled(false);
+            mettreAJourAffichage();
+        }
+    });
+    panelBouton.add(btnTamalou);
+    southPanel.add(panelBouton, BorderLayout.SOUTH);
+
+    // Ajout du panneau sud contenant la main du joueur et le bouton
+    this.add(southPanel, BorderLayout.SOUTH);
+
+    // ----- IA à gauche (centrée verticalement) -----
+    JPanel iaPanelGauche = new JPanel(new GridBagLayout());
+    iaPanelGauche.setOpaque(false);
+    GridBagConstraints gbcGauche = new GridBagConstraints();
+    gbcGauche.gridx = 0;
+    gbcGauche.gridy = 0;
+    gbcGauche.anchor = GridBagConstraints.CENTER;
+    iaPanelGauche.add(mainJoueurIAVue, gbcGauche);
+    this.add(iaPanelGauche, BorderLayout.WEST);
+
+   
+
+    // ----- IA à droite (centrée verticalement) -----
+    JPanel iaPanelDroite = new JPanel(new GridBagLayout());
+    iaPanelDroite.setOpaque(false);
+    GridBagConstraints gbcDroite = new GridBagConstraints();
+    gbcDroite.gridx = 0;
+    gbcDroite.gridy = 0;
+    gbcDroite.anchor = GridBagConstraints.CENTER;
+    iaPanelDroite.add(mainJoueurIAVue2, gbcDroite);
+    this.add(iaPanelDroite, BorderLayout.EAST);
+
+    // Panneau pour la défausse, la carte piochée et la pioche
+    JPanel defaussePiochePanel = new JPanel(new GridLayout(1, 3, 20, 0));
+    defaussePiochePanel.setOpaque(false);
+
+    // Défausse
+    defaussePanel = new JLabel();
+    defaussePanel.setPreferredSize(new Dimension(80, 120)); // Taille de la carte
+    defaussePanel.setHorizontalAlignment(SwingConstants.CENTER);
+    defaussePanel.setBackground(Color.BLACK);
+
+    // Vue Carte Piochée (au centre)
+    vueCartePiochéePanel = new JPanel(new BorderLayout());
+    vueCartePiochéePanel.setOpaque(false);
+    vueCartePiochéePanel.setPreferredSize(new Dimension(80, 120));
+
+    cartePiochéeLabel = new JLabel("Aucune carte", SwingConstants.CENTER);
+    vueCartePiochéePanel.add(cartePiochéeLabel, BorderLayout.CENTER);
+
+    // Pioche
+    JPanel piochePanel = new JPanel(new BorderLayout());
+    piochePanel.setOpaque(false);
+    piochePanel.setPreferredSize(new Dimension(80, 120));
+
+    piocheLabel = new JLabel();
+    try {
+        Image img = ImageIO.read(new File("Images/dos-bleu-1.png"));
+        img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+        piocheLabel.setIcon(new ImageIcon(img));
+    } catch (IOException e) {
+        piocheLabel.setText("Erreur");
+    }
+    piocheLabel.setHorizontalAlignment(SwingConstants.CENTER);
+
+    compteurLabel = new JLabel("Cartes: " + deck.getTaillePioche(), SwingConstants.CENTER);
+
+    piochePanel.add(piocheLabel, BorderLayout.CENTER);
+    piochePanel.add(compteurLabel, BorderLayout.SOUTH);
+
+    // Ajout au panel principal
+    defaussePiochePanel.add(defaussePanel);
+    defaussePiochePanel.add(vueCartePiochéePanel);
+    defaussePiochePanel.add(piochePanel);
+
+    // Ajout du panel centré
+    JPanel centerPanel = new JPanel(new GridBagLayout());
+    GridBagConstraints gbc = new GridBagConstraints();
+    gbc.gridx = 0;
+    gbc.gridy = 0;
+    gbc.anchor = GridBagConstraints.CENTER;
+    centerPanel.setOpaque(false);
+    centerPanel.add(defaussePiochePanel, gbc);
+    carteAnimeeLabel = new JLabel();
+    carteAnimeeLabel.setSize(80, 120);
+    carteAnimeeLabel.setVisible(false);
+    this.add(carteAnimeeLabel);
+
+    this.add(centerPanel, BorderLayout.CENTER);
+
+// ----- IA en haut (centrée horizontalement) -----
+JPanel iaPanelHaut = new JPanel();
+iaPanelHaut.setLayout(new BoxLayout(iaPanelHaut, BoxLayout.Y_AXIS)); // Utiliser BoxLayout vertical
+iaPanelHaut.setOpaque(false);
+
+// Ajouter le label du tour actuel
+tourActuelLabel = new JLabel("Tour de : " + joueurs.get(currentPlayerIndex).getClass().getSimpleName());
+tourActuelLabel.setHorizontalAlignment(SwingConstants.CENTER);
+tourActuelLabel.setForeground(Color.WHITE);
+tourActuelLabel.setFont(new Font("Arial", Font.BOLD, 24));
+tourActuelLabel.setAlignmentX(Component.CENTER_ALIGNMENT); // Centrer horizontalement
+iaPanelHaut.add(tourActuelLabel); // Ajouter le label
+
+// Ajouter un espace entre le label et la main de l'IA
+iaPanelHaut.add(Box.createVerticalStrut(10)); // Espace de 10 pixels
+
+// Ajouter la main de l'IA
+JPanel iaMainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10)); // Utiliser FlowLayout pour la main
+iaMainPanel.setOpaque(false);
+iaMainPanel.add(mainJoueurIAVue3);
+iaPanelHaut.add(iaMainPanel); // Ajouter la main de l'IA
+
+// Ajouter le panneau en haut du plateau
+this.add(iaPanelHaut, BorderLayout.NORTH);
+
+    // Ajouter un événement de clic sur la pioche
+    piocheLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseClicked(java.awt.event.MouseEvent evt) {
+            if (!deck.piocheEstVide() && currentPlayerIndex == 0)
+                piocherCarte();
+        }
+    });
+
+    defaussePanel.addMouseListener(new java.awt.event.MouseAdapter() {
+        @Override
+        public void mouseClicked(java.awt.event.MouseEvent evt) {
+            if (!deck.defausseEstVide() && currentPlayerIndex == 0)
+                piocherCarteDefausse();
+        }
+    });
+}
 
     @Override
     protected void paintComponent(Graphics g) {

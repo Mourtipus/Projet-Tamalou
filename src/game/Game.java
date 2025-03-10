@@ -84,13 +84,16 @@ public class Game {
             Joueur joueur = new Joueur();
             JoueurIA joueurIA = new JoueurIA(0);
             JoueurIA joueurIA2 = new JoueurIA(0);
+            JoueurIA joueurIA3 = new JoueurIA(0);
             joueurs.add(joueur);
             joueurs.add(joueurIA);
             joueurs.add(joueurIA2);
+            joueurs.add(joueurIA3);
             joueur.setJoueursPartie(joueurs);
             joueurIA.setJoueursPartie(joueurs);
             joueur.setJoueursPartie(joueurs);
             joueurIA2.setJoueursPartie(joueurs);
+            joueurIA3.setJoueursPartie(joueurs);
 
             Plateau plateau = new Plateau(800, 600);
             Musique musicPlayer = new Musique();
@@ -102,10 +105,12 @@ public class Game {
             Deck deck = new Deck(52);
             Game game = new Game(joueurs, deck);
 
-            PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, deck, musicPlayer,
+            PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA,joueurIA2,joueurIA3, deck, musicPlayer,
                     joueurs, game);
             joueur.ajouterObservateur(plateauGraphique);
             joueurIA.ajouterObservateur(plateauGraphique);
+            joueurIA2.ajouterObservateur(plateauGraphique);
+            joueurIA3.ajouterObservateur(plateauGraphique);
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
 
             fenetre.setUndecorated(true);
