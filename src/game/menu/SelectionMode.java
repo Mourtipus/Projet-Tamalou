@@ -14,10 +14,13 @@ public class SelectionMode extends JPanel {
     private BufferedImage background;
     private JButton btnSolo;
     private JButton btnMultiplayer;
+    private JButton btnRetour; 
     private ImageIcon soloIcon;
     private ImageIcon soloHoverIcon;
     private ImageIcon multiplayerIcon;
     private ImageIcon multiplayerHoverIcon;
+    private ImageIcon retourIcon;
+    private ImageIcon retourHoverIcon;
     private Font customFont;
 
     public SelectionMode(JFrame frame) {
@@ -31,6 +34,10 @@ public class SelectionMode extends JPanel {
 
             multiplayerIcon = new ImageIcon(new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
             multiplayerHoverIcon = new ImageIcon(new ImageIcon("imageMenu/Multijoueur.png").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
+
+            retourIcon = new ImageIcon(new ImageIcon("imageMenu/ret.png").getImage().getScaledInstance(100, 50, Image.SCALE_SMOOTH));
+            retourHoverIcon = new ImageIcon(new ImageIcon("imageMenu/retover.png").getImage().getScaledInstance(100, 50, Image.SCALE_SMOOTH)); 
+
         } catch (IOException  | FontFormatException e) {
             e.printStackTrace();
         }
@@ -58,6 +65,22 @@ public class SelectionMode extends JPanel {
         btnMultiplayer.setBounds(middleW - 100, middleH + 50, 200, 70);
         // Ajouter l'action pour le mode multijoueur ici
         add(btnMultiplayer);
+
+                // Bouton Retour
+                btnRetour = new JButton(retourIcon);
+                btnRetour.setBounds(50, 50, retourIcon.getIconWidth(), retourIcon.getIconHeight()); // Taille ajustée à l'image
+                btnRetour.setBorderPainted(false); // Supprime la bordure
+                btnRetour.setContentAreaFilled(false); // Supprime le fond du bouton
+                btnRetour.setFocusPainted(false); // Supprime l'effet de sélection
+                btnRetour.setOpaque(false); // Rend le bouton totalement transparent
+                btnRetour.setRolloverIcon(retourHoverIcon); // Image au survol
+                btnRetour.addActionListener(e -> {
+
+                    frame.setContentPane(new Menu(frame)); // Retour au menu principal
+
+                    frame.revalidate();
+                });
+                add(btnRetour);
     }
 
     private JButton createImageButton(ImageIcon icon, ImageIcon hoverIcon) {
