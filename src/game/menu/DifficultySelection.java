@@ -58,6 +58,9 @@ public class DifficultySelection extends JPanel {
         btnEasy = createImageButton(easyIcon, easyHoverIcon);
         btnEasy.setBounds(middleW - 100, middleH - 100, 200, 70);
         btnEasy.addActionListener(e ->{
+            Musique.getInstance().stopMusic(); // Arrête la musique actuelle
+            frame.dispose(); // Ferme le menu
+            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
             Game.main(null); // Lance la partie
         } );
         add(btnEasy);
