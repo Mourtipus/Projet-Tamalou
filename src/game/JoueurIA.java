@@ -20,10 +20,10 @@ public class JoueurIA extends Joueur {
     /**
      * Tour de jeu de l'IA :
      * 1. Choisit entre piocher dans la pioche ou prendre la carte de la défausse.
-     * 2. Décide d'échanger la carte ou de la défausser.
+     * 2. Décide d'échanger ou de défausser la carte piochée.
      * 3. Si elle défausse, elle active le pouvoir si possible.
      */
-    public void jouerTour(Deck deck, List<Joueur> joueurs) {
+    public void jouerTour(Deck deck, List<Joueur> joueurs, Game game) {
         System.out.println("L'IA (Niveau " + niveauIA + ") joue son tour...");
 
         if (deck.piocheEstVide() && deck.defausseEstVide()) {
@@ -31,7 +31,7 @@ public class JoueurIA extends Joueur {
             return;
         }
 
-        // 1️⃣ L'IA choisit entre la pioche et la défausse
+        // 1️⃣ L'IA choisit entre piocher dans la pioche et la défausse
         int choixPiocheOuDefausse = choisirSourceCarte(deck);
         Carte cartePiochee = piocherCarte(deck, choixPiocheOuDefausse);
 
@@ -54,6 +54,22 @@ public class JoueurIA extends Joueur {
             System.out.println("L'IA active l'effet de la carte !");
             activerEffetCarteAutomatique(cartePiochee, deck, joueurs);
         }
+        if (doitAnnoncerTamalou()) {
+            System.out.println("L'IA annonce Tamalou !");
+            game.annoncerTamalou(this);
+        }
+
+    }
+
+    private boolean doitAnnoncerTamalou() {
+        // Exemple de logique : annoncer "Tamalou" si la somme des valeurs des cartes
+        // est inférieure à un certain seuil
+        int seuilAnnonce = 10; // Vous pouvez ajuster ce seuil en fonction de la stratégie de l'IA
+        int sommeValeurs = 0;
+        for (Carte carte : mainJoueur) {
+            sommeValeurs += carte.getValeur();
+        }
+        return sommeValeurs <= seuilAnnonce;
     }
 
     private int choisirSourceCarte(Deck deck) {
@@ -154,7 +170,6 @@ public class JoueurIA extends Joueur {
                         System.out.println("lance de choisir joueur auto 2");
                         if (joueur2 != null) {
                             Carte carte2 = choisirCarteFaceCacheeAutomatique(joueur2);
-                            System.out.println("lance de choisir carte face caché 2");
                             if (carte2 != null) {
                                 // Échange les deux cartes
                                 int index1 = joueur1.getMain().indexOf(carte1);
@@ -172,6 +187,7 @@ public class JoueurIA extends Joueur {
             }
             case ROI -> {
                 // Effet : Regarder une carte et décider de l'échanger
+                // Étape 1 : Choisir un joueur et une de ses cartes
                 Joueur joueur1 = choisirJoueurAutomatique(joueurs);
                 if (joueur1 != null) {
                     Carte carteRegardee = choisirCarteFaceCacheeAutomatique(joueur1);
@@ -181,6 +197,7 @@ public class JoueurIA extends Joueur {
 
                         // Décision d'échanger ou non
                         if (random.nextBoolean()) {
+                            // Étape 2 : Choisir un autre joueur et une de ses cartes
                             Joueur joueur2 = choisirJoueurAutomatique(joueurs);
                             if (joueur2 != null) {
                                 Carte carteEchange = choisirCarteFaceCacheeAutomatique(joueur2);
@@ -193,6 +210,15 @@ public class JoueurIA extends Joueur {
                                     joueur2.getMain().set(index2, carteRegardee);
 
                                     System.out.println("L'IA échange " + carteRegardee + " avec " + carteEchange);
+
+                                    // Étape 3 : Demander un autre joueur et une de ses cartes
+
+                                    joueur1.getMain().set(index1, carteEchange);
+                                    joueur2.getMain().set(index2, carteRegardee);
+
+                                    System.out
+                                            .println("Vous avez échangé : " + carteRegardee + " avec " + carteEchange);
+
                                 }
                             }
                         }
@@ -201,15 +227,17 @@ public class JoueurIA extends Joueur {
             }
             default -> System.out.println("Aucun effet à activer.");
         }
+
+        // Notifier les observateurs après avoir utilisé un effet
+        notifierObservateurs();
     }
 
     private Joueur choisirAdversaireAutomatique(List<Joueur> joueurs) {
-        List<Joueur> adversaires = new ArrayList<>(joueurs);
-        adversaires.remove(this); // Exclure l'IA elle-même
-        if (adversaires.isEmpty()) {
+        if (joueurs.isEmpty()) {
             return null;
         }
-        return adversaires.get(random.nextInt(adversaires.size()));
+        System.out.println("un joueur a ete chosii");
+        return joueurs.get(random.nextInt(joueurs.size()));
     }
 
     private Joueur choisirJoueurAutomatique(List<Joueur> joueurs) {

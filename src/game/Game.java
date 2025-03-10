@@ -1,63 +1,118 @@
 package game;
 
-import javax.swing.*;
-import java.awt.*;
-import java.util.ArrayList;
-
 import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;
 import game.music_de_fond.Musique;
-import game.view.CarteVue;
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.ArrayList;
 
 public class Game {
+    private ArrayList<Joueur> joueurs;
+    private Deck deck;
+    private Manche currentManche;
+
+    public Game(ArrayList<Joueur> joueurs, Deck deck) {
+        this.joueurs = joueurs;
+        this.deck = deck;
+        startNewManche();
+    }
+
+    public void startNewManche() {
+        deck.remettreCartesDansDeck(joueurs); // Remettre toutes les cartes dans le deck
+        currentManche = new Manche(joueurs, deck);
+
+    }
+
+    public Manche getCurrentManche() {
+        return currentManche;
+    }
+
+    public void annoncerTamalou(Joueur joueur) {
+        currentManche.annoncerTamalou(joueur);
+        if (currentManche.isTamalouAnnounced()) {
+            if (!verifierFinPartie()) {
+                startNewManche(); // Démarrer une nouvelle manche seulement si la partie continue
+            }
+        }
+    }
+
+    public boolean verifierFinPartie() {
+        for (Joueur j : joueurs) {
+            if (j.getScore() >= 50) { // 🛠 Correction ici : c'était ">= 0" avant
+                // Trouver le joueur avec le moins de points
+                Joueur gagnant = joueurs.get(0);
+                for (Joueur joueur : joueurs) {
+                    if (joueur.getScore() < gagnant.getScore()) {
+                        gagnant = joueur;
+                    }
+                }
+
+                // Affichage du gagnant avec une boîte de dialogue
+                int choix = JOptionPane.showOptionDialog(
+                        null,
+                        gagnant.getNom() + " a gagné avec " + gagnant.getScore()
+                                + " points !\nVoulez-vous recommencer une partie ou quitter ?",
+                        "Fin de Partie",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.INFORMATION_MESSAGE,
+                        null,
+                        new String[] { "Rejouer", "Quitter" },
+                        "Rejouer");
+
+                if (choix == JOptionPane.YES_OPTION) {
+                    for (Joueur joueur : joueurs) {
+                        joueur.setScore(0); // Réinitialiser les scores
+                    }
+                    startNewManche(); // Relancer une nouvelle partie
+                } else {
+                    System.exit(0); // Quitter le jeu
+                }
+
+                return true; // La partie est terminée
+            }
+        }
+        return false; // La partie continue
+    }
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            // Création du joueur et du plateau
+            // Initialisation des joueurs et du plateau
             ArrayList<Joueur> joueurs = new ArrayList<>();
-
-            // Création du joueur humain et du joueur IA
             Joueur joueur = new Joueur();
             JoueurIA joueurIA = new JoueurIA(0);
-
-            // Ajout des joueurs à la liste
+            JoueurIA joueurIA2 = new JoueurIA(0);
             joueurs.add(joueur);
             joueurs.add(joueurIA);
-
-            // Passer la liste des joueurs à chaque joueur
+            joueurs.add(joueurIA2);
             joueur.setJoueursPartie(joueurs);
             joueurIA.setJoueursPartie(joueurs);
+            joueur.setJoueursPartie(joueurs);
+            joueurIA2.setJoueursPartie(joueurs);
 
             Plateau plateau = new Plateau(800, 600);
             Musique musicPlayer = new Musique();
 
-            // Fenêtre principale
             JFrame fenetre = new JFrame("Jeu de Cartes");
             fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             fenetre.setLayout(new BorderLayout());
 
             Deck deck = new Deck(52);
-            for (Couleur couleur : Couleur.values()) { // On utilise Couleur directement
-                for (Type type : Type.values()) { // On utilise Type directement
-                    deck.ajouterCartePioche(new Carte(couleur, type));
-                }
-            }
-            deck.melangerPioche();
-            for (int i = 0; i < 4; i++) {
-                if (!deck.piocheEstVide()) {
-                    joueur.ajouterCarte(deck.piocher());
-                    joueurIA.ajouterCarte(deck.piocher());
-                }
-            }
+            Game game = new Game(joueurs, deck);
 
-            // Création du plateau graphique
-            PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, deck, musicPlayer);
+            PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, deck, musicPlayer,
+                    joueurs, game);
             joueur.ajouterObservateur(plateauGraphique);
+            joueurIA.ajouterObservateur(plateauGraphique);
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
+
             fenetre.setUndecorated(true);
             fenetre.pack();
             fenetre.setLocationRelativeTo(null);
             fenetre.setVisible(true);
         });
     }
+
 }

@@ -88,6 +88,24 @@ public class Deck {
         }
     }
 
+    public void remettreCartesDansDeck(ArrayList<Joueur> joueurs) {
+        for (Joueur joueur : joueurs) {
+            while (!joueur.getMain().isEmpty()) {
+                Carte carte = joueur.getMain().remove(0); // Retirer la carte de la main du joueur
+                carte.retourner(); // Réinitialiser l'état de la carte si nécessaire
+                pioche.add(carte); // Ajouter la carte au deck
+            }
+        }
+        while (!this.defausseEstVide()) {
+            Carte carte = this.recupererDerniereCarteDefausse(); // Récupérer la dernière carte de la défausse
+            if (carte != null) {
+                carte.retourner();// Réinitialiser l'état de la carte si nécessaire
+                pioche.add(carte); // Ajouter la carte au deck
+            }
+        }
+        melangerPioche(); // Mélanger le deck après avoir ajouté toutes les cartes
+    }
+
     // Gestion de la défausse
 
     public void ajouterCarteDefausse(Carte carte) {

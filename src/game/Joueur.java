@@ -31,6 +31,10 @@ public class Joueur {
         this.joueursPartie = joueursPartie;
     }
 
+    public String getNom() {
+        return getClass().getSimpleName();
+    }
+
     // Getter pour accéder à la liste des joueurs
     public ArrayList<Joueur> getJoueursPartie() {
         return joueursPartie;
@@ -46,7 +50,7 @@ public class Joueur {
     }
 
     // Notifier tous les observateurs
-    private void notifierObservateurs() {
+    public void notifierObservateurs() {
         for (Observateur observateur : observateurs) {
             observateur.actualiser();
         }
