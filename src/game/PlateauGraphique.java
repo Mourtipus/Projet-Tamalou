@@ -23,6 +23,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private Deck deck;
     private Joueur joueur;
     private JoueurIA iaJoueur;
+    private JoueurIA iaJoueur2;
+    private JoueurIA iaJoueur3;
     private JLabel piocheLabel;
     private JLabel compteurLabel;
     private JPanel vueCartePiochéePanel;
@@ -48,7 +50,10 @@ public class PlateauGraphique extends JPanel implements Observateur {
     this.deck = deck;
     this.joueur = joueur;
     this.iaJoueur = iaJoueur;
+    this.iaJoueur2 = iaJoueur2;
+    this.iaJoueur3 = iaJoueur3;
     this.joueurs = joueurs;
+
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     int width = (int) screenSize.getWidth();
     int height = (int) screenSize.getHeight();
@@ -119,7 +124,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     JPanel iaPanelGauche = new JPanel(new GridBagLayout());
     iaPanelGauche.setOpaque(false);
     GridBagConstraints gbcGauche = new GridBagConstraints();
-    gbcGauche.gridx = 0;
+    gbcGauche.gridx = 10;
     gbcGauche.gridy = 0;
     gbcGauche.anchor = GridBagConstraints.CENTER;
     iaPanelGauche.add(mainJoueurIAVue, gbcGauche);
@@ -131,7 +136,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     JPanel iaPanelDroite = new JPanel(new GridBagLayout());
     iaPanelDroite.setOpaque(false);
     GridBagConstraints gbcDroite = new GridBagConstraints();
-    gbcDroite.gridx = 0;
+    gbcDroite.gridx = 10;
     gbcDroite.gridy = 0;
     gbcDroite.anchor = GridBagConstraints.CENTER;
     iaPanelDroite.add(mainJoueurIAVue2, gbcDroite);
@@ -458,6 +463,9 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
     private void mettreAJourAffichage() {
         mainJoueurVue.actualiserAffichage(joueur); // Met à jour la main du joueur
         mainJoueurIAVue.actualiserAffichage(iaJoueur);
+        mainJoueurIAVue2.actualiserAffichage(iaJoueur2);
+        mainJoueurIAVue3.actualiserAffichage(iaJoueur3);
+        
         defaussePanel.setIcon(null);
         afficherDerniereCarteDefausse(); // Met à jour la défausse
         compteurLabel.setText("Cartes: " + deck.getTaillePioche());
