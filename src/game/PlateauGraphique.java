@@ -195,27 +195,41 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
     this.add(centerPanel, BorderLayout.CENTER);
 
-// ----- IA en haut (centrée horizontalement) -----
-JPanel iaPanelHaut = new JPanel();
-iaPanelHaut.setLayout(new BoxLayout(iaPanelHaut, BoxLayout.Y_AXIS)); // Utiliser BoxLayout vertical
-iaPanelHaut.setOpaque(false);
+    JPanel topPanel = new JPanel(new BorderLayout());
+    topPanel.setOpaque(false);
+    
+    // Panel pour la partie IA en haut
+    JPanel iaPanelHaut = new JPanel();
+    iaPanelHaut.setLayout(new BoxLayout(iaPanelHaut, BoxLayout.Y_AXIS)); // Utiliser BoxLayout vertical
+    iaPanelHaut.setOpaque(false);
+    
+    // Ajouter le label du tour actuel
+    tourActuelLabel = new JLabel("Tour de : " + joueurs.get(currentPlayerIndex).getClass().getSimpleName());
+    tourActuelLabel.setHorizontalAlignment(SwingConstants.CENTER);
+    tourActuelLabel.setForeground(Color.WHITE);
+    tourActuelLabel.setFont(new Font("Arial", Font.BOLD, 24));
+    tourActuelLabel.setAlignmentX(Component.CENTER_ALIGNMENT); // Centrer horizontalement
+    iaPanelHaut.add(tourActuelLabel); // Ajouter le label
+    
+    // Ajouter un espace entre le label et la main de l'IA
+    iaPanelHaut.add(Box.createVerticalStrut(10)); // Espace de 10 pixels
+    
+    // Ajouter la main de l'IA
+    JPanel iaMainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10)); // Utiliser FlowLayout pour la main
+    iaMainPanel.setOpaque(false);
+    iaMainPanel.add(mainJoueurIAVue3);
+    iaPanelHaut.add(iaMainPanel); // Ajouter la main de l'IA
+    
+    // Ajouter iaPanelHaut au topPanel
+    topPanel.add(iaPanelHaut, BorderLayout.CENTER);
+    
 
-// Ajouter le label du tour actuel
-tourActuelLabel = new JLabel("Tour de : " + joueurs.get(currentPlayerIndex).getClass().getSimpleName());
-tourActuelLabel.setHorizontalAlignment(SwingConstants.CENTER);
-tourActuelLabel.setForeground(Color.WHITE);
-tourActuelLabel.setFont(new Font("Arial", Font.BOLD, 24));
-tourActuelLabel.setAlignmentX(Component.CENTER_ALIGNMENT); // Centrer horizontalement
-iaPanelHaut.add(tourActuelLabel); // Ajouter le label
-
-// Ajouter un espace entre le label et la main de l'IA
-iaPanelHaut.add(Box.createVerticalStrut(10)); // Espace de 10 pixels
-
-// Ajouter la main de l'IA
-JPanel iaMainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10)); // Utiliser FlowLayout pour la main
-iaMainPanel.setOpaque(false);
-iaMainPanel.add(mainJoueurIAVue3);
-iaPanelHaut.add(iaMainPanel); // Ajouter la main de l'IA
+    JPanel panelBouton2 = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+    panelBouton2.setOpaque(false);
+    JButton optionsButton = new JButton("Options");
+    optionsButton.addActionListener(e -> afficherMenu());
+    panelBouton2.add(optionsButton);
+    topPanel.add(panelBouton2, BorderLayout.NORTH);
 
 // Ajouter le panneau en haut du plateau
 this.add(iaPanelHaut, BorderLayout.NORTH);
@@ -250,6 +264,30 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
         g.drawImage(tapisImage, tableX, tableY, width, height, this);
         afficherScores(g);
 
+    }
+
+    private void afficherMenu() {
+        String[] options = {"Reprendre", "Options", "Quitter"};
+        int choice = JOptionPane.showOptionDialog(
+                this,
+                "Choisissez une option:",
+                "Menu",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.INFORMATION_MESSAGE,
+                null,
+                options,
+                options[0]
+        );
+        if (choice == 0) {
+            // Reprendre, on peut simplement fermer le menu
+            return;
+        } else if (choice == 1) {
+            // Aller aux options
+            JOptionPane.showMessageDialog(this, "Options non implémentées.");
+        } else if (choice == 2) {
+            // Quitter le jeu
+            System.exit(0);
+        }
     }
 
     public void afficherScores(Graphics g) {
