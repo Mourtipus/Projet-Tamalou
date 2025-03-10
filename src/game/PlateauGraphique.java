@@ -3,15 +3,14 @@ package game;
 import game.carte.Carte;
 import game.music_de_fond.Musique;
 import game.view.*;
-
-import javax.swing.*;
 import java.awt.*;
-import java.io.File;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
+import javax.imageio.ImageIO;
+import javax.swing.*;
 
 public class PlateauGraphique extends JPanel implements Observateur {
     private Plateau plateau;
@@ -109,9 +108,24 @@ public class PlateauGraphique extends JPanel implements Observateur {
     btnTamalou.addActionListener(new ActionListener() {
         @Override
         public void actionPerformed(ActionEvent e) {
-            game.annoncerTamalou(joueur);
             btnTamalou.setEnabled(false);
+            new Thread(() -> {
+            for (int i =1; i <= 3; i++) {
+                JoueurIA ia = (JoueurIA) joueurs.get(i);
+                
+
+                    try {
+                        Thread.sleep(5000); // Délai de 5 secondes
+                        ia.jouerTour(deck, joueurs, game);
+                    } catch (InterruptedException ex) {
+                        Thread.currentThread().interrupt();
+                    }
+                    mettreAJourAffichage();
+            }
+            game.annoncerTamalou(joueur);
             mettreAJourAffichage();
+        }).start();
+            
         }
     });
     panelBouton.add(btnTamalou);
@@ -413,13 +427,18 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
         if (choixCarte != null) {
             int indexCarteEchange = Integer.parseInt(choixCarte.split(" ")[1]) - 1;
             joueur.echangerCarte(deck, cartePiochée, indexCarteEchange);
-            // cartePiochée.retourner();
+            //cartePiochée.retourner();
             afficherDerniereCarteDefausse();
 
             // FORCER LA MISE À JOUR DE L'AFFICHAGE
             mainJoueurVue.actualiserAffichage(joueur); // Met à jour les cartes affichées
             this.repaint(); // Redessine l'interface
             passerTourSuivant(); // Passer automatiquement au tour suivant
+        }else{
+            joueur.defausserCarte(deck, cartePiochée);
+            mainJoueurVue.actualiserAffichage(joueur);
+            this.repaint();
+            passerTourSuivant();
         }
 
         cartePiochéeLabel.setText("Aucune carte");
@@ -475,6 +494,10 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
     }
 
     private void passerTourSuivant() {
+        if(deck.piocheEstVide()){
+            deck.remplirPioche();
+            mettreAJourAffichage();
+        }
         currentPlayerIndex = (currentPlayerIndex + 1) % joueurs.size();
         Joueur currentPlayer = joueurs.get(currentPlayerIndex);
 
@@ -501,7 +524,10 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
 
         }
         mettreAJourAffichage();
-        btnTamalou.setEnabled(currentPlayerIndex == 0);
+        if(!game.getCurrentManche().isTamalouAnnounced()){
+            btnTamalou.setEnabled(currentPlayerIndex == 0);
+        }
+        
 
         // Mettre à jour le label du tour actuel
         tourActuelLabel.setText("Tour de : " + currentPlayer.getClass().getSimpleName());
