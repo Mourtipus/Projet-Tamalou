@@ -24,8 +24,6 @@ public class Menu extends JPanel {
     public static Musique musicPlayer = Musique.getInstance();
 
     public Menu(JFrame frame) {
-        musicPlayer = Musique.getInstance();
-        musicPlayer.playMusic2("Musique/wii.wav");
         try {
             background = ImageIO.read(new File("imageMenu/fond.jpg"));
             customFont = Font.createFont(Font.TRUETYPE_FONT, new File("font/CoffeetinInitials-YXJ2.ttf")).deriveFont(60f);  // font du titre + la taille 
@@ -105,6 +103,8 @@ public class Menu extends JPanel {
     }
 
     public static void main(String[] args) {
+        musicPlayer = Musique.getInstance();
+        musicPlayer.playMusic2("Musique/wii.wav");
         JFrame frame = new JFrame("TAMALOUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
 
 
