@@ -22,7 +22,10 @@ public class DifficultySelection extends JPanel {
     private ImageIcon mediumHoverIcon;
     private ImageIcon hardIcon;
     private ImageIcon hardHoverIcon;
+    private ImageIcon retourIcon;
+    private ImageIcon retourHoverIcon;
     private Font customFont;
+    private JButton btnRetour;
 
     public DifficultySelection(JFrame frame) {
         try {
@@ -37,6 +40,9 @@ public class DifficultySelection extends JPanel {
 
             hardIcon = new ImageIcon(new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
             hardHoverIcon = new ImageIcon(new ImageIcon("imageMenu/Difficile.png").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
+
+            retourIcon = new ImageIcon(new ImageIcon("imageMenu/ret.png").getImage().getScaledInstance(100, 50, Image.SCALE_SMOOTH));
+            retourHoverIcon = new ImageIcon(new ImageIcon("imageMenu/retover.png").getImage().getScaledInstance(100, 50, Image.SCALE_SMOOTH)); 
         }catch (IOException | FontFormatException e) {
             e.printStackTrace();
         }
@@ -65,6 +71,19 @@ public class DifficultySelection extends JPanel {
         btnHard.setBounds(middleW - 100, middleH + 100, 200, 70);
         //btnHard.addActionListener(e -> );
         add(btnHard);
+
+        btnRetour = new JButton(retourIcon);
+        btnRetour.setBounds(50, 50, retourIcon.getIconWidth(), retourIcon.getIconHeight()); // Taille ajustée à l'image
+        btnRetour.setBorderPainted(false); // Supprime la bordure
+        btnRetour.setContentAreaFilled(false); // Supprime le fond du bouton
+        btnRetour.setFocusPainted(false); // Supprime l'effet de sélection
+        btnRetour.setOpaque(false); // Rend le bouton totalement transparent
+        btnRetour.setRolloverIcon(retourHoverIcon); // Image au survol
+        btnRetour.addActionListener(e -> {
+            frame.setContentPane(new SelectionMode(frame)); // Retour au menu principal
+            frame.revalidate();
+        });
+        add(btnRetour);
     }
 
     
