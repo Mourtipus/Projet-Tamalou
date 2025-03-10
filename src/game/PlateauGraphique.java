@@ -3,15 +3,14 @@ package game;
 import game.carte.Carte;
 import game.music_de_fond.Musique;
 import game.view.*;
-
-import javax.swing.*;
 import java.awt.*;
-import java.io.File;
-import java.io.IOException;
-import javax.imageio.ImageIO;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
+import javax.imageio.ImageIO;
+import javax.swing.*;
 
 public class PlateauGraphique extends JPanel implements Observateur {
     private Plateau plateau;
@@ -23,6 +22,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private Deck deck;
     private Joueur joueur;
     private JoueurIA iaJoueur;
+    private JoueurIA iaJoueur2;
+    private JoueurIA iaJoueur3;
     private JLabel piocheLabel;
     private JLabel compteurLabel;
     private JPanel vueCartePiochéePanel;
@@ -48,7 +49,10 @@ public class PlateauGraphique extends JPanel implements Observateur {
     this.deck = deck;
     this.joueur = joueur;
     this.iaJoueur = iaJoueur;
+    this.iaJoueur2 = iaJoueur2;
+    this.iaJoueur3 = iaJoueur3;
     this.joueurs = joueurs;
+
     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
     int width = (int) screenSize.getWidth();
     int height = (int) screenSize.getHeight();
@@ -104,9 +108,24 @@ public class PlateauGraphique extends JPanel implements Observateur {
     btnTamalou.addActionListener(new ActionListener() {
         @Override
         public void actionPerformed(ActionEvent e) {
-            game.annoncerTamalou(joueur);
             btnTamalou.setEnabled(false);
+            new Thread(() -> {
+            for (int i =1; i <= 3; i++) {
+                JoueurIA ia = (JoueurIA) joueurs.get(i);
+                
+
+                    try {
+                        Thread.sleep(5000); // Délai de 5 secondes
+                        ia.jouerTour(deck, joueurs, game);
+                    } catch (InterruptedException ex) {
+                        Thread.currentThread().interrupt();
+                    }
+                    mettreAJourAffichage();
+            }
+            game.annoncerTamalou(joueur);
             mettreAJourAffichage();
+        }).start();
+            
         }
     });
     panelBouton.add(btnTamalou);
@@ -119,7 +138,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     JPanel iaPanelGauche = new JPanel(new GridBagLayout());
     iaPanelGauche.setOpaque(false);
     GridBagConstraints gbcGauche = new GridBagConstraints();
-    gbcGauche.gridx = 0;
+    gbcGauche.gridx = 10;
     gbcGauche.gridy = 0;
     gbcGauche.anchor = GridBagConstraints.CENTER;
     iaPanelGauche.add(mainJoueurIAVue, gbcGauche);
@@ -131,7 +150,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     JPanel iaPanelDroite = new JPanel(new GridBagLayout());
     iaPanelDroite.setOpaque(false);
     GridBagConstraints gbcDroite = new GridBagConstraints();
-    gbcDroite.gridx = 0;
+    gbcDroite.gridx = 10;
     gbcDroite.gridy = 0;
     gbcDroite.anchor = GridBagConstraints.CENTER;
     iaPanelDroite.add(mainJoueurIAVue2, gbcDroite);
@@ -461,13 +480,18 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
         if (choixCarte != null) {
             int indexCarteEchange = Integer.parseInt(choixCarte.split(" ")[1]) - 1;
             joueur.echangerCarte(deck, cartePiochée, indexCarteEchange);
-            // cartePiochée.retourner();
+            //cartePiochée.retourner();
             afficherDerniereCarteDefausse();
 
             // FORCER LA MISE À JOUR DE L'AFFICHAGE
             mainJoueurVue.actualiserAffichage(joueur); // Met à jour les cartes affichées
             this.repaint(); // Redessine l'interface
             passerTourSuivant(); // Passer automatiquement au tour suivant
+        }else{
+            joueur.defausserCarte(deck, cartePiochée);
+            mainJoueurVue.actualiserAffichage(joueur);
+            this.repaint();
+            passerTourSuivant();
         }
 
         cartePiochéeLabel.setText("Aucune carte");
@@ -511,6 +535,9 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
     private void mettreAJourAffichage() {
         mainJoueurVue.actualiserAffichage(joueur); // Met à jour la main du joueur
         mainJoueurIAVue.actualiserAffichage(iaJoueur);
+        mainJoueurIAVue2.actualiserAffichage(iaJoueur2);
+        mainJoueurIAVue3.actualiserAffichage(iaJoueur3);
+        
         defaussePanel.setIcon(null);
         afficherDerniereCarteDefausse(); // Met à jour la défausse
         compteurLabel.setText("Cartes: " + deck.getTaillePioche());
@@ -520,6 +547,10 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
     }
 
     private void passerTourSuivant() {
+        if(deck.piocheEstVide()){
+            deck.remplirPioche();
+            mettreAJourAffichage();
+        }
         currentPlayerIndex = (currentPlayerIndex + 1) % joueurs.size();
         Joueur currentPlayer = joueurs.get(currentPlayerIndex);
 
@@ -546,7 +577,10 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
 
         }
         mettreAJourAffichage();
-        btnTamalou.setEnabled(currentPlayerIndex == 0);
+        if(!game.getCurrentManche().isTamalouAnnounced()){
+            btnTamalou.setEnabled(currentPlayerIndex == 0);
+        }
+        
 
         // Mettre à jour le label du tour actuel
         tourActuelLabel.setText("Tour de : " + currentPlayer.getClass().getSimpleName());
