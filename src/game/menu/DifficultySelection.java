@@ -1,4 +1,8 @@
 package game.menu;
+
+import game.Game;
+import game.music_de_fond.Musique;
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -47,7 +51,9 @@ public class DifficultySelection extends JPanel {
 
         btnEasy = createImageButton(easyIcon, easyHoverIcon);
         btnEasy.setBounds(middleW - 100, middleH - 100, 200, 70);
-        //btnEasy.addActionListener(e -> );
+        btnEasy.addActionListener(e ->{
+            Game.main(null); // Lance la partie
+        } );
         add(btnEasy);
 
         btnMedium =  createImageButton(mediumIcon, mediumHoverIcon);
