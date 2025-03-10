@@ -49,7 +49,7 @@ public class OptionsMenu extends JPanel {
         // Bouton retour
         btnBack = new JButton("Retour");
         btnBack.addActionListener(e -> {
-            frame.setContentPane(new Menu(frame, musicPlayer));
+            frame.setContentPane(new Menu(frame));
             frame.revalidate();
         });
         add(btnBack, BorderLayout.SOUTH);

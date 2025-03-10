@@ -307,7 +307,7 @@ this.add(iaPanelHaut, BorderLayout.NORTH);
     private void piocherCarte() {
 
         Carte carte = deck.piocher();
-        musique.playMusic("Musique/Cartepioche.wav");
+        musique.playSoundEffect("Musique/Cartepioche.wav");
         if (carte != null) {
             try {
                 String couleur = carte.getCouleur().toString().toLowerCase();

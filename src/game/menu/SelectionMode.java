@@ -54,8 +54,8 @@ public class SelectionMode extends JPanel {
         btnSolo = createImageButton(soloIcon, soloHoverIcon);
         btnSolo.setBounds(middleW - 100, middleH - 50, 200, 70);
         btnSolo.addActionListener(e -> {
-            Musique musicPlayer = new Musique();
-            musicPlayer.playMusic("Musique/Larsa.wav"); 
+            Musique musicPlayer = Musique.getInstance();
+            musicPlayer.playSoundEffect("Musique/Larsa.wav"); 
             frame.setContentPane(new DifficultySelection(frame)); 
             frame.revalidate();
         });
