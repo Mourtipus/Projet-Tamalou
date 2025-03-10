@@ -10,6 +10,7 @@ import java.awt.*;
 import java.util.ArrayList;
 
 public class Game {
+    static JFrame fenetre = new JFrame("Jeu de Cartes");
     private ArrayList<Joueur> joueurs;
     private Deck deck;
     private Manche currentManche;
@@ -49,6 +50,7 @@ public class Game {
                         gagnant = joueur;
                     }
                 }
+                fenetre.repaint();
 
                 // Affichage du gagnant avec une boîte de dialogue
                 int choix = JOptionPane.showOptionDialog(
@@ -65,6 +67,7 @@ public class Game {
                 if (choix == JOptionPane.YES_OPTION) {
                     for (Joueur joueur : joueurs) {
                         joueur.setScore(0); // Réinitialiser les scores
+                        fenetre.repaint();
                     }
                     startNewManche(); // Relancer une nouvelle partie
                 } else {
