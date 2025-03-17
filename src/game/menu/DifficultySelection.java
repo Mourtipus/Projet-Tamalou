@@ -6,6 +6,8 @@ import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
 
+import static game.Game.partie_facile;
+
 public class DifficultySelection extends JPanel {
 
     private BufferedImage background;
@@ -47,7 +49,7 @@ public class DifficultySelection extends JPanel {
 
         btnEasy = createImageButton(easyIcon, easyHoverIcon);
         btnEasy.setBounds(middleW - 100, middleH - 100, 200, 70);
-        //btnEasy.addActionListener(e -> );
+        btnEasy.addActionListener(e -> partie_facile());
         add(btnEasy);
 
         btnMedium =  createImageButton(mediumIcon, mediumHoverIcon);
