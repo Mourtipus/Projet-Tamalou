@@ -1,9 +1,7 @@
 package game;
 
 import game.carte.Carte;
-
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -54,7 +52,7 @@ public class JoueurIA extends Joueur {
             System.out.println("L'IA active l'effet de la carte !");
             activerEffetCarteAutomatique(cartePiochee, deck, joueurs);
         }
-        if (doitAnnoncerTamalou()) {
+        if (!game.getCurrentManche().isTamalouAnnounced() && doitAnnoncerTamalou()) {
             System.out.println("L'IA annonce Tamalou !");
             game.annoncerTamalou(this);
         }

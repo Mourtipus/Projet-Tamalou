@@ -1,7 +1,6 @@
 package game;
 
 import game.carte.Carte;
-
 import java.util.ArrayList;
 
 public class Manche {
@@ -28,6 +27,9 @@ public class Manche {
         for (int i = 0; i < 4; i++) {
             for (Joueur j : players) {
                 Carte c = this.deck.piocher();
+                if(c.isVisible()){
+                c.retourner();
+                }
                 if (c != null) {
                     j.ajouterCarte(c);
                 }

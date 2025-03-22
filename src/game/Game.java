@@ -1,13 +1,9 @@
 package game;
 
-import game.carte.Carte;
-import game.carte.Couleur;
-import game.carte.Type;
 import game.music_de_fond.Musique;
-
-import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
+import javax.swing.*;
 
 public class Game {
     private ArrayList<Joueur> joueurs;
@@ -96,7 +92,7 @@ public class Game {
             joueurIA3.setJoueursPartie(joueurs);
 
             Plateau plateau = new Plateau(800, 600);
-            Musique musicPlayer = new Musique();
+            Musique musicPlayer = Musique.getInstance();
 
             JFrame fenetre = new JFrame("Jeu de Cartes");
             fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

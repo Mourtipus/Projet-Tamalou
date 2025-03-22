@@ -2,12 +2,8 @@ package game;
 
 import game.carte.Carte;
 import game.view.MainJoueurVue;
-
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Scanner;
-
 import javax.swing.JOptionPane;
 
 public class Joueur {
@@ -206,6 +202,7 @@ public class Joueur {
         Carte carteRemplacee = mainJoueur.set(indexCarteEchange, piochee);
         deck.ajouterCarteDefausse(carteRemplacee);
         System.out.println("Échange : " + carteRemplacee + " a été remplacée par " + piochee);
+        piochee.retourner();
     }
 
     public void defausserCarte(Deck deck, Carte piochee) {
@@ -368,7 +365,7 @@ public class Joueur {
         // Parcours les cartes du joueur
         for (int i = 0; i < joueur.getMain().size(); i++) {
             Carte carte = joueur.getCarte(i);
-            if (carte.isVisible()) { // Si la carte est face cachée
+            if (!carte.isVisible()) { // Si la carte est face cachée
                 cartesFaceCachee.add(carte);
                 descriptions.add("Carte " + (i + 1) + " de Joueur " + (joueursPartie.indexOf(joueur) + 1));
             }

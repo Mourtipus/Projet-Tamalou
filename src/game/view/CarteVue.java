@@ -1,14 +1,11 @@
 package game.view;
 import game.carte.Carte;
-
-import javax.swing.*;
 import java.awt.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
+import javax.swing.*;
 
 public class CarteVue extends JPanel {
     private Carte carte;
@@ -28,12 +25,12 @@ public class CarteVue extends JPanel {
         this.add(imageLabel, BorderLayout.CENTER);  // Ajouter l'imageLabel dans le centre du JPanel
 
         // Ajouter un écouteur de clic pour retourner la carte
-        this.addMouseListener(new MouseAdapter() {
+      /*    this.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 retournerCarte();
             }
-        });
+        });*/
     }
 
     private String getImagePath() {
