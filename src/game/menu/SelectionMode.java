@@ -60,10 +60,14 @@ public class SelectionMode extends JPanel {
             frame.revalidate();
         });
         add(btnSolo);
+        
 
         btnMultiplayer = createImageButton(multiplayerIcon, multiplayerHoverIcon);
         btnMultiplayer.setBounds(middleW - 100, middleH + 50, 200, 70);
-        // Ajouter l'action pour le mode multijoueur ici
+        btnMultiplayer.addActionListener(e -> {
+            frame.setContentPane(new MultiplayerMenu(frame)); // Change de panneau vers le menu multijoueur
+            frame.revalidate();
+        });
         add(btnMultiplayer);
 
                 // Bouton Retour
