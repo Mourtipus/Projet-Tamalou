@@ -1,6 +1,7 @@
 package game.menu;
 
 import static game.Game.partie_facile;
+import static game.Game.partie_poker;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -81,6 +82,7 @@ public class DifficultySelection extends JPanel {
         btnEasy.setBounds(middleW - 100, middleH - 100, 200, 70);
         btnEasy.addActionListener(e -> {
             Musique.getInstance().stopMusic(); // Arrête la musique actuelle
+            frame.dispose(); // Ferme le menu
             Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
             partie_facile();
         });
@@ -97,7 +99,12 @@ public class DifficultySelection extends JPanel {
 
         btnMedium = createImageButton(mediumIcon, mediumHoverIcon);
         btnMedium.setBounds(middleW - 100, middleH, 200, 70);
-        // btnMedium.addActionListener(e -> );
+        btnMedium.addActionListener(e -> {
+            Musique.getInstance().stopMusic(); // Arrête la musique actuelle
+            frame.dispose(); // Ferme le menu
+            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
+            partie_poker();
+        });
         add(btnMedium);
 
         btnHard = createImageButton(hardIcon, hardHoverIcon);

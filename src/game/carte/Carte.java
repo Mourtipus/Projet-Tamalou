@@ -1,10 +1,5 @@
 package game.carte;
 
-import java.util.List;
-
-import game.JoueurIA;
-import game.Joueur;
-
 public class Carte {
     private boolean isRed;
     private boolean isVisible;
@@ -86,7 +81,7 @@ public class Carte {
     // vérifie qu'une certaine carte possède un effet
     public boolean possedeEffet() {
         return switch (type) {
-            case SEPT, HUIT, NEUF, DIX, VALET, DAME, ROI -> true;
+            case SEPT, HUIT, NEUF, DIX, VALET, DAME, ROI, JOKER -> true;
             default -> false;
         };
     }

@@ -104,14 +104,15 @@ public class Joueur {
         if (!carte.possedeEffet()) {
             return; // Pas d'effet à activer
         }
-        if (deck.getCapaciteMax() == 52) {
+        if (Game.gamemode == 0) {
             switch (carte.getType()) {
                 case SEPT, HUIT -> {
                     // Effet : Regarder une de ses cartes
                     int choix = demanderChoixCarteARegarder();
                     Carte carteRegardee = this.getCarte(choix);
-                    // carteRegardee.retourner(); // La rendre visible
+                    carteRegardee.retourner(); // La rendre visible
                     System.out.println("Vous avez regardé : " + carteRegardee);
+                    carteRegardee.retourner();
                 }
                 case NEUF, DIX -> {
                     // Effet : Regarder une carte d'un autre joueur
@@ -119,8 +120,9 @@ public class Joueur {
                     if (autreJoueur != null) {
                         int choix = demanderChoixCarteARegarder(autreJoueur);
                         Carte carteRegardee = autreJoueur.getCarte(choix);
-                        // carteRegardee.retourner(); // La rendre visible
+                        carteRegardee.retourner(); // La rendre visible
                         System.out.println("Vous avez regardé : " + carteRegardee);
+                        carteRegardee.retourner();
                     }
                 }
                 case VALET, DAME -> {
@@ -158,9 +160,9 @@ public class Joueur {
                         Carte carteRegardee = choisirCarteFaceCachee(joueur1); // Le joueur choisit une carte de ce
                                                                                // joueur
                         if (carteRegardee != null) {
-                            // carteRegardee.retourner(); // La rendre visible
+                            carteRegardee.retourner(); // La rendre visible
                             System.out.println("Vous avez regardé : " + carteRegardee);
-
+                            carteRegardee.retourner();
                             // Étape 2 : Demander si le joueur veut échanger cette carte
                             boolean echanger = demanderSiEchanger();
                             if (echanger) {
@@ -199,8 +201,12 @@ public class Joueur {
                     if (autreJoueur != null) {
                         int choix = demanderChoixCarteARegarder(autreJoueur);
                         Carte carteRegardee = autreJoueur.getCarte(choix);
-                        // carteRegardee.retourner(); // La rendre visible
+                        carteRegardee.retourner(); // La rendre visible
                         System.out.println("Vous avez regardé : " + carteRegardee);
+                        if (carteRegardee.isVisible()) {
+                            carteRegardee.retourner();
+                        }
+
                     }
                 }
                 case NEUF, DIX -> {
@@ -231,159 +237,28 @@ public class Joueur {
                     }
                 }
                 case VALET -> {
-                    // Effet : Regarder une de ses cartes
-                    int choix = demanderChoixCarteARegarder();
-                    Carte carteRegardee = this.getCarte(choix);
-                    // carteRegardee.retourner(); // La rendre visible
-                    System.out.println("Vous avez regardé : " + carteRegardee);
-                    // Effet : Regarder une carte d'un autre joueur
-                    Joueur autreJoueur = choisirAdversaire();
-                    if (autreJoueur != null) {
-                        int choix2 = demanderChoixCarteARegarder(autreJoueur);
-                        Carte carteRegardee2 = autreJoueur.getCarte(choix2);
-                        // carteRegardee2.retourner(); // La rendre visible
-                        System.out.println("Vous avez regardé : " + carteRegardee2);
-                    }
+                    altValet();
                 }
                 case DAME -> {
-                    // Effet : Échanger deux cartes faces cachées
-                    switch (joueurPiocheDefausse()) {
-                        case 1:
-                            Joueur joueur1 = choisirJoueur(); // Le joueur choisit un autre joueur
-                            if (joueur1 != null) {
-                                Carte carte1 = choisirCarteFaceCachee(joueur1); // Le joueur choisit une carte de ce
-                                                                                // joueur
-                                if (carte1 != null) {
-                                    // Étape 2 : Choisir le deuxième joueur et une de ses cartes
-                                    Joueur joueur2 = choisirJoueur(); // Le joueur choisit un autre joueur
-                                    if (joueur2 != null) {
-                                        Carte carte2 = choisirCarteFaceCachee(joueur2); // Le joueur choisit une carte
-                                                                                        // de ce
-                                                                                        // joueur
-                                        if (carte2 != null) {
-                                            // Échange les deux cartes
-                                            int index1 = joueur1.getMain().indexOf(carte1);
-                                            int index2 = joueur2.getMain().indexOf(carte2);
-
-                                            joueur1.getMain().set(index1, carte2);
-                                            joueur2.getMain().set(index2, carte1);
-
-                                            System.out.println("Vous avez échangé deux cartes.");
-                                            notifierObservateurs(); // Met à jour l'affichage
-                                        }
-                                    }
-                                }
-                            }
-
-                        case 2:
-                            Joueur joueur = choisirJoueur(); // Le joueur choisit un autre joueur
-                            if (joueur != null) {
-                                Carte carte1 = choisirCarteFaceCachee(joueur); // Le joueur choisit une carte de ce
-                                                                               // joueur
-                                if (carte1 != null) {
-                                    Carte carte2 = deck.piocher();
-                                    if (carte2 != null) {
-                                        int index = joueur.getMain().indexOf(carte1);
-                                        joueur.getMain().set(index, carte2);
-                                        deck.ajouterCartePioche(carte1);
-                                        System.out.println("Vous avez échangé avec la pioche.");
-                                    }
-                                }
-                            }
-                        case 3:
-                            Joueur joueurbis = choisirJoueur(); // Le joueur choisit un autre joueur
-                            if (joueurbis != null) {
-                                Carte carte1 = choisirCarteFaceCachee(joueurbis); // Le joueur choisit une carte de ce
-                                                                                  // joueur
-                                if (carte1 != null) {
-                                    Carte carte2 = deck.piocher();
-                                    if (carte2 != null) {
-                                        int index = joueurbis.getMain().indexOf(carte1);
-                                        carte2.retourner();
-                                        joueurbis.getMain().set(index, carte2);
-                                        carte1.retourner();
-                                        deck.ajouterCarteDefausse(carte1);
-                                        System.out.println("Vous avez échangé avec la défausse.");
-                                    }
-                                }
-                            }
-                    }
+                    altDame(deck);
                 }
                 case ROI -> {
-                    // Effet : Regarder une de ses cartes
-                    int choix = demanderChoixCarteARegarder();
-                    Carte carteRegardee = this.getCarte(choix);
-                    // carteRegardee.retourner(); // La rendre visible
-                    System.out.println("Vous avez regardé : " + carteRegardee);
-                    // Effet : Regarder une carte d'un autre joueur
-                    Joueur autreJoueur = choisirAdversaire();
-                    if (autreJoueur != null) {
-                        int choix2 = demanderChoixCarteARegarder(autreJoueur);
-                        Carte carteRegardee2 = autreJoueur.getCarte(choix2);
-                        // carteRegardee2.retourner(); // La rendre visible
-                        System.out.println("Vous avez regardé : " + carteRegardee2);
-                    }
-                    // Effet : Échanger deux cartes faces cachées
-                    switch (joueurPiocheDefausse()) {
-                        case 1:
-                            Joueur joueur1 = choisirJoueur(); // Le joueur choisit un autre joueur
-                            if (joueur1 != null) {
-                                Carte carte1 = choisirCarteFaceCachee(joueur1); // Le joueur choisit une carte de ce
-                                                                                // joueur
-                                if (carte1 != null) {
-                                    // Étape 2 : Choisir le deuxième joueur et une de ses cartes
-                                    Joueur joueur2 = choisirJoueur(); // Le joueur choisit un autre joueur
-                                    if (joueur2 != null) {
-                                        Carte carte2 = choisirCarteFaceCachee(joueur2); // Le joueur choisit une carte
-                                                                                        // de ce
-                                                                                        // joueur
-                                        if (carte2 != null) {
-                                            // Échange les deux cartes
-                                            int index1 = joueur1.getMain().indexOf(carte1);
-                                            int index2 = joueur2.getMain().indexOf(carte2);
+                    altValet();
+                    altDame(deck);
+                }
+                case JOKER -> {
+                    switch (valetDameRoi()) {
+                        case 1 -> {
+                            altValet();
+                        }
+                        case 2 -> {
+                            altDame(deck);
+                        }
+                        case 3 -> {
+                            altValet();
+                            altDame(deck);
+                        }
 
-                                            joueur1.getMain().set(index1, carte2);
-                                            joueur2.getMain().set(index2, carte1);
-
-                                            System.out.println("Vous avez échangé deux cartes.");
-                                            notifierObservateurs(); // Met à jour l'affichage
-                                        }
-                                    }
-                                }
-                            }
-
-                        case 2:
-                            Joueur joueur = choisirJoueur(); // Le joueur choisit un autre joueur
-                            if (joueur != null) {
-                                Carte carte1 = choisirCarteFaceCachee(joueur); // Le joueur choisit une carte de ce
-                                                                               // joueur
-                                if (carte1 != null) {
-                                    Carte carte2 = deck.piocher();
-                                    if (carte2 != null) {
-                                        int index = joueur.getMain().indexOf(carte1);
-                                        joueur.getMain().set(index, carte2);
-                                        deck.ajouterCartePioche(carte1);
-                                        System.out.println("Vous avez échangé avec la pioche.");
-                                    }
-                                }
-                            }
-                        case 3:
-                            Joueur joueurbis = choisirJoueur(); // Le joueur choisit un autre joueur
-                            if (joueurbis != null) {
-                                Carte carte1 = choisirCarteFaceCachee(joueurbis); // Le joueur choisit une carte de ce
-                                                                                  // joueur
-                                if (carte1 != null) {
-                                    Carte carte2 = deck.piocher();
-                                    if (carte2 != null) {
-                                        int index = joueurbis.getMain().indexOf(carte1);
-                                        carte2.retourner();
-                                        joueurbis.getMain().set(index, carte2);
-                                        carte1.retourner();
-                                        deck.ajouterCarteDefausse(carte1);
-                                        System.out.println("Vous avez échangé avec la défausse.");
-                                    }
-                                }
-                            }
                     }
                 }
                 default -> System.out.println("Aucun effet à activer.");
@@ -530,6 +405,106 @@ public class Joueur {
         return null; // Si aucun choix n'a été fait
     }
 
+    private void altValet() {
+        // Effet : Regarder une de ses cartes
+        int choix = demanderChoixCarteARegarder();
+        Carte carteRegardee = this.getCarte(choix);
+        carteRegardee.retourner(); // La rendre visible
+        System.out.println("Vous avez regardé : " + carteRegardee);
+        if (carteRegardee.isVisible()) {
+            carteRegardee.retourner();
+        }
+
+        // Effet : Regarder une carte d'un autre joueur
+        Joueur autreJoueur = choisirAdversaire();
+        if (autreJoueur != null) {
+            int choix2 = demanderChoixCarteARegarder(autreJoueur);
+            Carte carteRegardee2 = autreJoueur.getCarte(choix2);
+            carteRegardee2.retourner(); // La rendre visible
+            System.out.println("Vous avez regardé : " + carteRegardee2);
+            if (carteRegardee2.isVisible()) {
+                carteRegardee2.retourner();
+            }
+
+        }
+    }
+
+    private void altDame(Deck deck) {
+        // Effet : Échanger deux cartes faces cachées
+        switch (joueurPiocheDefausse()) {
+            case 1 -> {
+                Joueur joueur1 = choisirJoueur(); // Le joueur choisit un autre joueur
+                if (joueur1 != null) {
+                    Carte carte1 = choisirCarteFaceCachee(joueur1); // Le joueur choisit une carte de ce
+                                                                    // joueur
+                    if (carte1 != null) {
+                        // Étape 2 : Choisir le deuxième joueur et une de ses cartes
+                        Joueur joueur2 = choisirJoueur(); // Le joueur choisit un autre joueur
+                        if (joueur2 != null) {
+                            Carte carte2 = choisirCarteFaceCachee(joueur2); // Le joueur choisit une carte
+                                                                            // de ce
+                                                                            // joueur
+                            if (carte2 != null) {
+                                // Échange les deux cartes
+                                int index1 = joueur1.getMain().indexOf(carte1);
+                                int index2 = joueur2.getMain().indexOf(carte2);
+
+                                joueur1.getMain().set(index1, carte2);
+                                joueur2.getMain().set(index2, carte1);
+
+                                System.out.println("Vous avez échangé deux cartes.");
+                                notifierObservateurs(); // Met à jour l'affichage
+                            }
+                        }
+                    }
+                }
+
+            }
+            case 2 -> {
+                Joueur joueur = choisirJoueur(); // Le joueur choisit un autre joueur
+                if (joueur != null) {
+                    Carte carte1 = choisirCarteFaceCachee(joueur); // Le joueur choisit une carte de ce
+                                                                   // joueur
+                    if (carte1 != null) {
+                        Carte carte2 = deck.piocher();
+                        if (carte2 != null) {
+                            int index = joueur.getMain().indexOf(carte1);
+                            carte2.retourner();
+                            joueur.getMain().set(index, carte2);
+                            if (carte2.isVisible()) {
+                                carte2.retourner();
+                            }
+                            deck.ajouterCartePioche(carte1);
+                            System.out.println("Vous avez échangé avec la pioche.");
+                        }
+                    }
+                }
+            }
+            case 3 -> {
+                Joueur joueurbis = choisirJoueur(); // Le joueur choisit un autre joueur
+                if (joueurbis != null) {
+                    Carte carte1 = choisirCarteFaceCachee(joueurbis); // Le joueur choisit une carte de ce
+                                                                      // joueur
+                    if (carte1 != null) {
+                        Carte carte2 = deck.recupererDerniereCarteDefausse();
+                        if (carte2 != null) {
+                            int index = joueurbis.getMain().indexOf(carte1);
+                            carte1.retourner();
+                            deck.ajouterCarteDefausse(carte1);
+                            joueurbis.getMain().set(index, carte2);
+                            if (carte2.isVisible()) {
+                                carte2.retourner();
+                            }
+
+                            System.out.println("Vous avez échangé avec la défausse.");
+                        }
+                    }
+                }
+            }
+        }
+        notifierObservateurs();
+    }
+
     private int joueurPiocheDefausse() {
         String[] choixStrings = new String[3];
         choixStrings[0] = "joueurs";
@@ -537,19 +512,49 @@ public class Joueur {
         choixStrings[2] = "défausse";
         String choix = (String) JOptionPane.showInputDialog(
                 null,
-                "Choisissez un joueur :",
-                "Choix du joueur",
+                "échanger avec :",
+                "Choix de l'échange",
                 JOptionPane.QUESTION_MESSAGE,
                 null,
                 choixStrings,
                 choixStrings[0]);
         switch (choix) {
-            case "joueurs":
+            case "joueurs" -> {
                 return 1;
-            case "pioche":
+            }
+            case "pioche" -> {
                 return 2;
-            case "défausse":
+            }
+            case "défausse" -> {
                 return 3;
+            }
+        }
+        return 1;
+    }
+
+    private int valetDameRoi() {
+        String[] choixStrings = new String[3];
+        choixStrings[0] = "valet";
+        choixStrings[1] = "dame";
+        choixStrings[2] = "roi";
+        String choix = (String) JOptionPane.showInputDialog(
+                null,
+                "Choisissez un pouvoir:",
+                "Choix du pouvoir",
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                choixStrings,
+                choixStrings[0]);
+        switch (choix) {
+            case "valet" -> {
+                return 1;
+            }
+            case "dame" -> {
+                return 2;
+            }
+            case "roi" -> {
+                return 3;
+            }
         }
         return 1;
     }
