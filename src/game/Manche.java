@@ -1,7 +1,6 @@
 package game;
 
 import game.carte.Carte;
-
 import java.util.ArrayList;
 
 public class Manche {
@@ -11,6 +10,7 @@ public class Manche {
     private Joueur turnPlayer;
 
     public Manche(ArrayList<Joueur> players, Deck deck) {
+        System.out.println("On demarre une nouvelle manche!");
         this.deck = deck;
         this.players = players;
         this.isTamalouAnnounced = false;
@@ -27,6 +27,9 @@ public class Manche {
         for (int i = 0; i < 4; i++) {
             for (Joueur j : players) {
                 Carte c = this.deck.piocher();
+                if(c.isVisible()){
+                c.retourner();
+                }
                 if (c != null) {
                     j.ajouterCarte(c);
                 }

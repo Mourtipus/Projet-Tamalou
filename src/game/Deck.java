@@ -3,8 +3,6 @@ package game;
 import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;
-import game.music_de_fond.Musique;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Stack;
@@ -46,8 +44,9 @@ public class Deck {
     public Carte piocher() {
         if (!pioche.isEmpty()) {
             Carte carte = pioche.remove(0);
-
+            if(!carte.isVisible()){
             carte.retourner();
+        }
             return carte;
         }
         return null;
@@ -104,6 +103,18 @@ public class Deck {
             }
         }
         melangerPioche(); // Mélanger le deck après avoir ajouté toutes les cartes
+    }
+
+    public void remplirPioche(){
+        while (!this.defausseEstVide()) {
+            Carte carte = this.recupererDerniereCarteDefausse(); // Récupérer la dernière carte de la défausse
+            if (carte != null) {
+                if(carte.isVisible()){
+                carte.retourner();}// Réinitialiser l'état de la carte si nécessaire
+                pioche.add(carte); // Ajouter la carte au deck
+            }
+        }
+        melangerPioche();
     }
 
     // Gestion de la défausse
