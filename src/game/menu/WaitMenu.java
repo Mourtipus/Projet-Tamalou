@@ -1,6 +1,15 @@
 package game.menu;
 
 import javax.swing.*;
+
+import game.Deck;
+import game.Game;
+import game.Joueur;
+import game.Plateau;
+import game.PlateauGraphique;
+import game.PlateauGraphiqueMulti;
+import game.music_de_fond.Musique;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
@@ -55,7 +64,7 @@ public class WaitMenu extends JPanel {
         // Bouton "Démarrer" qui est désactivé au début
         startButton = new JButton("Démarrer");
         startButton.setBounds(50, 460, 100, 30);
-        startButton.setEnabled(false);
+        startButton.setEnabled(true);
         startButton.addActionListener(e -> startGame());
         add(startButton);
 
@@ -76,11 +85,23 @@ public class WaitMenu extends JPanel {
         try {
             String message;
             while ((message = in.readLine()) != null) {
-                final String finalMessage = message;  // Crée une version finale de la variable
-                SwingUtilities.invokeLater(new Runnable() {
-                    @Override
-                    public void run() {
-                        // Mettre à jour l'interface graphique en utilisant finalMessage
+                final String finalMessage = message;
+    
+                SwingUtilities.invokeLater(() -> {
+                    if (finalMessage.startsWith("Player: ")) {
+                        // Ancienne gestion d'un seul joueur
+                        String playerName = finalMessage.substring(8);
+                        updatePlayerList(playerName);
+                    } else if (finalMessage.startsWith("Players: ")) { 
+                        // Nouvelle gestion pour la liste complète des joueurs
+                        String[] playerNames = finalMessage.substring(9).split(",");
+                        players.clear();
+                        playerListModel.clear();
+                        for (String name : playerNames) {
+                            updatePlayerList(name);
+                        }
+                    } else {
+                        // Message normal du chat
                         chatArea.append(finalMessage + "\n");
                     }
                 });
@@ -89,6 +110,8 @@ public class WaitMenu extends JPanel {
             e.printStackTrace();
         }
     }
+    
+
     
 
     private void sendMessage() {
@@ -100,19 +123,72 @@ public class WaitMenu extends JPanel {
         }
     }
 
-    private void checkStartButtonState() {
-        // Activer le bouton "Démarrer" si au moins 2 joueurs sont connectés
-        if (players.size() >= 2) {
-            startButton.setEnabled(true);
-        } else {
-            startButton.setEnabled(false);
+    private void updatePlayerList(String playerName) {
+        if (!players.contains(playerName)) {
+            players.add(playerName);
+            playerListModel.addElement(playerName);
+            System.out.println("Joueur ajouté : " + playerName);
+            System.out.println("Nombre de joueurs actuellement : " + players.size()); // DEBUG
         }
     }
+    
+    
+
+    
 
     private void startGame() {
-        if (players.size() >= 2) {
-            // Logique pour démarrer le jeu
-            chatArea.append("Le jeu commence maintenant !\n");
+        System.out.println("startGame() appelé !");
+    System.out.println("Nombre de joueurs dans startGame : " + players.size()); // DEBUG
+    if (players.size() >= 1) {
+        chatArea.append("Le jeu commence maintenant !\n");
+
+        // Initialisation des joueurs
+        ArrayList<Joueur> joueurs = new ArrayList<>();
+        for (String playerName : players) {
+            joueurs.add(new Joueur()); // Crée un nouveau joueur avec le nom
         }
+
+        // Création du deck
+        Deck deck = new Deck(52);
+
+        // Création de la partie
+        Game game = new Game(joueurs, deck, 0);
+
+        // Création de la fenêtre du jeu
+        SwingUtilities.invokeLater(() -> {
+            JFrame fenetre = new JFrame("Jeu de Cartes");
+            fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            fenetre.setLayout(new BorderLayout());
+
+            Plateau plateau = new Plateau(800, 600);
+            Musique musicPlayer = Musique.getInstance();
+
+            // Création du plateau graphique avec uniquement des joueurs humains
+            PlateauGraphiqueMulti plateauGraphique = new PlateauGraphiqueMulti(
+                plateau, 
+                joueurs.get(0), // joueur1
+                joueurs.get(1), // joueur2
+                joueurs.size() > 2 ? joueurs.get(2) : new Joueur(), // joueur3
+                joueurs.size() > 3 ? joueurs.get(3) : new Joueur(), // joueur4
+                deck, 
+                musicPlayer, 
+                joueurs, 
+                game
+            );
+            
+            // Ajout du plateau à la fenêtre
+            fenetre.add(plateauGraphique, BorderLayout.CENTER);
+            fenetre.setUndecorated(true);
+            fenetre.pack();
+            fenetre.setLocationRelativeTo(null);
+            fenetre.setVisible(true);
+        });
+
+        // Fermer la fenêtre d'attente
+        SwingUtilities.getWindowAncestor(this).dispose();
+    } else {
+        chatArea.append("Il faut au moins 2 joueurs pour commencer !\n");
     }
+}
+
 }

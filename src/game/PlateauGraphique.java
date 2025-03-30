@@ -270,7 +270,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (!deck.defausseEstVide() && currentPlayerIndex == 0 && !pressed) {
                     pressed = true;
-                    piocherCarteDefausse();
+                    piocherCarte();
                 }
             }
         });
@@ -332,57 +332,43 @@ public class PlateauGraphique extends JPanel implements Observateur {
     }
 
     private void piocherCarte() {
-
         Carte carte = deck.piocher();
         musique.playSoundEffect("Musique/Cartepioche.wav");
+    
         if (carte != null) {
             try {
-                String couleur = carte.getCouleur().toString().toLowerCase();
-                String valeur;
-                switch (carte.getType()) {
-                    case VALET -> valeur = "V";
-                    case DAME -> valeur = "D";
-                    case ROI -> valeur = "R";
-                    case JOKER -> valeur = "Joker";
-                    default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
-                }
-                Image img;
-                if ("Joker".equals(valeur) && carte.isRed()) {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + "rouge" + "-1.png"));
-                } else if ("Joker".equals(valeur) && !carte.isRed()) {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + "noir" + "-1.png"));
-                } else {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
-                }
+                String imagePath = getImagePath(carte);
+                Image img = ImageIO.read(new File(imagePath));
                 img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
                 carteAnimeeLabel.setIcon(new ImageIcon(img));
             } catch (IOException e) {
                 carteAnimeeLabel.setText("Carte piochée");
             }
+    
             Point piochePosition = SwingUtilities.convertPoint(piocheLabel, 0, 0, this);
             animationX = piochePosition.x;
             animationY = piochePosition.y;
             carteAnimeeLabel.setLocation(animationX, animationY);
             carteAnimeeLabel.setVisible(true);
-
+    
             Point targetPosition = SwingUtilities.convertPoint(vueCartePiochéePanel,
                     vueCartePiochéePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2,
                     vueCartePiochéePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2,
                     this);
             int targetX = targetPosition.x;
             int targetY = targetPosition.y;
-
+    
             animationTimer = new Timer(10, new ActionListener() {
                 int step = 0;
                 int steps = 20;
-
+    
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     step++;
-                    int divisor = Math.max(1, (steps - step + 1)); // Empêche division par zéro
+                    int divisor = Math.max(1, (steps - step + 1));
                     animationX += (targetX - animationX) / divisor;
                     animationY += (targetY - animationY) / divisor;
-
+    
                     carteAnimeeLabel.setLocation(animationX, animationY);
                     if (step >= steps) {
                         animationTimer.stop();
@@ -394,56 +380,50 @@ public class PlateauGraphique extends JPanel implements Observateur {
             });
             animationTimer.start();
             compteurLabel.setText("Cartes: " + deck.getTaillePioche());
-
+    
             afficherPopupChoix(carte);
         } else {
             cartePiochéeLabel.setText("Pioche vide");
         }
     }
-
-    private void piocherCarteDefausse() {
-
-        Carte carte = deck.recupererDerniereCarteDefausse();
-        if (deck.defausseEstVide()) {
-            defaussePanel.setText("Aucune carte");
-        }
-        if (carte != null) {
-            afficherCartePiochée(carte);
-            mettreAJourAffichage();
-            afficherPopupChoix(carte);
-        } else {
-            cartePiochéeLabel.setText("Pioche vide");
-        }
-    }
-
-    // Afficher l'image de la carte piochée
-    private void afficherCartePiochée(Carte carte) {
-        try {
+    
+    // 🔥 Nouvelle méthode qui récupère l'image en fonction du thème défini
+    private String getImagePath(Carte carte) {
+        String themePath = "Images/" + CarteVue.themeFolder + "/"; // 🔹 Utilisation du thème global
+    
+        if (carte.isVisible()) {
             String couleur = carte.getCouleur().toString().toLowerCase();
             String valeur;
+    
             switch (carte.getType()) {
                 case VALET -> valeur = "V";
                 case DAME -> valeur = "D";
                 case ROI -> valeur = "R";
-                case JOKER -> valeur = "Joker";
+                case JOKER -> {
+                    return themePath + (carte.isRed() ? "Joker-rouge-1.png" : "Joker-noir-1.png");
+                }
                 default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
             }
-            Image img;
-            if ("Joker".equals(valeur) && carte.isRed()) {
-                img = ImageIO.read(new File("Images/" + valeur + "-" + "rouge" + "-1.png"));
-            } else if ("Joker".equals(valeur) && !carte.isRed()) {
-                img = ImageIO.read(new File("Images/" + valeur + "-" + "noir" + "-1.png"));
-            } else {
-                img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
-            }
+    
+            return themePath + valeur + "-" + couleur + "-1.png"; // Exemple: Images/1/07-trefle-1.png
+        } else {
+            return themePath + "dos-bleu-1.png"; // Dos de la carte
+        }
+    }
+    
+    // 🔥 Affichage d'une carte piochée avec le bon thème
+    private void afficherCartePiochée(Carte carte) {
+        try {
+            String imagePath = getImagePath(carte);
+            Image img = ImageIO.read(new File(imagePath));
             img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
             cartePiochéeLabel.setIcon(new ImageIcon(img));
             cartePiochéeLabel.setText("");
         } catch (IOException e) {
             cartePiochéeLabel.setText("Carte piochée");
         }
-
     }
+    
 
     // Afficher une popup pour choisir entre défausser ou échanger la carte
     private void afficherPopupChoix(Carte cartePiochée) {
@@ -522,8 +502,10 @@ public class PlateauGraphique extends JPanel implements Observateur {
         Carte carteDefausse = deck.voirDerniereCarteDefausse(); // Récupère la dernière carte de la pile de défausse
         if (carteDefausse != null) {
             try {
+                String themePath = "Images/" + CarteVue.themeFolder + "/"; // Utilisation du thème global
                 String couleur = carteDefausse.getCouleur().toString().toLowerCase();
                 String valeur;
+    
                 switch (carteDefausse.getType()) {
                     case VALET -> valeur = "V";
                     case DAME -> valeur = "D";
@@ -531,16 +513,19 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     case JOKER -> valeur = "Joker";
                     default -> valeur = String.format("%02d", carteDefausse.getType().ordinal() + 1);
                 }
-                // Chargement de l'image de la carte
-                Image img;
-                if ("Joker".equals(valeur) && carteDefausse.isRed()) {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + "rouge" + "-1.png"));
-                } else if ("Joker".equals(valeur) && !carteDefausse.isRed()) {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + "noir" + "-1.png"));
+    
+                // Construire le chemin de l'image en fonction du thème et de la carte
+                String imagePath;
+                if ("Joker".equals(valeur)) {
+                    imagePath = themePath + valeur + "-" + (carteDefausse.isRed() ? "rouge" : "noir") + "-1.png";
                 } else {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
+                    imagePath = themePath + valeur + "-" + couleur + "-1.png";
                 }
+    
+                // Chargement de l'image de la carte
+                Image img = ImageIO.read(new File(imagePath));
                 img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+    
                 // Mise à jour du defaussePanel avec l'image de la carte
                 defaussePanel.removeAll(); // Supprime toute image/texte précédent
                 defaussePanel.setIcon(new ImageIcon(img));
@@ -553,6 +538,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             defaussePanel.setText("Aucune carte dans la défausse");
         }
     }
+    
 
     @Override
     public void actualiser() {

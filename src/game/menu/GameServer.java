@@ -26,6 +26,9 @@ public class GameServer {
                 // Recevoir le nom du joueur
                 String playerName = in.readLine().split(":")[1].trim(); // Extraire le nom
                 playerNames.add(playerName);
+                // Informer tous les clients de la liste complète des joueurs
+                sendPlayerListToAll();
+
 
                 // Informer tous les clients que le joueur a rejoint
                 for (PrintWriter writer : clientWriters) {
@@ -75,4 +78,20 @@ public class GameServer {
     public List<String> getPlayerNames() {
         return playerNames;
     }
+
+    private void sendPlayerListToAll() {
+        StringBuilder playerListMessage = new StringBuilder("Players: ");
+        for (int i = 0; i < playerNames.size(); i++) {
+            playerListMessage.append(playerNames.get(i));
+            if (i < playerNames.size() - 1) {
+                playerListMessage.append(",");
+            }
+        }
+        
+        // Envoyer la liste complète à tous les clients
+        for (PrintWriter writer : clientWriters) {
+            writer.println(playerListMessage.toString());
+        }
+    }
+    
 }
