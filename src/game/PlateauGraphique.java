@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import javax.swing.border.Border;
 
 public class PlateauGraphique extends JPanel implements Observateur {
     private JTextArea chatArea;
@@ -44,6 +45,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private boolean tourEnCours = true;
     private Game game;
     private boolean pressed = false;
+    private boolean piocheDefausseSelectionnee = false;
+
     
 
     public PlateauGraphique(Plateau plateau, Joueur joueur, JoueurIA iaJoueur, JoueurIA iaJoueur2, JoueurIA iaJoueur3,
@@ -72,6 +75,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
 
         this.setLayout(new BorderLayout());
+
+        Border surbrillance = BorderFactory.createLineBorder(Color.YELLOW, 3);
+        Border normal = BorderFactory.createLineBorder(Color.GRAY, 1);
 
         chatArea = new JTextArea();
         chatArea.setEditable(false); // Empêche l'édition par l'utilisateur
@@ -214,6 +220,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
         piocheLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
+        piocheLabel.setBorder(surbrillance);
+
         compteurLabel = new JLabel("Cartes: " + deck.getTaillePioche(), SwingConstants.CENTER);
 
         piochePanel.add(piocheLabel, BorderLayout.CENTER);
@@ -223,6 +231,11 @@ public class PlateauGraphique extends JPanel implements Observateur {
         defaussePiochePanel.add(defaussePanel);
         defaussePiochePanel.add(vueCartePiochéePanel);
         defaussePiochePanel.add(piochePanel);
+
+        if(!deck.defausseEstVide()){
+        defaussePanel.setBorder(normal);
+        }
+
 
         // Ajout du panel centré
         JPanel centerPanel = new JPanel(new GridBagLayout());
@@ -270,14 +283,19 @@ public class PlateauGraphique extends JPanel implements Observateur {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (!deck.piocheEstVide() && currentPlayerIndex == 0 && !pressed) {
                     pressed = true;
+                    piocheDefausseSelectionnee=true;
+                    piocheLabel.setBorder(normal);
+                    defaussePanel.setBorder(normal);
                     piocherCarte();
+
                 }
             }
             
             @Override
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 // Appliquer l'effet de surbrillance, par exemple en ajoutant une bordure jaune
-                piocheLabel.setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
+                //piocheLabel.setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
+                piocheLabel.setBorder(normal);
                 // Ou changer le fond :
                 // piocheLabel.setBackground(Color.YELLOW);
                 // piocheLabel.setOpaque(true);
@@ -286,7 +304,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
             @Override
             public void mouseExited(java.awt.event.MouseEvent evt) {
                 // Réinitialiser l'apparence normale
-                piocheLabel.setBorder(null);
+                if(!piocheDefausseSelectionnee){
+                    piocheLabel.setBorder(surbrillance);
+                }
                 // Si tu as modifié le fond, penser à réinitialiser :
                 // piocheLabel.setBackground(null);
                 // piocheLabel.setOpaque(false);
@@ -299,6 +319,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (!deck.defausseEstVide() && currentPlayerIndex == 0 && !pressed) {
                     pressed = true;
+                    piocheDefausseSelectionnee=true;
+                    piocheLabel.setBorder(normal);
+                    defaussePanel.setBorder(normal);
                     piocherCarteDefausse();
                 }
             }
@@ -306,7 +329,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             @Override
             public void mouseEntered(java.awt.event.MouseEvent evt) {
                 // Appliquer l'effet de surbrillance, par exemple en ajoutant une bordure jaune
-                defaussePanel.setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
+                defaussePanel.setBorder(normal);
                 // Ou changer le fond :
                 // piocheLabel.setBackground(Color.YELLOW);
                 // piocheLabel.setOpaque(true);
@@ -315,11 +338,26 @@ public class PlateauGraphique extends JPanel implements Observateur {
             @Override
             public void mouseExited(java.awt.event.MouseEvent evt) {
                 // Réinitialiser l'apparence normale
-                defaussePanel.setBorder(null);
+                if(!piocheDefausseSelectionnee){
+                    defaussePanel.setBorder(surbrillance);
+                }
                 // Si tu as modifié le fond, penser à réinitialiser :
                 // piocheLabel.setBackground(null);
                 // piocheLabel.setOpaque(false);
             }
+        });
+        btnFinirTour.addActionListener(e -> {
+            // Réinitialise la surbrillance
+            piocheDefausseSelectionnee = false;
+            piocheLabel.setBorder(surbrillance);
+            defaussePanel.setBorder(surbrillance);
+        });
+
+        btnTamalou.addActionListener(e -> {
+            // Réinitialise la surbrillance
+            piocheDefausseSelectionnee = false;
+            piocheLabel.setBorder(surbrillance);
+            defaussePanel.setBorder(normal);
         });
     }
 
