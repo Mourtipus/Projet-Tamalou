@@ -13,6 +13,7 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 
 public class PlateauGraphique extends JPanel implements Observateur {
+    private JTextArea chatArea;
     private Plateau plateau;
     private Image tapisImage;
     private MainJoueurVue mainJoueurVue;
@@ -43,6 +44,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private boolean tourEnCours = true;
     private Game game;
     private boolean pressed = false;
+    
 
     public PlateauGraphique(Plateau plateau, Joueur joueur, JoueurIA iaJoueur, JoueurIA iaJoueur2, JoueurIA iaJoueur3,
             Deck deck, Musique musique,
@@ -70,6 +72,15 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
 
         this.setLayout(new BorderLayout());
+
+        chatArea = new JTextArea();
+        chatArea.setEditable(false); // Empêche l'édition par l'utilisateur
+        chatArea.setBackground(Color.BLACK);
+        chatArea.setForeground(Color.WHITE);
+        chatArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
+        JScrollPane scrollPane = new JScrollPane(chatArea);
+        scrollPane.setBounds(10, 800, 400, 120); // Position en bas à gauche
+        add(scrollPane);
 
         // Création du panneau de score en haut à gauche
         scorePanel = new JPanel();
@@ -254,7 +265,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         // Ajouter le panneau en haut du plateau
         this.add(iaPanelHaut, BorderLayout.NORTH);
 
-        // Ajouter un événement de clic sur la pioche
         piocheLabel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -263,7 +273,26 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     piocherCarte();
                 }
             }
+            
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                // Appliquer l'effet de surbrillance, par exemple en ajoutant une bordure jaune
+                piocheLabel.setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
+                // Ou changer le fond :
+                // piocheLabel.setBackground(Color.YELLOW);
+                // piocheLabel.setOpaque(true);
+            }
+            
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                // Réinitialiser l'apparence normale
+                piocheLabel.setBorder(null);
+                // Si tu as modifié le fond, penser à réinitialiser :
+                // piocheLabel.setBackground(null);
+                // piocheLabel.setOpaque(false);
+            }
         });
+        
 
         defaussePanel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
@@ -273,7 +302,30 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     piocherCarteDefausse();
                 }
             }
+             
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                // Appliquer l'effet de surbrillance, par exemple en ajoutant une bordure jaune
+                defaussePanel.setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
+                // Ou changer le fond :
+                // piocheLabel.setBackground(Color.YELLOW);
+                // piocheLabel.setOpaque(true);
+            }
+            
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                // Réinitialiser l'apparence normale
+                defaussePanel.setBorder(null);
+                // Si tu as modifié le fond, penser à réinitialiser :
+                // piocheLabel.setBackground(null);
+                // piocheLabel.setOpaque(false);
+            }
         });
+    }
+
+    public void afficherMessageIA(String message) {
+        chatArea.append(message + "\n");
+        chatArea.setCaretPosition(chatArea.getDocument().getLength()); // Scroll automatique vers le bas
     }
 
     public void setTourEnCours(boolean valeur) {
@@ -444,41 +496,84 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
 
     }
-
-    // Afficher une popup pour choisir entre défausser ou échanger la carte
     private void afficherPopupChoix(Carte cartePiochée) {
         String[] options = { "Échanger", "Défausser" };
-        int choix = JOptionPane.showOptionDialog(
-                this,
+        // Créer le JOptionPane avec les options souhaitées
+        JOptionPane optionPane = new JOptionPane(
                 "Que voulez-vous faire avec cette carte ? \n" + cartePiochée,
-                "Choix de l'action",
-                JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE,
+                JOptionPane.YES_NO_OPTION,
                 null,
                 options,
                 options[0]);
-
+    
+        // Créer le JDialog à partir du JOptionPane
+        JDialog dialog = optionPane.createDialog(this, "Choix de l'action");
+        
+        // Récupérer la position actuelle du dialogue et ajuster l'ordonnée (Y) pour le décaler vers le haut
+        Point currentLocation = dialog.getLocation();
+        dialog.setLocation(currentLocation.x, currentLocation.y - 150); // décalage de 100 pixels vers le haut
+    
+        // Afficher la popup et attendre la réponse de l'utilisateur
+        dialog.setVisible(true);
+        
+        // Récupérer la réponse de l'utilisateur
+        Object selectedValue = optionPane.getValue();
+        int choix;
+        if (selectedValue == null) {
+            choix = JOptionPane.CLOSED_OPTION;
+        } else {
+            choix = (selectedValue.equals(options[0])) ? 0 : 1;
+        }
+    
+        // Exécuter l'action en fonction du choix
         if (choix == 0) { // Échanger
             echangerCarteAvecMain(cartePiochée);
         } else { // Défausser
-            if (cartePiochée.possedeEffet()) {
-                int activerEffet = JOptionPane.showConfirmDialog(
-                        this,
-                        "Voulez-vous activer l'effet de cette carte ?",
-                        "Activer l'effet",
-                        JOptionPane.YES_NO_OPTION);
-                if (activerEffet == JOptionPane.YES_OPTION) {
-                    joueur.activerEffetCarte(cartePiochée, deck); // Remplace joueurIA par l'autre joueur
+            // Ajouter animation de défausse
+            Point piochePosition = SwingUtilities.convertPoint(cartePiochéeLabel, 0, 0, this);
+            animationX = piochePosition.x;
+            animationY = piochePosition.y;
+            carteAnimeeLabel.setLocation(animationX, animationY);
+            carteAnimeeLabel.setVisible(true);
+    
+            // Position cible de la défausse (ici, vous pouvez ajuster la position de la défausse selon vos besoins)
+            Point targetPosition = SwingUtilities.convertPoint(defaussePanel, 
+                    defaussePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2, 
+                    defaussePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2, 
+                    this);
+            int targetX = targetPosition.x;
+            int targetY = targetPosition.y;
+    
+            animationTimer = new Timer(10, new ActionListener() {
+                int step = 0;
+                int steps = 20;
+    
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    step++;
+                    int divisor = Math.max(1, (steps - step + 1)); // Empêche division par zéro
+                    animationX += (targetX - animationX) / divisor;
+                    animationY += (targetY - animationY) / divisor;
+    
+                    carteAnimeeLabel.setLocation(animationX, animationY);
+                    if (step >= steps) {
+                        animationTimer.stop();
+                        carteAnimeeLabel.setVisible(false); // Carte disparait une fois l'animation terminée
+                        joueur.defausserCarte(deck, cartePiochée); // Défausser la carte après l'animation
+                        afficherDerniereCarteDefausse();
+                        cartePiochéeLabel.setText("Aucune carte");
+                        cartePiochéeLabel.setIcon(null);
+                    }
                 }
-            }
-            joueur.defausserCarte(deck, cartePiochée);
-            afficherDerniereCarteDefausse();
-            cartePiochéeLabel.setText("Aucune carte");
-            cartePiochéeLabel.setIcon(null);
-            // passerTourSuivant(); // Passer automatiquement au tour suivant
+            });
+            animationTimer.start();
         }
         compteurLabel.setText("Cartes: " + deck.getTaillePioche());
     }
+    
+    
+    
 
     // Échanger la carte piochée avec une carte de la main
     private void echangerCarteAvecMain(Carte cartePiochée) {
