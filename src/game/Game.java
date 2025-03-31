@@ -89,7 +89,6 @@ public class Game {
             joueurs.add(joueurIA3);
             joueur.setJoueursPartie(joueurs);
             joueurIA.setJoueursPartie(joueurs);
-            joueur.setJoueursPartie(joueurs);
             joueurIA2.setJoueursPartie(joueurs);
             joueurIA3.setJoueursPartie(joueurs);
 
@@ -110,6 +109,9 @@ public class Game {
             joueurIA.ajouterObservateur(plateauGraphique);
             joueurIA2.ajouterObservateur(plateauGraphique);
             joueurIA3.ajouterObservateur(plateauGraphique);
+            joueurIA.setPlateauGraphique(plateauGraphique); // Associer le plateau graphique à l'IA
+            joueurIA2.setPlateauGraphique(plateauGraphique); // Associer le plateau graphique à l'IA
+            joueurIA3.setPlateauGraphique(plateauGraphique); // Associer le plateau graphique à l'IA
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
 
             fenetre.setUndecorated(true);
