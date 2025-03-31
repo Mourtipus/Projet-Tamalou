@@ -232,7 +232,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         defaussePiochePanel.add(vueCartePiochéePanel);
         defaussePiochePanel.add(piochePanel);
 
-        if(!deck.defausseEstVide()){
+        if(deck.defausseEstVide()){
         defaussePanel.setBorder(normal);
         }
 
