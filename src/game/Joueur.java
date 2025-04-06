@@ -1,5 +1,6 @@
 package game;
 
+import static game.Manche.révélerValorisé;
 import game.carte.Carte;
 import game.view.MainJoueurVue;
 import java.util.ArrayList;
@@ -296,6 +297,9 @@ public class Joueur {
             if (carteDefausse != null && carteBrulee.getValeur() == carteDefausse.getValeur()) {
                 mainJoueur.remove(indexCarte);
                 deck.ajouterCarteDefausse(carteBrulee);
+                if (Game.gamemode == 2) {
+                    révélerValorisé();
+                }
                 return true;
             } else {
                 this.mainJoueur.add(deck.piocher());

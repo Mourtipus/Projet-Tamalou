@@ -2,6 +2,7 @@ package game.menu;
 
 import static game.Game.partie_facile;
 import static game.Game.partie_poker;
+import static game.Game.partie_valo;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -109,7 +110,12 @@ public class DifficultySelection extends JPanel {
 
         btnHard = createImageButton(hardIcon, hardHoverIcon);
         btnHard.setBounds(middleW - 100, middleH + 100, 200, 70);
-        // btnHard.addActionListener(e -> );
+        btnHard.addActionListener(e -> {
+            Musique.getInstance().stopMusic(); // Arrête la musique actuelle
+            frame.dispose(); // Ferme le menu
+            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
+            partie_valo();
+        });
         add(btnHard);
 
         btnRetour = new JButton(retourIcon);

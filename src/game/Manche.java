@@ -11,7 +11,8 @@ public class Manche {
     private ArrayList<Joueur> players;
     private boolean isTamalouAnnounced;
     private Joueur turnPlayer;
-    private ArrayList<Carte> valorisé = new ArrayList<Carte>(5);// max 5 cartes valorisées
+    public static ArrayList<Carte> valorisé = new ArrayList<Carte>(5);// max 5 cartes valorisées;
+    public static int nbrvalo = 0;
 
     public Manche(ArrayList<Joueur> players, Deck deck) {
         System.out.println("On demarre une nouvelle manche!");
@@ -23,10 +24,7 @@ public class Manche {
             joueur.getMain().clear(); // Réinitialiser les mains des joueurs
         }
         if (Game.gamemode == 2) {
-            if (!valorisé.isEmpty()) {
-                valorisé.clear();
-            }
-            valorisé.add(révélerValorisé());
+            initvalorisé();
         }
 
         initJeuPlayer();
@@ -76,9 +74,26 @@ public class Manche {
         return turnPlayer;
     }
 
-    public Carte révélerValorisé() {
+    public static void révélerValorisé() {
         Carte valo = new Carte(Couleur.values()[new Random().nextInt(Couleur.values().length)],
                 Type.values()[new Random().nextInt(Type.values().length)]);
-        return valo;
+        if (nbrvalo < 5) {
+            Manche.valorisé.add(nbrvalo, valo);
+            nbrvalo++;
+        }
     }
+
+    private void initvalorisé() {
+        if (!valorisé.isEmpty()) {
+            valorisé.clear();
+        }
+        if (nbrvalo > 0) {
+            nbrvalo = 0;
+        }
+        révélerValorisé();
+        for (int i = 0; i < 4; i++) {
+            valorisé.add(null);
+        }
+    }
+
 }

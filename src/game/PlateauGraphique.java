@@ -1,5 +1,6 @@
 package game;
 
+import static game.Manche.nbrvalo;
 import game.carte.Carte;
 import game.music_de_fond.Musique;
 import game.view.*;
@@ -37,6 +38,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private ArrayList<Joueur> joueurs;
     private JLabel tourActuelLabel;
     private JPanel scorePanel;
+    private JPanel valoPanel;
     private ArrayList<JLabel> scoreLabels;
     private JButton btnTamalou;
     private JButton btnFinirTour;
@@ -76,6 +78,53 @@ public class PlateauGraphique extends JPanel implements Observateur {
         scorePanel.setLayout(new GridLayout(joueurs.size(), 1)); // Une ligne par joueur
         scorePanel.setOpaque(true);
         scorePanel.setBackground(new Color(255, 255, 255, 150)); // Fond semi-transparent
+
+        if (Game.gamemode == 2) {
+            valoPanel = new JPanel();
+            valoPanel.setLayout(new GridLayout(1, 5));
+            valoPanel.setBackground(new Color(255, 255, 255, 150));
+            valoPanel.setBounds(width - 450, 0, 450, 140);
+
+            for (Carte c : Manche.valorisé) {
+                JLabel label = new JLabel();
+                if (c == null) {
+                    try {
+                        Image img = ImageIO.read(new File("Images/dos-bleu-1.png"));
+                        img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+                        label.setIcon(new ImageIcon(img));
+                    } catch (IOException e) {
+                        label.setText("Erreur");
+                    }
+                } else {
+                    try {
+                        String couleur = c.getCouleur().toString().toLowerCase();
+                        String valeur;
+                        switch (c.getType()) {
+                            case VALET -> valeur = "V";
+                            case DAME -> valeur = "D";
+                            case ROI -> valeur = "R";
+                            case JOKER -> valeur = "Joker";
+                            default -> valeur = String.format("%02d", c.getType().ordinal() + 1);
+                        }
+                        Image img;
+                        if ("Joker".equals(valeur) && c.isRed()) {
+                            img = ImageIO.read(new File("Images/" + valeur + "-" + "rouge" + "-1.png"));
+                        } else if ("Joker".equals(valeur) && !c.isRed()) {
+                            img = ImageIO.read(new File("Images/" + valeur + "-" + "noir" + "-1.png"));
+                        } else {
+                            img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
+                        }
+                        img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+                        label.setIcon(new ImageIcon(img));
+                        label.setText("");
+                    } catch (IOException e) {
+                        label.setText("Carte piochée");
+                    }
+                }
+                valoPanel.add(label);
+            }
+            this.add(valoPanel);
+        }
 
         // Initialisation des labels pour chaque joueur
         scoreLabels = new ArrayList<>();
@@ -125,6 +174,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
         btnFinirTour.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
+                Manche.révélerValorisé();
+                majValo();
                 System.out.println("Bouton 'Finir Tour' cliqué !");
                 pressed = false;
                 if (tourEnCours) {
@@ -629,6 +680,39 @@ public class PlateauGraphique extends JPanel implements Observateur {
         for (int i = 0; i < joueurs.size(); i++) {
             Joueur j = joueurs.get(i);
             scoreLabels.get(i).setText(j.getNom() + " : " + j.getScore() + " points");
+        }
+    }
+
+    private void majValo() {
+        if (Game.gamemode == 2) {
+            Carte c = Manche.valorisé.get(Manche.nbrvalo - 1);
+            JLabel label = new JLabel();
+            try {
+                String couleur = c.getCouleur().toString().toLowerCase();
+                String valeur;
+                switch (c.getType()) {
+                    case VALET -> valeur = "V";
+                    case DAME -> valeur = "D";
+                    case ROI -> valeur = "R";
+                    case JOKER -> valeur = "Joker";
+                    default -> valeur = String.format("%02d", c.getType().ordinal() + 1);
+                }
+                Image img;
+                if ("Joker".equals(valeur) && c.isRed()) {
+                    img = ImageIO.read(new File("Images/" + valeur + "-" + "rouge" + "-1.png"));
+                } else if ("Joker".equals(valeur) && !c.isRed()) {
+                    img = ImageIO.read(new File("Images/" + valeur + "-" + "noir" + "-1.png"));
+                } else {
+                    img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
+                }
+                img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+                label.setIcon(new ImageIcon(img));
+                label.setText("");
+            } catch (IOException e) {
+                label.setText("Carte piochée");
+            }
+            valoPanel.remove(nbrvalo - 1);
+            valoPanel.add(label, Manche.nbrvalo - 1);
         }
     }
 }
