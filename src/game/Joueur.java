@@ -461,7 +461,7 @@ public class Joueur {
 
             }
             case 2 -> {
-                Joueur joueur = choisirJoueur(); // Le joueur choisit un autre joueur
+                Joueur joueur = choisirJoueur(); // Le joueur choisit un joueur
                 if (joueur != null) {
                     Carte carte1 = choisirCarteFaceCachee(joueur); // Le joueur choisit une carte de ce
                                                                    // joueur
@@ -481,10 +481,9 @@ public class Joueur {
                 }
             }
             case 3 -> {
-                Joueur joueurbis = choisirJoueur(); // Le joueur choisit un autre joueur
+                Joueur joueurbis = choisirJoueur(); // Le joueur choisit un joueur
                 if (joueurbis != null) {
-                    Carte carte1 = choisirCarteFaceCachee(joueurbis); // Le joueur choisit une carte de ce
-                                                                      // joueur
+                    Carte carte1 = choisirCarteFaceCachee(joueurbis); // Le joueur choisit une carte de ce joueur
                     if (carte1 != null) {
                         Carte carte2 = deck.recupererDerniereCarteDefausse();
                         if (carte2 != null) {
