@@ -2,123 +2,52 @@ package game.menu;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 import java.io.*;
 import java.net.*;
 
 public class GameClient {
     private Socket socket;
-    private BufferedReader input;
-    private PrintWriter output;
-    private String serverAddress;
-    private int serverPort;
-    private String playerName;
-    private JTextArea chatArea;
-    private JTextField messageField;
+    private PrintWriter out;
+    private BufferedReader in;
 
-    public GameClient(String serverAddress, int serverPort, String playerName) {
-        this.serverAddress = serverAddress;
-        this.serverPort = serverPort;
-        this.playerName = playerName;
+    public GameClient(String serverAddress, int port) {
+        try {
+            socket = new Socket(serverAddress, port);
+            out = new PrintWriter(socket.getOutputStream(), true);
+            in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+            new Thread(this::listenForMessages).start();
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(null, "Erreur de connexion au serveur");
+            e.printStackTrace();
+        }
     }
 
-    public void startClient() {
+    private void listenForMessages() {
         try {
-            socket = new Socket(serverAddress, serverPort);
-            System.out.println("Connecté au serveur : " + serverAddress);
-
-            input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            output = new PrintWriter(socket.getOutputStream(), true);
-
-            // Envoyer le nom du joueur au serveur dès la connexion
-            output.println("Nom du joueur: " + playerName);
-
-            // Créer l'interface utilisateur pour le chat
-            createChatInterface();
-
-            // Lire les messages du serveur dans un thread séparé
-            new Thread(new MessageListener()).start();
-
+            String message;
+            while ((message = in.readLine()) != null) {
+                if (message.equals("START_GAME")) {
+                    SwingUtilities.invokeLater(() -> {
+                        Window[] windows = Window.getWindows();
+                        for (Window window : windows) {
+                            if (window instanceof JFrame) {
+                                window.dispose();
+                            }
+                        }
+                    });
+                }
+            }
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    // Classe pour écouter les messages du serveur
-    class MessageListener implements Runnable {
-        @Override
-        public void run() {
-            try {
-                String message;
-                while ((message = input.readLine()) != null) {
-                    // Afficher le message reçu dans le chat
-                    chatArea.append(message + "\n");
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
-    // Créer l'interface graphique pour le chat
-    private void createChatInterface() {
-        JFrame frame = new JFrame("Chat Multijoueur");
-        frame.setSize(600, 400);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setLayout(new BorderLayout());
-
-        // Zone de chat
-        chatArea = new JTextArea();
-        chatArea.setEditable(false);
-        JScrollPane chatScrollPane = new JScrollPane(chatArea);
-        frame.add(chatScrollPane, BorderLayout.CENTER);
-
-        // Champ pour entrer le message
-        messageField = new JTextField();
-        frame.add(messageField, BorderLayout.SOUTH);
-
-        // Bouton d'envoi
-        JButton sendButton = new JButton("Envoyer");
-        frame.add(sendButton, BorderLayout.EAST);
-        
-        // Action pour envoyer le message
-        sendButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                sendMessage();
-            }
-        });
-
-        // Envoi du message lorsque l'utilisateur appuie sur Entrée
-        messageField.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                sendMessage();
-            }
-        });
-
-        frame.setVisible(true);
-    }
-
-    // Méthode pour envoyer un message au serveur
-    private void sendMessage() {
-        String message = messageField.getText();
-        if (!message.isEmpty()) {
-            output.println(playerName + ": " + message); // Envoyer le message avec le nom du joueur
-            chatArea.append("Vous: " + message + "\n");
-            messageField.setText("");
-        }
-    }
-
-    public static void main(String[] args) {
-        // Demander le nom du joueur avant de démarrer
-        String playerName = JOptionPane.showInputDialog("Entrez votre nom de joueur:");
-
-        if (playerName != null && !playerName.isEmpty()) {
-            GameClient client = new GameClient("localhost", 12345, playerName);
-            client.startClient();
-        } else {
-            JOptionPane.showMessageDialog(null, "Nom de joueur requis !");
-        }
+    public void startClient() {
+        // Simple fenêtre d'attente
+        JFrame waitFrame = new JFrame("En attente du serveur");
+        waitFrame.setSize(300, 200);
+        waitFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        waitFrame.add(new JLabel("Connecté au serveur", SwingConstants.CENTER));
+        waitFrame.setVisible(true);
     }
 }
