@@ -23,7 +23,7 @@ public class Manche {
         for (Joueur joueur : players) {
             joueur.getMain().clear(); // Réinitialiser les mains des joueurs
         }
-        if (Game.gamemode == 2) {
+        if (Game.gamemode == 1) {
             initvalorisé();
         }
 

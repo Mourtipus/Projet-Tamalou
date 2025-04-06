@@ -297,7 +297,7 @@ public class Joueur {
             if (carteDefausse != null && carteBrulee.getValeur() == carteDefausse.getValeur()) {
                 mainJoueur.remove(indexCarte);
                 deck.ajouterCarteDefausse(carteBrulee);
-                if (Game.gamemode == 2) {
+                if (Game.gamemode == 1) {
                     révélerValorisé();
                 }
                 return true;

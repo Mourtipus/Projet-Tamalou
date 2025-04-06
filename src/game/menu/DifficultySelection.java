@@ -1,8 +1,6 @@
 package game.menu;
 
-import static game.Game.partie_facile;
-import static game.Game.partie_poker;
-import static game.Game.partie_valo;
+import static game.Game.lancer_partie;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -85,17 +83,8 @@ public class DifficultySelection extends JPanel {
             Musique.getInstance().stopMusic(); // Arrête la musique actuelle
             frame.dispose(); // Ferme le menu
             Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
-            partie_facile();
+            lancer_partie(SelectionVar.gm, 0);
         });
-        /*
-         * btnEasy.addActionListener(e -> {
-         * Musique.getInstance().stopMusic(); // Arrête la musique actuelle
-         * frame.dispose(); // Ferme le menu
-         * Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle
-         * musique
-         * Game.main(null); // Lance la partie
-         * });
-         */
         add(btnEasy);
 
         btnMedium = createImageButton(mediumIcon, mediumHoverIcon);
@@ -104,7 +93,7 @@ public class DifficultySelection extends JPanel {
             Musique.getInstance().stopMusic(); // Arrête la musique actuelle
             frame.dispose(); // Ferme le menu
             Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
-            partie_poker();
+            lancer_partie(SelectionVar.gm, 1);
         });
         add(btnMedium);
 
@@ -114,7 +103,7 @@ public class DifficultySelection extends JPanel {
             Musique.getInstance().stopMusic(); // Arrête la musique actuelle
             frame.dispose(); // Ferme le menu
             Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
-            partie_valo();
+            lancer_partie(SelectionVar.gm, 2);
         });
         add(btnHard);
 
@@ -126,7 +115,7 @@ public class DifficultySelection extends JPanel {
         btnRetour.setOpaque(false); // Rend le bouton totalement transparent
         btnRetour.setRolloverIcon(retourHoverIcon); // Image au survol
         btnRetour.addActionListener(e -> {
-            frame.setContentPane(new SelectionMode(frame)); // Retour au menu principal
+            frame.setContentPane(new SelectionVar(frame)); // Retour au précédent
             frame.revalidate();
         });
         add(btnRetour);

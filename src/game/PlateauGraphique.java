@@ -79,7 +79,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         scorePanel.setOpaque(true);
         scorePanel.setBackground(new Color(255, 255, 255, 150)); // Fond semi-transparent
 
-        if (Game.gamemode == 2) {
+        if (Game.gamemode == 1) {
             valoPanel = new JPanel();
             valoPanel.setLayout(new GridLayout(1, 5));
             valoPanel.setBackground(new Color(255, 255, 255, 150));
@@ -174,8 +174,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         btnFinirTour.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                Manche.révélerValorisé();
-                majValo();
                 System.out.println("Bouton 'Finir Tour' cliqué !");
                 pressed = false;
                 if (tourEnCours) {
@@ -684,7 +682,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     }
 
     private void majValo() {
-        if (Game.gamemode == 2) {
+        if (Game.gamemode == 1) {
             Carte c = Manche.valorisé.get(Manche.nbrvalo - 1);
             JLabel label = new JLabel();
             try {
