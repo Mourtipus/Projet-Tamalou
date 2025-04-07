@@ -1,6 +1,7 @@
 package game;
 
 import game.carte.Carte;
+import game.menu.GameState;
 import game.music_de_fond.Musique;
 import game.view.*;
 import java.awt.*;
@@ -565,4 +566,13 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
             scoreLabels.get(i).setText(j.getNom() + " : " + j.getScore() + " points");
         }
     }
+    public void updateWithGameState(GameState state) {
+    System.out.println("💡 Mise à jour de la vue...");
+    System.out.println("Défausse visible : " + state.defausseVisible);
+    System.out.println("Scores : " + state.scores);
+
+    // Exemple : mise à jour Swing (à adapter selon ton UI)
+    // labelDefausse.setText(state.defausseVisible.toString());
+    // labelScore.setText("Score: " + state.scores.get("TonPseudo"));
+}
 }

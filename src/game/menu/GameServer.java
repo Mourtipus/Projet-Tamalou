@@ -1,82 +1,59 @@
 package game.menu;
 
+import game.*;
 import java.io.*;
 import java.net.*;
 import java.util.*;
 
 public class GameServer {
     private static final int PORT = 12345;
-    private ServerSocket serverSocket;
-    private List<PrintWriter> clientWriters = new ArrayList<>();
-    private int playerCount = 0;
+    private final ArrayList<ObjectOutputStream> clientOutputs = new ArrayList<>();
+    private Game sharedGame;
 
     public void startServer() {
-        try {
-            serverSocket = new ServerSocket(PORT);
-            System.out.println("Serveur démarré sur le port " + PORT);
+        try (ServerSocket serverSocket = new ServerSocket(PORT)) {
+            System.out.println("Serveur en attente de connexions sur le port " + PORT);
 
-            while (true) {
-                Socket clientSocket = serverSocket.accept();
-                System.out.println("Nouvelle connexion client");
-                
-                PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true);
-                BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
+            // Initialisation de la partie
+            ArrayList<Joueur> joueurs = new ArrayList<>();
+Deck deck = new Deck(52);
+int gamemode = 0;
+sharedGame = new Game(joueurs, deck, gamemode);
 
-                clientWriters.add(out);
-                playerCount++;
-                broadcastPlayerCount();
-                
-                new Thread(new ClientHandler(clientSocket, out, in)).start();
-            }
+while (true) {
+    Socket clientSocket = serverSocket.accept();
+    System.out.println("Client connecté : " + clientSocket.getInetAddress());
+
+    Joueur joueur = new Joueur();
+    joueurs.add(joueur);
+
+    // Mets à jour la liste des joueurs dans chaque joueur
+    for (Joueur j : joueurs) {
+        j.setJoueursPartie(joueurs);
+    }
+
+    ClientHandler handler = new ClientHandler(clientSocket, this, sharedGame);
+    new Thread(handler).start();
+}
+
+
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    private class ClientHandler implements Runnable {
-        private Socket socket;
-        private PrintWriter out;
-        private BufferedReader in;
-
-        public ClientHandler(Socket socket, PrintWriter out, BufferedReader in) {
-            this.socket = socket;
-            this.out = out;
-            this.in = in;
-        }
-
-        @Override
-        public void run() {
+    public synchronized void broadcastGameState() {
+        GameState state = new GameState(sharedGame);
+        for (ObjectOutputStream out : clientOutputs) {
             try {
-                String message;
-                while ((message = in.readLine()) != null) {
-                    if (message.equals("START_GAME_REQUEST")) {
-                        startGame();
-                    } 
-                    else {
-                        broadcastMessage(message);
-                    }
-                }
+                out.writeObject(state);
             } catch (IOException e) {
                 e.printStackTrace();
-            } finally {
-                clientWriters.remove(out);
-                playerCount--;
-                broadcastPlayerCount();
             }
         }
     }
 
-    private void broadcastMessage(String message) {
-        for (PrintWriter writer : clientWriters) {
-            writer.println(message);
-        }
-    }
-
-    private void broadcastPlayerCount() {
-        broadcastMessage("PLAYER_COUNT:" + playerCount);
-    }
-
-    private void startGame() {
-        broadcastMessage("START_GAME");
+    public synchronized void registerClient(ObjectOutputStream out) {
+        clientOutputs.add(out);
     }
 }

@@ -1,8 +1,14 @@
 package game;
 
+import game.carte.Carte;
 import game.music_de_fond.Musique;
 import java.awt.*;
+import java.util.List;
+
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
+
 import javax.swing.*;
 
 public class Game {
@@ -208,5 +214,16 @@ public class Game {
      * });
      * }
      */
+    public Map<String, Integer> getScores() {
+    Map<String, Integer> scores = new HashMap<>();
+    for (Joueur joueur : joueurs) {
+        scores.put(joueur.getNom(), joueur.getScore());
+    }
+    return scores;
+}
+
+public List<Carte> getDefausse() {
+    return deck.getDefausse(); // récupère depuis le deck
+}
 
 }
