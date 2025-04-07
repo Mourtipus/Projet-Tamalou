@@ -7,7 +7,7 @@ import java.util.List;
 import javax.swing.JOptionPane;
 
 public class Joueur {
-    private static int nb = 0; //le nombre d'instances de Joueurs
+    private static int nb = 0; // le nombre d'instances de Joueurs
     private int joueurID;
     private int score;
     private PlateauGraphique plateauGraphique;

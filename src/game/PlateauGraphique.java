@@ -41,6 +41,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private JButton btnTamalou;
     private JButton btnFinirTour;
     private boolean tourEnCours = true;
+    private boolean isCardsVisible = false;
+
     private Game game;
 
     public PlateauGraphique(Plateau plateau, Joueur joueur, JoueurIA iaJoueur, JoueurIA iaJoueur2, JoueurIA iaJoueur3,
@@ -256,7 +258,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         piocheLabel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                if (!deck.piocheEstVide() && currentPlayerIndex == 0)
+                if (!deck.piocheEstVide() && currentPlayerIndex == 0 && !isCardsVisible)
                     piocherCarte();
             }
         });
@@ -264,7 +266,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         defaussePanel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                if (!deck.defausseEstVide() && currentPlayerIndex == 0)
+                if (!deck.defausseEstVide() && currentPlayerIndex == 0 && !isCardsVisible)
                     piocherCarteDefausse();
             }
         });
@@ -595,10 +597,52 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
     }
 
+    public void retournerCartesJoueurs(ArrayList<Joueur> joueurs) {
+        // Afficher les cartes (exécuté dans l'EDT)
+        SwingUtilities.invokeLater(() -> {
+            for (Joueur joueur : joueurs) {
+                for (Carte carte : joueur.getMain()) {
+                    carte.retourner(); // Rendre la carte visible
+                    System.out.println("Carte retournée visible: " + carte);
+                }
+            }
+            mettreAJourAffichage();
+            repaint();
+        });
+
+        // Démarrer un Timer qui exécutera le code après 5 secondes
+        Timer timer = new Timer(5000, e -> {
+            SwingUtilities.invokeLater(() -> {
+                for (Joueur joueur : joueurs) {
+                    for (Carte carte : joueur.getMain()) {
+                        carte.retourner(); // Cacher la carte à nouveau
+                        System.out.println("Carte retournée face cachée: " + carte);
+                    }
+                }
+                mettreAJourAffichage();
+                repaint();
+            });
+        });
+
+        timer.setRepeats(false); // On l'exécute une seule fois
+        timer.start(); // Lancer le timer
+    }
+
     private void mettreAJourScores() {
         for (int i = 0; i < joueurs.size(); i++) {
             Joueur j = joueurs.get(i);
             scoreLabels.get(i).setText(j.getNom() + " : " + j.getScore() + " points");
         }
+    }
+
+    public void setComponentsEnabled(boolean enabled) {
+        btnTamalou.setEnabled(enabled);
+        btnFinirTour.setEnabled(enabled);
+        piocheLabel.setEnabled(enabled);
+        defaussePanel.setEnabled(enabled);
+    }
+
+    public void setCarteVisible(boolean visible) {
+        this.isCardsVisible = visible;
     }
 }

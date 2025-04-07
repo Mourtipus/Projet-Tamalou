@@ -93,7 +93,7 @@ public class Carte {
 
     @Override
     public String toString() {
-        return isVisible ? type + " de " + couleur : "Carte cachée";
+        return type + " de " + couleur;
     }
 
 }
