@@ -8,12 +8,19 @@ import java.util.Random;
 public class JoueurIA extends Joueur {
     private int niveauIA; // Niveau de difficulté de l'IA : 0 = aléatoire, 1 = basique, 2 = avancé
     private Random random;
+    private PlateauGraphique plateauGraphique;
 
     public JoueurIA(int niveauIA) {
         super();
         this.niveauIA = niveauIA;
         this.random = new Random();
+        this.plateauGraphique = null; 
     }
+
+    public void setPlateauGraphique(PlateauGraphique plateauGraphique) {
+        this.plateauGraphique = plateauGraphique;
+    }
+
 
     /**
      * Tour de jeu de l'IA :
@@ -22,7 +29,14 @@ public class JoueurIA extends Joueur {
      * 3. Si elle défausse, elle active le pouvoir si possible.
      */
     public void jouerTour(Deck deck, List<Joueur> joueurs, Game game) {
+        String message;
         System.out.println("L'IA (Niveau " + niveauIA + ") joue son tour...");
+
+        message = "L'IA (Niveau " + niveauIA + ") joue son tour...";
+        if (plateauGraphique != null) {
+            plateauGraphique.afficherMessageIA(message); 
+        }
+
 
         if (deck.piocheEstVide() && deck.defausseEstVide()) {
             System.out.println("Aucune carte disponible, l'IA ne peut pas jouer !");
@@ -50,10 +64,20 @@ public class JoueurIA extends Joueur {
         // 4️⃣ Activation du pouvoir si la carte est défaussée
         if (action == 2 && cartePiochee.possedeEffet()) {
             System.out.println("L'IA active l'effet de la carte !");
+            message = "L'IA active l'effet de la carte !";
+            if (plateauGraphique != null) {
+                plateauGraphique.afficherMessageIA(message);
+            }
+
             activerEffetCarteAutomatique(cartePiochee, deck, joueurs);
         }
         if (!game.getCurrentManche().isTamalouAnnounced() && doitAnnoncerTamalou()) {
             System.out.println("L'IA annonce Tamalou !");
+            message = "L'IA annonce Tamalou !";
+            if (plateauGraphique != null) {
+                plateauGraphique.afficherMessageIA(message);
+            }
+
             game.annoncerTamalou(this);
         }
 
@@ -135,6 +159,7 @@ public class JoueurIA extends Joueur {
     }
 
     public void activerEffetCarteAutomatique(Carte carte, Deck deck, List<Joueur> joueurs) {
+        String message = "";
         if (!carte.possedeEffet()) {
             return;
         }
@@ -146,6 +171,10 @@ public class JoueurIA extends Joueur {
                     Carte carteRegardee = mainJoueur.get(choix);
                     // carteRegardee.retourner(); // La rendre visible
                     System.out.println("L'IA regarde sa carte : " + carteRegardee);
+                    message = "L'IA regarde sa carte : " + carteRegardee;
+                    plateauGraphique.afficherMessageIA(message);
+        
+                    
                 }
                 case NEUF, DIX -> {
                     // Effet : Regarder une carte d'un autre joueur
@@ -155,6 +184,9 @@ public class JoueurIA extends Joueur {
                         Carte carteRegardee = autreJoueur.getCarte(choix);
                         // carteRegardee.retourner(); // La rendre visible
                         System.out.println("L'IA regarde une carte de " + autreJoueur + " : " + carteRegardee);
+                        message = "L'IA regarde une carte de " + autreJoueur + " : " + carteRegardee;
+                        plateauGraphique.afficherMessageIA(message);
+        
                     }
                 }
                 case VALET, DAME -> {
@@ -178,6 +210,9 @@ public class JoueurIA extends Joueur {
                                     joueur2.getMain().set(index2, carte1);
 
                                     System.out.println("L'IA échange deux cartes entre " + joueur1 + " et " + joueur2);
+                                    message = "L'IA échange deux cartes entre " + joueur1 + " et " + joueur2;
+                                    plateauGraphique.afficherMessageIA(message);
+        
                                 }
                             }
                         }
@@ -192,6 +227,9 @@ public class JoueurIA extends Joueur {
                         if (carteRegardee != null) {
                             // carteRegardee.retourner(); // La rendre visible
                             System.out.println("L'IA regarde une carte de " + joueur1 + " : " + carteRegardee);
+                            message = "L'IA regarde une carte de " + joueur1 + " : " + carteRegardee;
+                            plateauGraphique.afficherMessageIA(message);
+        
 
                             // Décision d'échanger ou non
                             if (random.nextBoolean()) {
@@ -208,6 +246,11 @@ public class JoueurIA extends Joueur {
                                         joueur2.getMain().set(index2, carteRegardee);
 
                                         System.out.println("L'IA échange " + carteRegardee + " avec " + carteEchange);
+                                        message = "L'IA échange " + carteRegardee + " avec " + carteEchange;
+                                        plateauGraphique.afficherMessageIA(message); 
+        
+
+                    
 
                                         // Étape 3 : Demander un autre joueur et une de ses cartes
 

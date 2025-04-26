@@ -339,6 +339,11 @@ public class PlateauGraphique extends JPanel implements Observateur {
     public void setTourEnCours(boolean valeur) {
         this.tourEnCours = valeur;
     }
+    
+    public void afficherMessageIA(String message) {
+        chatArea.append(message + "\n");
+        chatArea.setCaretPosition(chatArea.getDocument().getLength()); // Scroll automatique vers le bas
+    }
 
     @Override
     protected void paintComponent(Graphics g) {
