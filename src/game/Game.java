@@ -21,6 +21,7 @@ public class Game {
     }
 
     public void startNewManche() {
+        plateauGraphique.done = false;
         deck.remettreCartesDansDeck(joueurs); // Remettre toutes les cartes dans le deck
         currentManche = new Manche(joueurs, deck);
         plateauGraphique.setCarteVisible(true);
@@ -97,7 +98,6 @@ public class Game {
                 }
             }.execute();
         }
-        plateauGraphique.done = false;
     }
 
     public boolean verifierFinPartie() {
