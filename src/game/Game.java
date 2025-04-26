@@ -4,8 +4,6 @@ import game.carte.Carte;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.concurrent.CountDownLatch;
-
 import javax.swing.*;
 
 public class Game {
@@ -164,7 +162,7 @@ public class Game {
             fenetre.setLayout(new BorderLayout());
 
             Deck deck;
-            if (gamemode == 0) {
+            if (gamemode == 0 || gamemode == 2) {
                 deck = new Deck(52);
             } else {
                 deck = new Deck(56);
