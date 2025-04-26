@@ -97,6 +97,7 @@ public class Game {
                 }
             }.execute();
         }
+        plateauGraphique.done = false;
     }
 
     public boolean verifierFinPartie() {
