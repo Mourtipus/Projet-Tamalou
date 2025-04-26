@@ -13,5 +13,6 @@ public enum Type {
     DIX,
     VALET,
     DAME,
-    ROI
+    ROI,
+    JOKER
 }
