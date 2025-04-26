@@ -1,6 +1,7 @@
 package game;
 
 import game.carte.Carte;
+import game.Game;
 import game.view.MainJoueurVue;
 import java.util.ArrayList;
 import java.util.List;
@@ -104,7 +105,7 @@ public class Joueur {
         if (!carte.possedeEffet()) {
             return; // Pas d'effet à activer
         }
-        if (Game.gamemode == 0) {
+        if (Game.variante == Variante.ORIGINALE) {
             switch (carte.getType()) {
                 case SEPT, HUIT -> {
                     // Effet : Regarder une de ses cartes

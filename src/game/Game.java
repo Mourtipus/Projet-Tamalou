@@ -9,18 +9,18 @@ public class Game {
     private ArrayList<Joueur> joueurs;
     private Deck deck;
     private Manche currentManche;
-    public static int gamemode;
+    public static Variante variante;
 
-    public Game(ArrayList<Joueur> joueurs, Deck deck, int gamemode) {
+    public Game(ArrayList<Joueur> joueurs, Deck deck, Variante var) {
         this.joueurs = joueurs;
         this.deck = deck;
-        this.gamemode = gamemode;
+        variante = var;
         startNewManche();
     }
 
     public void startNewManche() {
         deck.remettreCartesDansDeck(joueurs); // Remettre toutes les cartes dans le deck
-        currentManche = new Manche(joueurs, deck);
+        currentManche = new Manche(joueurs, this.variante, deck);
 
     }
 
@@ -101,7 +101,7 @@ public class Game {
             fenetre.setLayout(new BorderLayout());
 
             Deck deck = new Deck(52);
-            Game game = new Game(joueurs, deck, 0);
+            Game game = new Game(joueurs, deck, Variante.ORIGINALE);
 
             PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, joueurIA2, joueurIA3,
                     deck, musicPlayer,
@@ -145,7 +145,7 @@ public class Game {
             fenetre.setLayout(new BorderLayout());
 
             Deck deck = new Deck(56);
-            Game game = new Game(joueurs, deck, 1);
+            Game game = new Game(joueurs, deck, Variante.V_POKER);
 
             PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, joueurIA2, joueurIA3,
                     deck, musicPlayer,
