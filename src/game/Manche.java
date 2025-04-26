@@ -3,6 +3,9 @@ package game;
 import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;
+
+import static game.Game.gamemode;
+
 import java.util.ArrayList;
 import java.util.Random;
 
@@ -50,6 +53,42 @@ public class Manche {
             isTamalouAnnounced = true;
             joueur.annoncerTamalou();
             // Calculer les scores sans les réinitialiser
+            calcscore(Game.gamemode);
+        }
+    }
+
+    public void calcscore(int mode) {
+        if (mode == 1) {
+            for (Joueur j : players) {
+                int scoreManche = 0;
+                int max = 0;
+                int joker = 0;
+                for (Carte carte : j.getMain()) {
+                    int value = 0;
+                    for (Carte valo : valorisé) {
+                        if (valo != null) {
+                            if (carte.getType() == valo.getType()) {
+                                value = carte.getValeur() - 2;
+                            } else {
+                                value = carte.getValeur();
+                            }
+                        }
+                    }
+                    if (max < value) { // joker vaut la valeur la plus haute de la main (affecter par la réduction de
+                                       // valorisé)
+                        max = value;
+                    }
+                    if (carte.getType() == Type.JOKER) {
+                        joker++;
+                    }
+                    scoreManche += value;
+                }
+                if (scoreManche < 0) {
+                    scoreManche = 0;
+                }
+                j.setScore(j.getScore() + scoreManche + (max * joker)); // Ajouter le score de la manche au score total
+            }
+        } else {
             for (Joueur j : players) {
                 int scoreManche = 0;
                 for (Carte carte : j.getMain()) {
