@@ -48,6 +48,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private boolean isCardsVisible = false;
     public boolean done = false;
     private boolean piocheDefausseSelectionnee = false;
+    private DuelAnimationPanel animationPanel; 
+    private JPanel animationLayer;
+
 
     private Game game;
     private boolean pressed = false;
@@ -296,6 +299,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (!deck.piocheEstVide() && currentPlayerIndex == 0 && !isCardsVisible && !pressed) {
                     pressed = true;
+                    musique.playSoundEffect("Musique/Cartepioche.wav");
                     piocheDefausseSelectionnee=true;
                     piocheLabel.setBorder(normal);
                     defaussePanel.setBorder(normal);
@@ -330,6 +334,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (!deck.defausseEstVide() && currentPlayerIndex == 0 && !isCardsVisible && !pressed) {
                     pressed = true;
+                    musique.playSoundEffect("Musique/Cartepioche.wav");
                     piocheDefausseSelectionnee=true;
                     piocheLabel.setBorder(normal);
                     defaussePanel.setBorder(normal);
@@ -359,18 +364,68 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
         });
 
-        btnFinirTour.addActionListener(e -> {
-            // Réinitialise la surbrillance
-            piocheDefausseSelectionnee = false;
-            piocheLabel.setBorder(surbrillance);
-            defaussePanel.setBorder(surbrillance);
+        btnFinirTour.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                pressed = false;
+                piocheDefausseSelectionnee = false;
+                piocheLabel.setBorder(surbrillance);
+                defaussePanel.setBorder(surbrillance);
+                btnFinirTour.setEnabled(false);
+                mettreAJourAffichage();
+        
+                AnimationTourPanel animationTamalou = new AnimationTourPanel();
+                animationTamalou.setBounds(0, 0, getWidth(), getHeight()); // Plein écran
+                PlateauGraphique.this.add(animationTamalou);
+                
+                PlateauGraphique.this.revalidate();
+                PlateauGraphique.this.repaint();
+        
+                // Supprimer l'animation après 3 secondes
+                Timer removeTimer = new Timer(3000, new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        PlateauGraphique.this.remove(animationTamalou);
+                        PlateauGraphique.this.revalidate();
+                        PlateauGraphique.this.repaint();
+                    }
+                });
+                removeTimer.setRepeats(false);
+                removeTimer.start();
+            }
+
         });
 
-        btnTamalou.addActionListener(e -> {
-            // Réinitialise la surbrillance
-            piocheDefausseSelectionnee = false;
-            piocheLabel.setBorder(surbrillance);
-            defaussePanel.setBorder(normal);
+        btnTamalou.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                pressed = false;
+                piocheDefausseSelectionnee = false;
+                piocheLabel.setBorder(surbrillance);
+                defaussePanel.setBorder(normal);
+                btnTamalou.setEnabled(false);
+                mettreAJourAffichage();
+        
+                AnimationTamalouPanel animationTamalou = new AnimationTamalouPanel();
+                animationTamalou.setBounds(0, 0, getWidth(), getHeight()); // Plein écran
+                PlateauGraphique.this.add(animationTamalou);
+                
+                PlateauGraphique.this.revalidate();
+                PlateauGraphique.this.repaint();
+        
+                // Supprimer l'animation après 3 secondes
+                Timer removeTimer = new Timer(3000, new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        PlateauGraphique.this.remove(animationTamalou);
+                        PlateauGraphique.this.revalidate();
+                        PlateauGraphique.this.repaint();
+                    }
+                });
+                removeTimer.setRepeats(false);
+                removeTimer.start();
+            }
+
         });
 
     }
@@ -395,6 +450,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         int height = (int) screenSize.getHeight();
         g.drawImage(tapisImage, tableX, tableY, width, height, this);
         afficherScores(g);
+        lancerAnimationDuel();
 
     }
 
@@ -433,6 +489,39 @@ public class PlateauGraphique extends JPanel implements Observateur {
         g.drawString("Joueur 2: " + joueurs.get(1).getScore(), x, y + 15);
         g.drawString("Joueur 3: " + joueurs.get(2).getScore(), x, y + 30);
         g.drawString("Joueur 4: " + joueurs.get(3).getScore(), x, y + 45);
+    }
+
+    public void lancerAnimationDuel() {
+        // Vérifie si l'animationPanel existe déjà, sinon initialise-le
+        if (animationPanel == null) {
+            animationPanel = new DuelAnimationPanel(() -> {
+                // Suppression de l'animation une fois qu'elle est terminée
+                PlateauGraphique.this.remove(animationPanel);
+                PlateauGraphique.this.revalidate();
+                PlateauGraphique.this.repaint();
+            });
+        }
+    
+        // Positionner l'animation sur toute la taille du plateau
+        animationPanel.setBounds(0, 0, getWidth(), getHeight());
+    
+        // Vérification si animationPanel est déjà ajouté
+        boolean found = false;
+        for (Component component : this.getComponents()) {
+            if (component == animationPanel) {
+                found = true;
+                break;
+            }
+        }
+    
+        // Ajouter animationPanel si ce n'est pas déjà fait
+        if (!found) {
+            this.add(animationPanel);
+        }
+    
+        // Revalidate et repaint pour actualiser l'affichage
+        this.revalidate();
+        this.repaint();
     }
 
     private void piocherCarte() {
@@ -504,6 +593,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
             cartePiochéeLabel.setText("Pioche vide");
         }
     }
+
+    
 
     private void piocherCarteDefausse() {
 
