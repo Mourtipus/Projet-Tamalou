@@ -42,6 +42,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private ArrayList<JLabel> scoreLabels;
     private JButton btnTamalou;
     private JButton btnFinirTour;
+    private JTextArea chatArea;
     private boolean tourEnCours = true;
     private boolean isCardsVisible = false;
     public boolean done = false;
@@ -75,6 +76,15 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
 
         this.setLayout(new BorderLayout());
+
+        chatArea = new JTextArea();
+        chatArea.setEditable(false); 
+        chatArea.setBackground(Color.BLACK);
+        chatArea.setForeground(Color.WHITE);
+        chatArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
+        JScrollPane scrollPane = new JScrollPane(chatArea);
+        scrollPane.setBounds(10, 800, 400, 120); 
+        add(scrollPane);
 
         // Création du panneau de score en haut à gauche
         scorePanel = new JPanel();
