@@ -2,11 +2,13 @@ package game.menu;
 
 import javax.swing.*;
 import game.*;
+import game.carte.Carte;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class WaitMenu extends JPanel {
     private JFrame frame;
@@ -20,6 +22,7 @@ public class WaitMenu extends JPanel {
     private PrintWriter out;
     private BufferedReader in;
     private boolean isHost;
+    private int myPlayerIndex = -1;
 
     public WaitMenu(JFrame frame, GameServer server) {
         this.frame = frame;
@@ -90,7 +93,14 @@ public class WaitMenu extends JPanel {
             updatePlayerList();
         } 
         else if (message.equals("START_GAME")) {
-            launchGame();
+            out.println("GET_GAME_STATE");
+        }
+        else if (message.startsWith("GAME_STATE:")) {
+            String gameState = message.substring("GAME_STATE:".length());
+            afficherEtatJeu(gameState);
+        }
+        else if (message.startsWith("YOUR_INDEX:")) {
+            myPlayerIndex = Integer.parseInt(message.substring("YOUR_INDEX:".length()));
         }
         else {
             chatArea.append(message + "\n");
@@ -148,6 +158,134 @@ public class WaitMenu extends JPanel {
             gameFrame.setVisible(true);
             
             frame.dispose();
+        });
+    }
+
+    private void afficherEtatJeu(String gameState) {
+        // Parsing manuel sans JSON
+        String[] lignes = gameState.split("\\n");
+        ArrayList<Joueur> joueurs = new ArrayList<>();
+        ArrayList<ArrayList<Carte>> mains = new ArrayList<>();
+        String derniereDefausse = null;
+        int currentPlayer = 0;
+        for (String ligne : lignes) {
+            if (ligne.startsWith("Main Joueur")) {
+                int idx = ligne.indexOf(":");
+                String mainStr = ligne.substring(idx + 1).replace("[", "").replace("]", "").trim();
+                ArrayList<Carte> main = new ArrayList<>();
+                if (!mainStr.isEmpty()) {
+                    String[] cartes = mainStr.split(",");
+                    for (String c : cartes) {
+                        main.add(new Carte(c.trim()));
+                    }
+                }
+                mains.add(main);
+            }
+            if (ligne.startsWith("Tour de:")) {
+                String[] parts = ligne.split(":");
+                if (parts.length > 1) {
+                    String joueurStr = parts[1].trim();
+                    if (joueurStr.startsWith("Joueur ")) {
+                        try {
+                            currentPlayer = Integer.parseInt(joueurStr.replace("Joueur ", "")) - 1;
+                        } catch (Exception e) { currentPlayer = 0; }
+                    }
+                }
+            }
+            if (ligne.startsWith("Défausse:")) {
+                int idx = ligne.indexOf(":");
+                derniereDefausse = ligne.substring(idx + 1).trim();
+            }
+        }
+        // Crée les joueurs et leur main
+        for (ArrayList<Carte> main : mains) {
+            Joueur j = new Joueur();
+            j.mainJoueur = main;
+            joueurs.add(j);
+        }
+        while (joueurs.size() < 4) {
+            joueurs.add(new Joueur());
+        }
+        for (Joueur j : joueurs) {
+            j.setJoueursPartie(joueurs);
+        }
+        Deck deck = new Deck(32); // Affichage seulement
+        // Synchronisation de la défausse (affichage)
+        if (derniereDefausse != null && !derniereDefausse.equals("vide")) {
+            deck.ajouterCarteDefausse(new Carte(derniereDefausse));
+        }
+        Plateau plateau = new Plateau(800, 600);
+        Musique musique = Musique.getInstance();
+        PlateauGraphiqueMulti plateauMulti = new PlateauGraphiqueMulti(
+            plateau,
+            joueurs.get(0),
+            joueurs.get(1),
+            joueurs.get(2),
+            joueurs.get(3),
+            deck, musique, joueurs, null);
+        boolean monTour = (myPlayerIndex == currentPlayer);
+        plateauMulti.setEnabled(monTour);
+        frame.setContentPane(plateauMulti);
+        frame.revalidate();
+        // Force la mise à jour de l'affichage des mains/cartes
+        plateauMulti.mettreAJourAffichage();
+        plateauMulti.repaint();
+        SwingUtilities.invokeLater(() -> {
+            try {
+                // --- PIOCHE ---
+                java.lang.reflect.Field piocheLabelField = PlateauGraphiqueMulti.class.getDeclaredField("piocheLabel");
+                piocheLabelField.setAccessible(true);
+                JLabel piocheLabel = (JLabel) piocheLabelField.get(plateauMulti);
+                if (piocheLabel != null) {
+                    for (java.awt.event.MouseListener ml : piocheLabel.getMouseListeners()) {
+                        piocheLabel.removeMouseListener(ml);
+                    }
+                    piocheLabel.setEnabled(monTour);
+                    if (monTour) {
+                        piocheLabel.addMouseListener(new java.awt.event.MouseAdapter() {
+                            @Override
+                            public void mouseReleased(java.awt.event.MouseEvent evt) {
+                                out.println("ACTION:PIOCHE:" + myPlayerIndex);
+                            }
+                        });
+                    }
+                }
+                // --- FINIR TOUR ---
+                java.lang.reflect.Field btnFinirTourField = PlateauGraphiqueMulti.class.getDeclaredField("btnFinirTour");
+                btnFinirTourField.setAccessible(true);
+                JButton btnFinirTour = (JButton) btnFinirTourField.get(plateauMulti);
+                for (java.awt.event.ActionListener al : btnFinirTour.getActionListeners()) {
+                    btnFinirTour.removeActionListener(al);
+                }
+                btnFinirTour.setEnabled(monTour);
+                if (monTour) {
+                    btnFinirTour.addActionListener(e -> out.println("ACTION:FIN_TOUR:" + myPlayerIndex));
+                }
+                // --- DEFAUSSE ---
+                java.lang.reflect.Field defaussePanelField = PlateauGraphiqueMulti.class.getDeclaredField("defaussePanel");
+                defaussePanelField.setAccessible(true);
+                JLabel defaussePanel = (JLabel) defaussePanelField.get(plateauMulti);
+                for (java.awt.event.MouseListener ml : defaussePanel.getMouseListeners()) {
+                    defaussePanel.removeMouseListener(ml);
+                }
+                defaussePanel.setEnabled(monTour);
+                if (monTour) {
+                    defaussePanel.addMouseListener(new java.awt.event.MouseAdapter() {
+                        @Override
+                        public void mouseReleased(java.awt.event.MouseEvent evt) {
+                            if (!joueurs.get(myPlayerIndex).mainJoueur.isEmpty()) {
+                                String carteNom = joueurs.get(myPlayerIndex).mainJoueur.get(0).toString();
+                                out.println("ACTION:DEFAUSSE:" + carteNom + ":" + myPlayerIndex);
+                            }
+                        }
+                    });
+                }
+                // Forcer la mise à jour graphique
+                plateauMulti.revalidate();
+                plateauMulti.repaint();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         });
     }
 }

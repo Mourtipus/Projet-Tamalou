@@ -19,6 +19,18 @@ public class Carte {
         this.type = type;
     }
 
+    // Ajout d'un constructeur pour créer une carte à partir d'un nom (ex: "Carte12")
+    public Carte(String nom) {
+        // Format attendu : "CarteX" où X est un nombre de 1 à 40
+        // Pour la démo multi, on va juste faire des cartes "cachées" sans couleur/type
+        this.couleur = Couleur.COEUR; // Valeur par défaut (pour éviter les null)
+        this.type = Type.DIX; // Valeur par défaut
+        this.valeur = 10;
+        this.isRed = true;
+        this.isVisible = false;
+        // Si tu veux parser le nom pour afficher une image différente, tu peux le faire ici
+    }
+
     // fonction qui determine la valeure d'une carte en fonction de la couleur et du
     // type passé en param
     public static int determineValue(Couleur couleur, Type type) {

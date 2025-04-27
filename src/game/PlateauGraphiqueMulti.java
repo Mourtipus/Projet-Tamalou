@@ -517,7 +517,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
         mettreAJourAffichage();
     }
 
-    private void mettreAJourAffichage() {
+    public void mettreAJourAffichage() {
         mainJoueur1Vue.actualiserAffichage(joueur1);
         mainJoueur2Vue.actualiserAffichage(joueur2);
         mainJoueur3Vue.actualiserAffichage(joueur3);
@@ -527,6 +527,13 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
         afficherDerniereCarteDefausse();
         compteurLabel.setText("Cartes: " + deck.getTaillePioche());
         mettreAJourScores();
+        // Affiche la main du joueur courant au centre
+        if (mainJoueur1Vue.getParent() != null) {
+            mainJoueur1Vue.getParent().revalidate();
+            mainJoueur1Vue.getParent().repaint();
+        }
+        vueCartePiochéePanel.revalidate();
+        vueCartePiochéePanel.repaint();
         this.revalidate();
         this.repaint();
     }

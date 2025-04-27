@@ -7,7 +7,9 @@ import java.util.*;
 public class GameServer {
     private static final int PORT = 12345;
     private ServerSocket serverSocket;
+    private GameSession session = new GameSession();
     private List<PrintWriter> clientWriters = new ArrayList<>();
+    private List<Integer> clientIndexes = new ArrayList<>();
     private int playerCount = 0;
 
     public void startServer() {
@@ -18,15 +20,15 @@ public class GameServer {
             while (true) {
                 Socket clientSocket = serverSocket.accept();
                 System.out.println("Nouvelle connexion client");
-                
                 PrintWriter out = new PrintWriter(clientSocket.getOutputStream(), true);
                 BufferedReader in = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));
-
+                int playerIndex = playerCount++;
+                session.addPlayer("Joueur " + (playerIndex + 1));
                 clientWriters.add(out);
-                playerCount++;
+                clientIndexes.add(playerIndex);
+                out.println("YOUR_INDEX:" + playerIndex);
                 broadcastPlayerCount();
-                
-                new Thread(new ClientHandler(clientSocket, out, in)).start();
+                new Thread(new ClientHandler(clientSocket, out, in, playerIndex)).start();
             }
         } catch (IOException e) {
             e.printStackTrace();
@@ -37,11 +39,13 @@ public class GameServer {
         private Socket socket;
         private PrintWriter out;
         private BufferedReader in;
+        private int playerIndex;
 
-        public ClientHandler(Socket socket, PrintWriter out, BufferedReader in) {
+        public ClientHandler(Socket socket, PrintWriter out, BufferedReader in, int playerIndex) {
             this.socket = socket;
             this.out = out;
             this.in = in;
+            this.playerIndex = playerIndex;
         }
 
         @Override
@@ -50,9 +54,17 @@ public class GameServer {
                 String message;
                 while ((message = in.readLine()) != null) {
                     if (message.equals("START_GAME_REQUEST")) {
-                        startGame();
-                    } 
-                    else {
+                        session.startGame();
+                        broadcastGameState();
+                    } else if (message.startsWith("ACTION:")) {
+                        String[] parts = message.split(":");
+                        String action = parts[1];
+                        int playerIndex = Integer.parseInt(parts[2]);
+                        session.handleAction(action, playerIndex);
+                        broadcastGameState();
+                    } else if (message.equals("GET_GAME_STATE")) {
+                        out.println("GAME_STATE:" + session.getGameState());
+                    } else {
                         broadcastMessage(message);
                     }
                 }
@@ -60,6 +72,7 @@ public class GameServer {
                 e.printStackTrace();
             } finally {
                 clientWriters.remove(out);
+                clientIndexes.remove((Integer)playerIndex);
                 playerCount--;
                 broadcastPlayerCount();
             }
@@ -76,7 +89,8 @@ public class GameServer {
         broadcastMessage("PLAYER_COUNT:" + playerCount);
     }
 
-    private void startGame() {
-        broadcastMessage("START_GAME");
+    private void broadcastGameState() {
+        String state = session.getGameState();
+        broadcastMessage("GAME_STATE:" + state);
     }
 }
