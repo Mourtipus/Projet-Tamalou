@@ -88,7 +88,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
         this.setLayout(new BorderLayout());
 
-        Border surbrillance = BorderFactory.createLineBorder(Color.YELLOW, 3);
+        Border surbrillance = BorderFactory.createLineBorder(Color.RED, 3);
         Border normal = BorderFactory.createLineBorder(Color.GRAY, 1);
 
 
@@ -842,39 +842,70 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
     // Méthode pour afficher la dernière carte de la défausse dans le defaussePanel
     private void afficherDerniereCarteDefausse() {
-        Carte carteDefausse = deck.voirDerniereCarteDefausse(); // Récupère la dernière carte de la pile de défausse
+        // Récupère la dernière carte de la défausse
+        Carte carteDefausse = deck.voirDerniereCarteDefausse();
+        
+        // Supprime tout contenu précédent
+        defaussePanel.removeAll();
+        defaussePanel.setLayout(new GridBagLayout()); // Utilise un layout qui centre
+        
         if (carteDefausse != null) {
             try {
+                // Convertit la carte en image
                 String couleur = carteDefausse.getCouleur().toString().toLowerCase();
                 String valeur;
+                
+                // Gestion des valeurs spéciales
                 switch (carteDefausse.getType()) {
-                    case VALET -> valeur = "V";
-                    case DAME -> valeur = "D";
-                    case ROI -> valeur = "R";
-                    case JOKER -> valeur = "Joker";
-                    default -> valeur = String.format("%02d", carteDefausse.getType().ordinal() + 1);
+                    case VALET:  valeur = "V"; break;
+                    case DAME:   valeur = "D"; break;
+                    case ROI:    valeur = "R"; break;
+                    case JOKER:  valeur = "Joker"; break;
+                    default:     valeur = String.format("%02d", carteDefausse.getType().ordinal() + 1);
                 }
-                // Chargement de l'image de la carte
+                
+                // Charge l'image appropriée
                 Image img;
-                if ("Joker".equals(valeur) && carteDefausse.isRed()) {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + "rouge" + "-1.png"));
-                } else if ("Joker".equals(valeur) && !carteDefausse.isRed()) {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + "noir" + "-1.png"));
+                if ("Joker".equals(valeur)) {
+                    String couleurJoker = carteDefausse.isRed() ? "rouge" : "noir";
+                    img = ImageIO.read(new File("Images/" + valeur + "-" + couleurJoker + "-1.png"));
                 } else {
                     img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
                 }
-                img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
-                // Mise à jour du defaussePanel avec l'image de la carte
-                defaussePanel.removeAll(); // Supprime toute image/texte précédent
-                defaussePanel.setIcon(new ImageIcon(img));
-                defaussePanel.revalidate(); // Forcer la réévaluation du panneau
-                defaussePanel.repaint(); // Redessine le panneau
+                
+                // Redimensionne l'image avec des dimensions fixes
+                img = img.getScaledInstance(77, 117, Image.SCALE_SMOOTH);
+                
+                // Crée un JLabel avec la carte
+                JLabel carteLabel = new JLabel(new ImageIcon(img)) {
+                    @Override
+                    public Dimension getPreferredSize() {
+                        return new Dimension(77, 117); // Dimensions fixes
+                    }
+                };
+                
+                // Configuration pour un centrage parfait
+                GridBagConstraints gbc = new GridBagConstraints();
+                gbc.anchor = GridBagConstraints.CENTER;
+                gbc.fill = GridBagConstraints.NONE;
+                
+                // Ajoute la carte au centre du panel
+                defaussePanel.add(carteLabel, gbc);
+                
             } catch (IOException e) {
-                defaussePanel.setText("Erreur de chargement de la carte de la défausse");
+                // En cas d'erreur, affiche un texte d'erreur centré
+                JLabel erreurLabel = new JLabel("Erreur", SwingConstants.CENTER);
+                defaussePanel.add(erreurLabel);
             }
         } else {
-            defaussePanel.setText("Aucune carte dans la défausse");
+            // Si la défausse est vide
+            JLabel videLabel = new JLabel("Aucune carte", SwingConstants.CENTER);
+            defaussePanel.add(videLabel);
         }
+        
+        // Force la mise à jour de l'affichage
+        defaussePanel.revalidate();
+        defaussePanel.repaint();
     }
 
     @Override
