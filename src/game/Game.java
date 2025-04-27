@@ -154,6 +154,7 @@ public class Game {
             joueurIA.setJoueursPartie(joueurs);
             joueurIA2.setJoueursPartie(joueurs);
             joueurIA3.setJoueursPartie(joueurs);
+            
 
             Plateau plateau = new Plateau(800, 600);
             Musique musicPlayer = Musique.getInstance();
@@ -176,6 +177,9 @@ public class Game {
             joueurIA.ajouterObservateur(plateauGraphique);
             joueurIA2.ajouterObservateur(plateauGraphique);
             joueurIA3.ajouterObservateur(plateauGraphique);
+            joueurIA.setPlateauGraphique(plateauGraphique);
+            joueurIA2.setPlateauGraphique(plateauGraphique); 
+            joueurIA3.setPlateauGraphique(plateauGraphique);
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
 
             fenetre.setUndecorated(true);

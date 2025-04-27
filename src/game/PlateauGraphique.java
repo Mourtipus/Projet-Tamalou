@@ -5,6 +5,8 @@ import game.carte.Carte;
 import game.music_de_fond.Musique;
 import game.view.*;
 import java.awt.*;
+import game.carte.Couleur;
+import game.carte.Type;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
@@ -12,6 +14,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import javax.swing.border.Border;
+import game.Settings;
+import java.util.Random;
 
 public class PlateauGraphique extends JPanel implements Observateur {
     private Plateau plateau;
@@ -42,9 +47,16 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private ArrayList<JLabel> scoreLabels;
     private JButton btnTamalou;
     private JButton btnFinirTour;
+    private JTextArea chatArea;
     private boolean tourEnCours = true;
     private boolean isCardsVisible = false;
     public boolean done = false;
+    private boolean piocheDefausseSelectionnee = false;
+    private DuelAnimationPanel animationPanel; 
+    private JPanel animationLayer;
+    private int pouvoirActif = -1;
+    private JButton btnPouvoir; // pour pouvoir le désactiver
+
 
     private Game game;
     private boolean pressed = false;
@@ -75,6 +87,19 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
 
         this.setLayout(new BorderLayout());
+
+        Border surbrillance = BorderFactory.createLineBorder(Color.YELLOW, 3);
+        Border normal = BorderFactory.createLineBorder(Color.GRAY, 1);
+
+
+        chatArea = new JTextArea();
+        chatArea.setEditable(false); 
+        chatArea.setBackground(Color.BLACK);
+        chatArea.setForeground(Color.WHITE);
+        chatArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
+        JScrollPane scrollPane = new JScrollPane(chatArea);
+        scrollPane.setBounds(10, 800, 400, 120); 
+        add(scrollPane);
 
         // Création du panneau de score en haut à gauche
         scorePanel = new JPanel();
@@ -158,6 +183,57 @@ public class PlateauGraphique extends JPanel implements Observateur {
         });
         panelBouton.add(btnFinirTour);
 
+                
+        if (Settings.isPouvoirActif()) {
+            Random rand = new Random();
+            pouvoirActif = 1 + rand.nextInt(7);
+            System.out.println("Pouvoir pour ce tour : " + pouvoirActif);
+            if (btnPouvoir != null) {
+                btnPouvoir.setEnabled(true);
+            }
+        } else {
+            pouvoirActif = -1;
+        }
+
+        
+        if (Settings.isPouvoirActif()) {
+            btnPouvoir = new JButton("Pouvoir");
+            btnPouvoir.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    switch (pouvoirActif) {
+                        case 1:
+                            joueur.activerEffetCarte2(Type.SEPT);
+                            break;
+                        case 2:
+                        joueur.activerEffetCarte2(Type.NEUF);
+                            break;
+                        case 3:
+                        joueur.activerEffetCarte2(Type.VALET);
+                            break;
+                        case 4:
+                        joueur.activerEffetCarte2(Type.ROI);
+                            break;
+                        case 5:
+                        joueur.activerEffetCarte2(Type.DEUX);
+                            break;
+                        case 6:
+                        joueur.activerEffetCarte2(Type.TROIS);
+                            break;
+                        case 7:
+                        joueur.activerEffetCarte2(Type.QUATRE);
+                            break;
+                        default:
+                            afficherMessageIA("Pas de pouvoir disponible.");
+                    }
+        
+                    // Désactive le bouton pour empêcher d'utiliser le pouvoir plusieurs fois
+                    btnPouvoir.setEnabled(false);
+                }
+            });
+            panelBouton.add(btnPouvoir);
+        }
+
         southPanel.add(panelBouton, BorderLayout.SOUTH);
 
         // Ajout du panneau sud contenant la main du joueur et le bouton
@@ -216,6 +292,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
         piocheLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
+        piocheLabel.setBorder(surbrillance);
+
         compteurLabel = new JLabel("Cartes: " + deck.getTaillePioche(), SwingConstants.CENTER);
 
         piochePanel.add(piocheLabel, BorderLayout.CENTER);
@@ -225,6 +303,11 @@ public class PlateauGraphique extends JPanel implements Observateur {
         defaussePiochePanel.add(defaussePanel);
         defaussePiochePanel.add(vueCartePiochéePanel);
         defaussePiochePanel.add(piochePanel);
+
+        if(deck.defausseEstVide()){
+            defaussePanel.setBorder(normal);
+        }
+    
 
         // Ajout du panel centré
         JPanel centerPanel = new JPanel(new GridBagLayout());
@@ -273,8 +356,33 @@ public class PlateauGraphique extends JPanel implements Observateur {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (!deck.piocheEstVide() && currentPlayerIndex == 0 && !isCardsVisible && !pressed) {
                     pressed = true;
+                    musique.playSoundEffect("Musique/Cartepioche.wav");
+                    piocheDefausseSelectionnee=true;
+                    piocheLabel.setBorder(normal);
+                    defaussePanel.setBorder(normal);
                     piocherCarte();
                 }
+            }
+
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                // Appliquer l'effet de surbrillance, par exemple en ajoutant une bordure jaune
+                //piocheLabel.setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
+                piocheLabel.setBorder(normal);
+                // Ou changer le fond :
+                // piocheLabel.setBackground(Color.YELLOW);
+                // piocheLabel.setOpaque(true);
+            }
+            
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                // Réinitialiser l'apparence normale
+                if(!piocheDefausseSelectionnee && !deck.defausseEstVide()){
+                    piocheLabel.setBorder(surbrillance);
+                }
+                // Si tu as modifié le fond, penser à réinitialiser :
+                // piocheLabel.setBackground(null);
+                // piocheLabel.setOpaque(false);
             }
         });
 
@@ -283,14 +391,135 @@ public class PlateauGraphique extends JPanel implements Observateur {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (!deck.defausseEstVide() && currentPlayerIndex == 0 && !isCardsVisible && !pressed) {
                     pressed = true;
+                    musique.playSoundEffect("Musique/Cartepioche.wav");
+                    piocheDefausseSelectionnee=true;
+                    piocheLabel.setBorder(normal);
+                    defaussePanel.setBorder(normal);
                     piocherCarteDefausse();
                 }
             }
+
+            @Override
+            public void mouseEntered(java.awt.event.MouseEvent evt) {
+                // Appliquer l'effet de surbrillance, par exemple en ajoutant une bordure jaune
+                defaussePanel.setBorder(normal);
+                // Ou changer le fond :
+                // piocheLabel.setBackground(Color.YELLOW);
+                // piocheLabel.setOpaque(true);
+            }
+            
+            @Override
+            public void mouseExited(java.awt.event.MouseEvent evt) {
+                // Réinitialiser l'apparence normale
+                if(!piocheDefausseSelectionnee){
+                    defaussePanel.setBorder(surbrillance);
+                }
+                // Si tu as modifié le fond, penser à réinitialiser :
+                // piocheLabel.setBackground(null);
+                // piocheLabel.setOpaque(false);
+            }
+
         });
+
+        btnFinirTour.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                pressed = false;
+                piocheDefausseSelectionnee = false;
+                piocheLabel.setBorder(surbrillance);
+                defaussePanel.setBorder(surbrillance);
+                btnFinirTour.setEnabled(false);
+                mettreAJourAffichage();
+        
+                AnimationTourPanel animationTamalou = new AnimationTourPanel();
+                animationTamalou.setBounds(0, 0, getWidth(), getHeight()); // Plein écran
+                PlateauGraphique.this.add(animationTamalou);
+                
+                PlateauGraphique.this.revalidate();
+                PlateauGraphique.this.repaint();
+        
+                // Supprimer l'animation après 3 secondes
+                Timer removeTimer = new Timer(3000, new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        PlateauGraphique.this.remove(animationTamalou);
+                        PlateauGraphique.this.revalidate();
+                        PlateauGraphique.this.repaint();
+                    }
+                });
+                removeTimer.setRepeats(false);
+                removeTimer.start();
+            }
+
+        });
+
+        btnTamalou.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                pressed = false;
+                piocheDefausseSelectionnee = false;
+                piocheLabel.setBorder(surbrillance);
+                defaussePanel.setBorder(normal);
+                btnTamalou.setEnabled(false);
+                mettreAJourAffichage();
+        
+                AnimationTamalouPanel animationTamalou = new AnimationTamalouPanel();
+                animationTamalou.setBounds(0, 0, getWidth(), getHeight()); // Plein écran
+                PlateauGraphique.this.add(animationTamalou);
+                
+                PlateauGraphique.this.revalidate();
+                PlateauGraphique.this.repaint();
+        
+                // Supprimer l'animation après 3 secondes
+                Timer removeTimer = new Timer(3000, new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e) {
+                        PlateauGraphique.this.remove(animationTamalou);
+                        PlateauGraphique.this.revalidate();
+                        PlateauGraphique.this.repaint();
+                    }
+                });
+                removeTimer.setRepeats(false);
+                removeTimer.start();
+            }
+
+        });
+
+                switch (pouvoirActif) {
+            case 1:
+                afficherMessageIA("Pouvoir 1 : Regarder une de ses cartes");
+                break;
+            case 2:
+                afficherMessageIA("Pouvoir 2 : Regarder une carte d'un autre joueur");
+                break;
+            case 3:
+                afficherMessageIA("Pouvoir 3 : Échanger DEUX cartes faces cachées");
+                break;
+            case 4:
+                afficherMessageIA("Pouvoir 4 : Regarder une carte et décider de l'échanger");
+                break;
+            case 5:
+                afficherMessageIA("Pouvoir 5 :voir toutes les cartes d'un joueur ");
+                break;
+            case 6:
+                afficherMessageIA("Pouvoir 6 : Bruler une de vos cartes");
+                break;
+            case 7:
+                afficherMessageIA("Pouvoir 7 : échange ta main complète avec un joueur");
+                break;
+            default:
+                afficherMessageIA("Pas de pouvoir disponible.");
+        }
+
     }
 
     public void setTourEnCours(boolean valeur) {
         this.tourEnCours = valeur;
+    }
+
+    public void afficherMessageIA(String message) {
+        chatArea.append(message + "\n");
+        chatArea.setCaretPosition(chatArea.getDocument().getLength()); // Scroll automatique vers le bas
     }
 
     @Override
@@ -304,6 +533,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         int height = (int) screenSize.getHeight();
         g.drawImage(tapisImage, tableX, tableY, width, height, this);
         afficherScores(g);
+        lancerAnimationDuel();
 
     }
 
@@ -342,6 +572,39 @@ public class PlateauGraphique extends JPanel implements Observateur {
         g.drawString("Joueur 2: " + joueurs.get(1).getScore(), x, y + 15);
         g.drawString("Joueur 3: " + joueurs.get(2).getScore(), x, y + 30);
         g.drawString("Joueur 4: " + joueurs.get(3).getScore(), x, y + 45);
+    }
+
+    public void lancerAnimationDuel() {
+        // Vérifie si l'animationPanel existe déjà, sinon initialise-le
+        if (animationPanel == null) {
+            animationPanel = new DuelAnimationPanel(() -> {
+                // Suppression de l'animation une fois qu'elle est terminée
+                PlateauGraphique.this.remove(animationPanel);
+                PlateauGraphique.this.revalidate();
+                PlateauGraphique.this.repaint();
+            });
+        }
+    
+        // Positionner l'animation sur toute la taille du plateau
+        animationPanel.setBounds(0, 0, getWidth(), getHeight());
+    
+        // Vérification si animationPanel est déjà ajouté
+        boolean found = false;
+        for (Component component : this.getComponents()) {
+            if (component == animationPanel) {
+                found = true;
+                break;
+            }
+        }
+    
+        // Ajouter animationPanel si ce n'est pas déjà fait
+        if (!found) {
+            this.add(animationPanel);
+        }
+    
+        // Revalidate et repaint pour actualiser l'affichage
+        this.revalidate();
+        this.repaint();
     }
 
     private void piocherCarte() {
@@ -414,6 +677,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
     }
 
+    
+
     private void piocherCarteDefausse() {
 
         Carte carte = deck.recupererDerniereCarteDefausse();
@@ -461,15 +726,27 @@ public class PlateauGraphique extends JPanel implements Observateur {
     // Afficher une popup pour choisir entre défausser ou échanger la carte
     private void afficherPopupChoix(Carte cartePiochée) {
         String[] options = { "Échanger", "Défausser" };
-        int choix = JOptionPane.showOptionDialog(
-                this,
+        JOptionPane optionPane = new JOptionPane(
                 "Que voulez-vous faire avec cette carte ? \n" + cartePiochée,
-                "Choix de l'action",
-                JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE,
+                JOptionPane.YES_NO_OPTION,
                 null,
                 options,
                 options[0]);
+    
+     
+        JDialog dialog = optionPane.createDialog(this, "Choix de l'action");
+        Point currentLocation = dialog.getLocation();
+        dialog.setLocation(currentLocation.x, currentLocation.y - 150); 
+        dialog.setVisible(true);
+
+        Object selectedValue = optionPane.getValue();
+        int choix;
+        if (selectedValue == null) {
+            choix = JOptionPane.CLOSED_OPTION;
+        } else {
+            choix = (selectedValue.equals(options[0])) ? 0 : 1;
+        }
 
         if (choix == 0) { // Échanger
             echangerCarteAvecMain(cartePiochée);
@@ -484,13 +761,46 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     joueur.activerEffetCarte(cartePiochée, deck); // Remplace joueurIA par l'autre joueur
                 }
             }
-            joueur.defausserCarte(deck, cartePiochée);
-            afficherDerniereCarteDefausse();
-            cartePiochéeLabel.setText("Aucune carte");
-            cartePiochéeLabel.setIcon(null);
-            // passerTourSuivant(); // Passer automatiquement au tour suivant
+            Point piochePosition = SwingUtilities.convertPoint(cartePiochéeLabel, 0, 0, this);
+            animationX = piochePosition.x;
+            animationY = piochePosition.y;
+            carteAnimeeLabel.setLocation(animationX, animationY);
+            carteAnimeeLabel.setVisible(true);
+    
+            // Position cible de la défausse (ici, vous pouvez ajuster la position de la défausse selon vos besoins)
+            Point targetPosition = SwingUtilities.convertPoint(defaussePanel, 
+                    defaussePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2, 
+                    defaussePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2, 
+                    this);
+            int targetX = targetPosition.x;
+            int targetY = targetPosition.y;
+    
+            animationTimer = new Timer(10, new ActionListener() {
+                int step = 0;
+                int steps = 20;
+    
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    step++;
+                    int divisor = Math.max(1, (steps - step + 1)); // Empêche division par zéro
+                    animationX += (targetX - animationX) / divisor;
+                    animationY += (targetY - animationY) / divisor;
+    
+                    carteAnimeeLabel.setLocation(animationX, animationY);
+                    if (step >= steps) {
+                        animationTimer.stop();
+                        carteAnimeeLabel.setVisible(false); // Carte disparait une fois l'animation terminée
+                        joueur.defausserCarte(deck, cartePiochée); // Défausser la carte après l'animation
+                        afficherDerniereCarteDefausse();
+                        cartePiochéeLabel.setText("Aucune carte");
+                        cartePiochéeLabel.setIcon(null);
+                    }
+                }
+            });
+            animationTimer.start();
         }
         compteurLabel.setText("Cartes: " + deck.getTaillePioche());
+
     }
 
     // Échanger la carte piochée avec une carte de la main
