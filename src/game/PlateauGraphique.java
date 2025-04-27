@@ -863,35 +863,21 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     case JOKER:  valeur = "Joker"; break;
                     default:     valeur = String.format("%02d", carteDefausse.getType().ordinal() + 1);
                 }
-                
-                // Charge l'image appropriée
                 Image img;
                 if ("Joker".equals(valeur)) {
                     String couleurJoker = carteDefausse.isRed() ? "rouge" : "noir";
                     img = ImageIO.read(new File("Images/" + valeur + "-" + couleurJoker + "-1.png"));
                 } else {
                     img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
-                }
-                
-                // Redimensionne l'image avec des dimensions fixes
+                }               
                 img = img.getScaledInstance(77, 117, Image.SCALE_SMOOTH);
-                
-                // Crée un JLabel avec la carte
                 JLabel carteLabel = new JLabel(new ImageIcon(img)) {
                     @Override
                     public Dimension getPreferredSize() {
                         return new Dimension(77, 117); // Dimensions fixes
                     }
                 };
-                
-                // Configuration pour un centrage parfait
-                GridBagConstraints gbc = new GridBagConstraints();
-                gbc.anchor = GridBagConstraints.CENTER;
-                gbc.fill = GridBagConstraints.NONE;
-                
-                // Ajoute la carte au centre du panel
-                defaussePanel.add(carteLabel, gbc);
-                
+                defaussePanel.add(carteLabel);
             } catch (IOException e) {
                 // En cas d'erreur, affiche un texte d'erreur centré
                 JLabel erreurLabel = new JLabel("Erreur", SwingConstants.CENTER);
