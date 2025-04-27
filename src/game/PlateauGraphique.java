@@ -54,6 +54,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private boolean piocheDefausseSelectionnee = false;
     private DuelAnimationPanel animationPanel; 
     private JPanel animationLayer;
+    private int pouvoirActif = -1;
+    private JButton btnPouvoir; // pour pouvoir le désactiver
 
 
     private Game game;
@@ -180,6 +182,57 @@ public class PlateauGraphique extends JPanel implements Observateur {
             }
         });
         panelBouton.add(btnFinirTour);
+
+                
+        if (Settings.isPouvoirActif()) {
+            Random rand = new Random();
+            pouvoirActif = 1 + rand.nextInt(7);
+            System.out.println("Pouvoir pour ce tour : " + pouvoirActif);
+            if (btnPouvoir != null) {
+                btnPouvoir.setEnabled(true);
+            }
+        } else {
+            pouvoirActif = -1;
+        }
+
+        
+        if (Settings.isPouvoirActif()) {
+            btnPouvoir = new JButton("Pouvoir");
+            btnPouvoir.addActionListener(new ActionListener() {
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    switch (pouvoirActif) {
+                        case 1:
+                            joueur.activerEffetCarte2(Type.SEPT);
+                            break;
+                        case 2:
+                        joueur.activerEffetCarte2(Type.NEUF);
+                            break;
+                        case 3:
+                        joueur.activerEffetCarte2(Type.VALET);
+                            break;
+                        case 4:
+                        joueur.activerEffetCarte2(Type.ROI);
+                            break;
+                        case 5:
+                        joueur.activerEffetCarte2(Type.DEUX);
+                            break;
+                        case 6:
+                        joueur.activerEffetCarte2(Type.TROIS);
+                            break;
+                        case 7:
+                        joueur.activerEffetCarte2(Type.QUATRE);
+                            break;
+                        default:
+                            afficherMessageIA("Pas de pouvoir disponible.");
+                    }
+        
+                    // Désactive le bouton pour empêcher d'utiliser le pouvoir plusieurs fois
+                    btnPouvoir.setEnabled(false);
+                }
+            });
+            panelBouton.add(btnPouvoir);
+        }
 
         southPanel.add(panelBouton, BorderLayout.SOUTH);
 
@@ -431,6 +484,32 @@ public class PlateauGraphique extends JPanel implements Observateur {
             }
 
         });
+
+                switch (pouvoirActif) {
+            case 1:
+                afficherMessageIA("Pouvoir 1 : Regarder une de ses cartes");
+                break;
+            case 2:
+                afficherMessageIA("Pouvoir 2 : Regarder une carte d'un autre joueur");
+                break;
+            case 3:
+                afficherMessageIA("Pouvoir 3 : Échanger DEUX cartes faces cachées");
+                break;
+            case 4:
+                afficherMessageIA("Pouvoir 4 : Regarder une carte et décider de l'échanger");
+                break;
+            case 5:
+                afficherMessageIA("Pouvoir 5 :voir toutes les cartes d'un joueur ");
+                break;
+            case 6:
+                afficherMessageIA("Pouvoir 6 : Bruler une de vos cartes");
+                break;
+            case 7:
+                afficherMessageIA("Pouvoir 7 : échange ta main complète avec un joueur");
+                break;
+            default:
+                afficherMessageIA("Pas de pouvoir disponible.");
+        }
 
     }
 
