@@ -377,7 +377,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             @Override
             public void mouseExited(java.awt.event.MouseEvent evt) {
                 // Réinitialiser l'apparence normale
-                if(!piocheDefausseSelectionnee && !deck.defausseEstVide()){
+                if(!piocheDefausseSelectionnee){
                     piocheLabel.setBorder(surbrillance);
                 }
                 // Si tu as modifié le fond, penser à réinitialiser :
@@ -411,7 +411,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             @Override
             public void mouseExited(java.awt.event.MouseEvent evt) {
                 // Réinitialiser l'apparence normale
-                if(!piocheDefausseSelectionnee){
+                if(!piocheDefausseSelectionnee && !deck.defausseEstVide()){
                     defaussePanel.setBorder(surbrillance);
                 }
                 // Si tu as modifié le fond, penser à réinitialiser :
