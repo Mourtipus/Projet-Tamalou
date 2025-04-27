@@ -5,6 +5,8 @@ import game.carte.Carte;
 import game.music_de_fond.Musique;
 import game.view.*;
 import java.awt.*;
+import game.carte.Couleur;
+import game.carte.Type;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
@@ -13,6 +15,8 @@ import java.util.ArrayList;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.Border;
+import game.Settings;
+import java.util.Random;
 
 public class PlateauGraphique extends JPanel implements Observateur {
     private Plateau plateau;
@@ -320,7 +324,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             @Override
             public void mouseExited(java.awt.event.MouseEvent evt) {
                 // Réinitialiser l'apparence normale
-                if(!piocheDefausseSelectionnee){
+                if(!piocheDefausseSelectionnee && !deck.defausseEstVide()){
                     piocheLabel.setBorder(surbrillance);
                 }
                 // Si tu as modifié le fond, penser à réinitialiser :
