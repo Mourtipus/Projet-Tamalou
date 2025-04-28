@@ -10,7 +10,6 @@ public class Joueur {
     private static int nb = 0; // le nombre d'instances de Joueurs
     private int joueurID;
     private int score;
-    private PlateauGraphique plateauGraphique;
     private boolean didAnnounceTamalou;
     public ArrayList<Carte> mainJoueur;
     private MainJoueurVue mainJoueurVue;
@@ -110,17 +109,33 @@ public class Joueur {
                 // Effet : Regarder une de ses cartes
                 int choix = demanderChoixCarteARegarder();
                 Carte carteRegardee = this.getCarte(choix);
-                // carteRegardee.retourner(); // La rendre visible
-                System.out.println("Vous avez regardé : " + carteRegardee);
+                carteRegardee.retourner();
+                new Thread(() -> {
+                    try {
+                        Thread.sleep(1000);
+                        carteRegardee.retourner();
+                    } catch (InterruptedException e) {
+                        Thread.currentThread().interrupt();
+                    }
+                }).start();
+
             }
+
             case NEUF, DIX -> {
                 // Effet : Regarder une carte d'un autre joueur
                 Joueur autreJoueur = choisirAdversaire();
                 if (autreJoueur != null) {
                     int choix = demanderChoixCarteARegarder(autreJoueur);
                     Carte carteRegardee = autreJoueur.getCarte(choix);
-                    // carteRegardee.retourner(); // La rendre visible
-                    System.out.println("Vous avez regardé : " + carteRegardee);
+                    carteRegardee.retourner(); // La rendre visible
+                    new Thread(() -> {
+                        try {
+                            Thread.sleep(1000);
+                            carteRegardee.retourner();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                    }).start();
                 }
             }
             case VALET, DAME -> {
@@ -156,7 +171,7 @@ public class Joueur {
                 if (joueur1 != null) {
                     Carte carteRegardee = choisirCarteFaceCachee(joueur1); // Le joueur choisit une carte de ce joueur
                     if (carteRegardee != null) {
-                        // carteRegardee.retourner(); // La rendre visible
+                        carteRegardee.retourner(); // La rendre visible
                         System.out.println("Vous avez regardé : " + carteRegardee);
 
                         // Étape 2 : Demander si le joueur veut échanger cette carte
@@ -189,6 +204,7 @@ public class Joueur {
 
         // Notifier les observateurs après avoir utilisé un effet
         notifierObservateurs();
+
     }
 
     public Carte getCarte(int pos) {

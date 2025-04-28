@@ -154,9 +154,14 @@ public class PlateauGraphique extends JPanel implements Observateur {
         JPanel iaPanelGauche = new JPanel(new GridBagLayout());
         iaPanelGauche.setOpaque(false);
         GridBagConstraints gbcGauche = new GridBagConstraints();
-        gbcGauche.gridx = 10;
+        gbcGauche.gridx = 0;
         gbcGauche.gridy = 0;
         gbcGauche.anchor = GridBagConstraints.CENTER;
+        JLabel nomJoueurGauche = new JLabel("Joueur 2");
+        nomJoueurGauche.setForeground(Color.WHITE);
+        nomJoueurGauche.setFont(new Font("Arial", Font.BOLD, 18));
+        iaPanelGauche.add(nomJoueurGauche, gbcGauche);
+        gbcGauche.gridy = 1;
         iaPanelGauche.add(mainJoueurIAVue, gbcGauche);
         this.add(iaPanelGauche, BorderLayout.WEST);
 
@@ -164,9 +169,14 @@ public class PlateauGraphique extends JPanel implements Observateur {
         JPanel iaPanelDroite = new JPanel(new GridBagLayout());
         iaPanelDroite.setOpaque(false);
         GridBagConstraints gbcDroite = new GridBagConstraints();
-        gbcDroite.gridx = 10;
+        gbcDroite.gridx = 0;
         gbcDroite.gridy = 0;
         gbcDroite.anchor = GridBagConstraints.CENTER;
+        JLabel nomJoueurDroite = new JLabel("Joueur 3");
+        nomJoueurDroite.setForeground(Color.WHITE);
+        nomJoueurDroite.setFont(new Font("Arial", Font.BOLD, 18)); // Police plus grande
+        iaPanelDroite.add(nomJoueurDroite, gbcDroite);
+        gbcDroite.gridy = 1;
         iaPanelDroite.add(mainJoueurIAVue2, gbcDroite);
         this.add(iaPanelDroite, BorderLayout.EAST);
 
@@ -230,28 +240,37 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
         // ----- IA en haut (centrée horizontalement) -----
         JPanel iaPanelHaut = new JPanel();
-        iaPanelHaut.setLayout(new BoxLayout(iaPanelHaut, BoxLayout.Y_AXIS)); // Utiliser BoxLayout vertical
+        iaPanelHaut.setLayout(new BoxLayout(iaPanelHaut, BoxLayout.Y_AXIS)); // Layout vertical
         iaPanelHaut.setOpaque(false);
 
-        // Ajouter le label du tour actuel
-        // Joueur j = joueurs.get(currentPlayerIndex);
+        // Label du tour actuel (en haut)
         tourActuelLabel = new JLabel("Tour de : Joueur " + (currentPlayerIndex + 1));
         tourActuelLabel.setHorizontalAlignment(SwingConstants.CENTER);
         tourActuelLabel.setForeground(Color.WHITE);
         tourActuelLabel.setFont(new Font("Arial", Font.BOLD, 24));
-        tourActuelLabel.setAlignmentX(Component.CENTER_ALIGNMENT); // Centrer horizontalement
-        iaPanelHaut.add(tourActuelLabel); // Ajouter le label
+        tourActuelLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        iaPanelHaut.add(tourActuelLabel);
 
-        // Ajouter un espace entre le label et la main de l'IA
-        iaPanelHaut.add(Box.createVerticalStrut(10)); // Espace de 10 pixels
+        // Espace
+        iaPanelHaut.add(Box.createVerticalStrut(10));
 
-        // Ajouter la main de l'IA
-        JPanel iaMainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10)); // Utiliser FlowLayout pour la main
+        // Label "Joueur 4"
+        JLabel nomJoueurHaut = new JLabel("Joueur 4");
+        nomJoueurHaut.setForeground(Color.WHITE);
+        nomJoueurHaut.setFont(new Font("Arial", Font.BOLD, 18));
+        nomJoueurHaut.setAlignmentX(Component.CENTER_ALIGNMENT);
+        iaPanelHaut.add(nomJoueurHaut);
+
+        // 🔽 Réduction de l'espacement ici 🔽
+        iaPanelHaut.add(Box.createVerticalStrut(2));
+
+        // La main de l'IA
+        JPanel iaMainPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
         iaMainPanel.setOpaque(false);
         iaMainPanel.add(mainJoueurIAVue3);
-        iaPanelHaut.add(iaMainPanel); // Ajouter la main de l'IA
+        iaPanelHaut.add(iaMainPanel);
 
-        // Ajouter le panneau en haut du plateau
+        // Ajouter le panneau au layout principal
         this.add(iaPanelHaut, BorderLayout.NORTH);
 
         // Ajouter un événement de clic sur la pioche
