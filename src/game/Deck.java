@@ -44,9 +44,9 @@ public class Deck {
     public Carte piocher() {
         if (!pioche.isEmpty()) {
             Carte carte = pioche.remove(0);
-            if(!carte.isVisible()){
-            carte.retourner();
-        }
+            if (!carte.isVisible()) {
+                carte.retourner();
+            }
             return carte;
         }
         return null;
@@ -82,7 +82,14 @@ public class Deck {
     void initPioche() {
         for (Couleur couleur : Couleur.values()) {
             for (Type type : Type.values()) {
-                this.ajouterCartePioche(new Carte(couleur, type));
+                if (capaciteMax == 52) {
+                    if (type != Type.JOKER) {
+                        this.ajouterCartePioche(new Carte(couleur, type));
+                    }
+                } else {
+                    this.ajouterCartePioche(new Carte(couleur, type));
+                }
+
             }
         }
     }
@@ -105,12 +112,13 @@ public class Deck {
         melangerPioche(); // Mélanger le deck après avoir ajouté toutes les cartes
     }
 
-    public void remplirPioche(){
+    public void remplirPioche() {
         while (!this.defausseEstVide()) {
             Carte carte = this.recupererDerniereCarteDefausse(); // Récupérer la dernière carte de la défausse
             if (carte != null) {
-                if(carte.isVisible()){
-                carte.retourner();}// Réinitialiser l'état de la carte si nécessaire
+                if (carte.isVisible()) {
+                    carte.retourner();
+                } // Réinitialiser l'état de la carte si nécessaire
                 pioche.add(carte); // Ajouter la carte au deck
             }
         }

@@ -2,7 +2,7 @@ package game.menu;
 
 import game.music_de_fond.Musique;
 import game.view.CarteVue;
-
+import game.Settings;
 import javax.swing.*;
 import java.awt.*;
 import javax.sound.sampled.FloatControl;
@@ -13,6 +13,8 @@ public class OptionsMenu extends JPanel {
     private Musique musicPlayer;
     private JFrame frame;
     private JComboBox<String> themeComboBox; // ComboBox pour choisir le thème
+    private JCheckBox powerCheckBox; // Checkbox pour l'option "Pouvoir"
+    private boolean pouvoirActif = false;
 
     public OptionsMenu(JFrame frame, Musique musicPlayer) {
         this.frame = frame;
@@ -44,6 +46,21 @@ public class OptionsMenu extends JPanel {
 
         centerPanel.add(themeLabel);
         centerPanel.add(themeComboBox);
+
+        JLabel powerLabel = new JLabel("Activer Pouvoir :");
+        // plus besoin du boolean local pouvoirActif
+        
+        powerCheckBox = new JCheckBox();
+        powerCheckBox.setSelected(Settings.isPouvoirActif()); // état initial
+        powerCheckBox.addActionListener(e -> {
+            Settings.setPouvoirActif(powerCheckBox.isSelected());
+            System.out.println("Pouvoir activé ? " + Settings.isPouvoirActif());
+        });
+        
+        
+                centerPanel.add(powerLabel);
+                centerPanel.add(powerCheckBox);
+        
         add(centerPanel, BorderLayout.CENTER);
 
         // Bouton retour
@@ -69,6 +86,11 @@ public class OptionsMenu extends JPanel {
             // Appliquer le volume
             gainControl.setValue(gain);
         }
+    }
+
+    
+    public boolean isPouvoirActif() {
+        return pouvoirActif;
     }
 
     // Méthode pour mettre à jour le thème sélectionné

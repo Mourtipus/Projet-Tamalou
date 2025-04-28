@@ -1,6 +1,6 @@
 package game.menu;
 
-import static game.Game.partie_facile;
+import static game.Game.lancer_partie;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -81,28 +81,30 @@ public class DifficultySelection extends JPanel {
         btnEasy.setBounds(middleW - 100, middleH - 100, 200, 70);
         btnEasy.addActionListener(e -> {
             Musique.getInstance().stopMusic(); // Arrête la musique actuelle
-            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
-            partie_facile();
+            frame.dispose(); // Ferme le menu
+            Musique.getInstance().playMusic2("Musique/Clair.wav"); // Joue la nouvelle musique
+            lancer_partie(SelectionVar.gm, 0);
         });
-        /*
-         * btnEasy.addActionListener(e -> {
-         * Musique.getInstance().stopMusic(); // Arrête la musique actuelle
-         * frame.dispose(); // Ferme le menu
-         * Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle
-         * musique
-         * Game.main(null); // Lance la partie
-         * });
-         */
         add(btnEasy);
 
         btnMedium = createImageButton(mediumIcon, mediumHoverIcon);
         btnMedium.setBounds(middleW - 100, middleH, 200, 70);
-        // btnMedium.addActionListener(e -> );
+        btnMedium.addActionListener(e -> {
+            Musique.getInstance().stopMusic(); // Arrête la musique actuelle
+            frame.dispose(); // Ferme le menu
+            Musique.getInstance().playMusic2("Musique/Clair.wav"); // Joue la nouvelle musique
+            lancer_partie(SelectionVar.gm, 1);
+        });
         add(btnMedium);
 
         btnHard = createImageButton(hardIcon, hardHoverIcon);
         btnHard.setBounds(middleW - 100, middleH + 100, 200, 70);
-        // btnHard.addActionListener(e -> );
+        btnHard.addActionListener(e -> {
+            Musique.getInstance().stopMusic(); // Arrête la musique actuelle
+            frame.dispose(); // Ferme le menu
+            Musique.getInstance().playMusic2("Musique/Clair.wav"); // Joue la nouvelle musique
+            lancer_partie(SelectionVar.gm, 2);
+        });
         add(btnHard);
 
         btnRetour = new JButton(retourIcon);
@@ -113,7 +115,7 @@ public class DifficultySelection extends JPanel {
         btnRetour.setOpaque(false); // Rend le bouton totalement transparent
         btnRetour.setRolloverIcon(retourHoverIcon); // Image au survol
         btnRetour.addActionListener(e -> {
-            frame.setContentPane(new SelectionMode(frame)); // Retour au menu principal
+            frame.setContentPane(new SelectionVar(frame)); // Retour au précédent
             frame.revalidate();
         });
         add(btnRetour);

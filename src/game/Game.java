@@ -4,8 +4,6 @@ import game.carte.Carte;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.concurrent.CountDownLatch;
-
 import javax.swing.*;
 
 public class Game {
@@ -13,15 +11,17 @@ public class Game {
     private Deck deck;
     private Manche currentManche;
     private PlateauGraphique plateauGraphique;
+    public static int gamemode;
 
-    public Game(ArrayList<Joueur> joueurs, Deck deck, PlateauGraphique plateauGraphique) {
+    public Game(ArrayList<Joueur> joueurs, Deck deck, int gamemode) {
         this.joueurs = joueurs;
         this.deck = deck;
-        this.plateauGraphique = plateauGraphique; // Initialiser la référence
-
+        this.plateauGraphique = null;
+        Game.gamemode = gamemode;
     }
 
     public void startNewManche() {
+        plateauGraphique.done = false;
         deck.remettreCartesDansDeck(joueurs); // Remettre toutes les cartes dans le deck
         currentManche = new Manche(joueurs, deck);
         plateauGraphique.setCarteVisible(true);
@@ -138,14 +138,14 @@ public class Game {
         return false; // La partie continue
     }
 
-    public static void partie_facile() {
+    public static void lancer_partie(int gamemode, int ia) {
         SwingUtilities.invokeLater(() -> {
             // Initialisation des joueurs et du plateau
             ArrayList<Joueur> joueurs = new ArrayList<>();
             Joueur joueur = new Joueur();
-            JoueurIA joueurIA = new JoueurIA(0);
-            JoueurIA joueurIA2 = new JoueurIA(0);
-            JoueurIA joueurIA3 = new JoueurIA(0);
+            JoueurIA joueurIA = new JoueurIA(ia);
+            JoueurIA joueurIA2 = new JoueurIA(ia);
+            JoueurIA joueurIA3 = new JoueurIA(ia);
             joueurs.add(joueur);
             joueurs.add(joueurIA);
             joueurs.add(joueurIA2);
@@ -154,6 +154,7 @@ public class Game {
             joueurIA.setJoueursPartie(joueurs);
             joueurIA2.setJoueursPartie(joueurs);
             joueurIA3.setJoueursPartie(joueurs);
+            
 
             Plateau plateau = new Plateau(800, 600);
             Musique musicPlayer = Musique.getInstance();
@@ -162,11 +163,13 @@ public class Game {
             fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             fenetre.setLayout(new BorderLayout());
 
-            Deck deck = new Deck(52);
-
-            // Créez l'instance de Game avant de l'utiliser dans PlateauGraphique
-            Game game = new Game(joueurs, deck, null); // Passez null pour l'instant, nous allons le mettre à jour plus
-                                                       // tard
+            Deck deck;
+            if (gamemode == 0 || gamemode == 2) {
+                deck = new Deck(52);
+            } else {
+                deck = new Deck(56);
+            }
+            Game game = new Game(joueurs, deck, gamemode);
 
             PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, joueurIA2, joueurIA3,
                     deck, musicPlayer, joueurs, game);
@@ -174,6 +177,9 @@ public class Game {
             joueurIA.ajouterObservateur(plateauGraphique);
             joueurIA2.ajouterObservateur(plateauGraphique);
             joueurIA3.ajouterObservateur(plateauGraphique);
+            joueurIA.setPlateauGraphique(plateauGraphique);
+            joueurIA2.setPlateauGraphique(plateauGraphique); 
+            joueurIA3.setPlateauGraphique(plateauGraphique);
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
 
             fenetre.setUndecorated(true);
@@ -191,51 +197,5 @@ public class Game {
     public void setPlateauGraphique(PlateauGraphique plateauGraphique) {
         this.plateauGraphique = plateauGraphique;
     }
-
-    /*
-     * public static void main(String[] args) {
-     * SwingUtilities.invokeLater(() -> {
-     * // Initialisation des joueurs et du plateau
-     * ArrayList<Joueur> joueurs = new ArrayList<>();
-     * Joueur joueur = new Joueur();
-     * JoueurIA joueurIA = new JoueurIA(0);
-     * JoueurIA joueurIA2 = new JoueurIA(0);
-     * JoueurIA joueurIA3 = new JoueurIA(0);
-     * joueurs.add(joueur);
-     * joueurs.add(joueurIA);
-     * joueurs.add(joueurIA2);
-     * joueurs.add(joueurIA3);
-     * joueur.setJoueursPartie(joueurs);
-     * joueurIA.setJoueursPartie(joueurs);
-     * joueur.setJoueursPartie(joueurs);
-     * joueurIA2.setJoueursPartie(joueurs);
-     * joueurIA3.setJoueursPartie(joueurs);
-     * 
-     * Plateau plateau = new Plateau(800, 600);
-     * Musique musicPlayer = new Musique();
-     * 
-     * JFrame fenetre = new JFrame("Jeu de Cartes");
-     * fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-     * fenetre.setLayout(new BorderLayout());
-     * 
-     * Deck deck = new Deck(52);
-     * Game game = new Game(joueurs, deck);
-     * 
-     * PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur,
-     * joueurIA,joueurIA2,joueurIA3, deck, musicPlayer,
-     * joueurs, game);
-     * joueur.ajouterObservateur(plateauGraphique);
-     * joueurIA.ajouterObservateur(plateauGraphique);
-     * joueurIA2.ajouterObservateur(plateauGraphique);
-     * joueurIA3.ajouterObservateur(plateauGraphique);
-     * fenetre.add(plateauGraphique, BorderLayout.CENTER);
-     * 
-     * fenetre.setUndecorated(true);
-     * fenetre.pack();
-     * fenetre.setLocationRelativeTo(null);
-     * fenetre.setVisible(true);
-     * });
-     * }
-     */
 
 }
