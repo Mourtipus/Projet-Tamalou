@@ -106,7 +106,7 @@ public class Manche {
 //        return FormeMain.AUCUNE;
 //    }
 
-    public FormeMain determinerFormeMain(ArrayList<Carte> main) {
+    public static FormeMain determinerFormeMain(ArrayList<Carte> main) {
         if (main == null || main.isEmpty()) {
             return FormeMain.AUCUNE;
         }
@@ -168,10 +168,7 @@ public class Manche {
         System.out.println("Forme de la main détectée : " + forme);
     }
 
-    private int calcul_score(Joueur j){
-        System.out.println("Resultat Joueur" +j.getJoueurID());
-        ArrayList<Carte> main = j.getMain();
-
+    public static int calcul_score(ArrayList<Carte> main, Variante variante){
         if (main.isEmpty()) return 0;
 
         int scoreManche = 0;
@@ -180,7 +177,7 @@ public class Manche {
             scoreManche += carte.getValeur();
         }
 
-        if(this.variante == Variante.V_POKER) {
+        if(variante == Variante.V_POKER) {
             FormeMain forme = determinerFormeMain(main);
             switch (forme) {
                 case SUITE_ROYALE:
@@ -230,7 +227,7 @@ public class Manche {
     }
 
 
-    private int trouverValeurHorsBrelan(ArrayList<Carte> main) {
+    private static int trouverValeurHorsBrelan(ArrayList<Carte> main) {
         Map<Integer, Integer> countMap = new HashMap<>();
         //compter le nombre d'occurence de chaque carte
         for (Carte c : main) {
@@ -258,7 +255,8 @@ public class Manche {
             joueur.annoncerTamalou();
             // Calculer les scores sans les réinitialiser
             for (Joueur j : players) {
-                int scoreManche = calcul_score(j); // utiliser le score retourné
+                System.out.println("Resultat Joueur" +j.getJoueurID());
+                int scoreManche = calcul_score(j.getMain(), this.variante); // utiliser le score retourné
                 j.setScore(j.getScore() + scoreManche); // l’ajouter au total
             }
         }
