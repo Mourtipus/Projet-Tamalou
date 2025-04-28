@@ -120,9 +120,9 @@ public class Joueur {
                             Thread.currentThread().interrupt();
                         }
                     }).start();
-    
+
                 }
-    
+
                 case NEUF, DIX -> {
                     // Effet : Regarder une carte d'un autre joueur
                     Joueur autreJoueur = choisirAdversaire();
@@ -138,6 +138,7 @@ public class Joueur {
                                 Thread.currentThread().interrupt();
                             }
                         }).start();
+                    }
                 }
                 case VALET, DAME -> {
                     // Effet : Échanger deux cartes faces cachées
@@ -207,15 +208,6 @@ public class Joueur {
                 }
                 default -> System.out.println("Aucun effet à activer.");
             }
-<<<<<<< HEAD
-            case ROI -> {
-                // Effet : Regarder une carte et décider de l'échanger
-                // Étape 1 : Choisir un joueur et une de ses cartes
-                Joueur joueur1 = choisirJoueur(); // Le joueur choisit un joueur (y compris lui-même)
-                if (joueur1 != null) {
-                    Carte carteRegardee = choisirCarteFaceCachee(joueur1); // Le joueur choisit une carte de ce joueur
-                    if (carteRegardee != null) {
-=======
         } else {
             switch (carte.getType()) {
                 case SEPT, HUIT -> {
@@ -224,7 +216,6 @@ public class Joueur {
                     if (autreJoueur != null) {
                         int choix = demanderChoixCarteARegarder(autreJoueur);
                         Carte carteRegardee = autreJoueur.getCarte(choix);
->>>>>>> f4b748c8ed20d50662e22608efe240a7b7c32990
                         carteRegardee.retourner(); // La rendre visible
                         System.out.println("Vous avez regardé : " + carteRegardee);
                         if (carteRegardee.isVisible()) {
