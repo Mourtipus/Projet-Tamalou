@@ -217,10 +217,14 @@ public class Joueur {
                         int choix = demanderChoixCarteARegarder(autreJoueur);
                         Carte carteRegardee = autreJoueur.getCarte(choix);
                         carteRegardee.retourner(); // La rendre visible
-                        System.out.println("Vous avez regardé : " + carteRegardee);
-                        if (carteRegardee.isVisible()) {
-                            carteRegardee.retourner();
-                        }
+                        new Thread(() -> {
+                            try {
+                                Thread.sleep(1000);
+                                carteRegardee.retourner();
+                            } catch (InterruptedException e) {
+                                Thread.currentThread().interrupt();
+                            }
+                        }).start();
 
                     }
                 }
@@ -617,10 +621,6 @@ public class Joueur {
         int choix = demanderChoixCarteARegarder();
         Carte carteRegardee = this.getCarte(choix);
         carteRegardee.retourner(); // La rendre visible
-        System.out.println("Vous avez regardé : " + carteRegardee);
-        if (carteRegardee.isVisible()) {
-            carteRegardee.retourner();
-        }
 
         // Effet : Regarder une carte d'un autre joueur
         Joueur autreJoueur = choisirAdversaire();
@@ -628,10 +628,15 @@ public class Joueur {
             int choix2 = demanderChoixCarteARegarder(autreJoueur);
             Carte carteRegardee2 = autreJoueur.getCarte(choix2);
             carteRegardee2.retourner(); // La rendre visible
-            System.out.println("Vous avez regardé : " + carteRegardee2);
-            if (carteRegardee2.isVisible()) {
-                carteRegardee2.retourner();
-            }
+            new Thread(() -> {
+                try {
+                    Thread.sleep(1000);
+                    carteRegardee.retourner();
+                    carteRegardee2.retourner();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }).start();
 
         }
     }
@@ -724,6 +729,9 @@ public class Joueur {
                 null,
                 choixStrings,
                 choixStrings[0]);
+        if (choix == null) {
+            return 1;
+        }
         switch (choix) {
             case "joueurs" -> {
                 return 1;
@@ -751,6 +759,9 @@ public class Joueur {
                 null,
                 choixStrings,
                 choixStrings[0]);
+        if (choix == null) {
+            return 1;
+        }
         switch (choix) {
             case "valet" -> {
                 return 1;
