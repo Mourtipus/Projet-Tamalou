@@ -7,6 +7,7 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import javax.imageio.ImageIO;
 
 public class SelectionMode extends JPanel {
@@ -69,6 +70,41 @@ public class SelectionMode extends JPanel {
             frame.revalidate();
         });
         add(btnMultiplayer);
+
+        // --- Bouton Multijoueur Local ---
+        JButton btnLocalMulti = createImageButton(multiplayerIcon, multiplayerHoverIcon);
+        btnLocalMulti.setBounds(middleW - 100, middleH + 150, 200, 70);
+        btnLocalMulti.setText("");
+        btnLocalMulti.addActionListener(e -> {
+            // Lancer une partie multijoueur local (4 joueurs humains)
+            Musique musicPlayer = Musique.getInstance();
+            musicPlayer.playSoundEffect("Musique/Letsgo.wav");
+            SwingUtilities.invokeLater(() -> {
+                ArrayList<game.Joueur> joueurs = new ArrayList<>();
+                for (int i = 0; i < 4; i++) {
+                    joueurs.add(new game.Joueur());
+                }
+                for (game.Joueur j : joueurs) j.setJoueursPartie(joueurs);
+                game.Plateau plateau = new game.Plateau(800, 600);
+                game.Deck deck = new game.Deck(52);
+                game.Game gameInstance = new game.Game(joueurs, deck, 2); // 2 = mode local multi
+                JFrame fenetre = new JFrame("Dutch Tamalou - Multijoueur local");
+                fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                fenetre.setLayout(new BorderLayout());
+                game.PlateauGraphiqueMulti plateauGraphique = new game.PlateauGraphiqueMulti(
+                    plateau,
+                    joueurs.get(0), joueurs.get(1), joueurs.get(2), joueurs.get(3),
+                    deck, musicPlayer, joueurs, gameInstance
+                );
+                for (game.Joueur j : joueurs) j.ajouterObservateur(plateauGraphique);
+                fenetre.add(plateauGraphique, BorderLayout.CENTER);
+                fenetre.setUndecorated(true);
+                fenetre.pack();
+                fenetre.setLocationRelativeTo(null);
+                fenetre.setVisible(true);
+            });
+        });
+        add(btnLocalMulti);
 
                 // Bouton Retour
                 btnRetour = new JButton(retourIcon);

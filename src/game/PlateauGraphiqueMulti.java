@@ -232,10 +232,11 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
 
         this.add(joueur4PanelHaut, BorderLayout.NORTH);
 
+        // --- Remplace les listeners pour utiliser le joueur courant ---
         piocheLabel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                if (!deck.piocheEstVide() && currentPlayerIndex == 0 && !pressed) {
+                if (!deck.piocheEstVide() && tourEnCours && !pressed) {
                     pressed = true;
                     piocherCarte();
                 }
@@ -245,7 +246,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
         defaussePanel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-                if (!deck.defausseEstVide() && currentPlayerIndex == 0 && !pressed) {
+                if (!deck.defausseEstVide() && tourEnCours && !pressed) {
                     pressed = true;
                     piocherCarteDefausse();
                 }
@@ -304,9 +305,10 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
     }
 
     private void piocherCarte() {
+        Joueur joueurCourant = getJoueurCourant();
+        MainJoueurVue mainVue = getMainJoueurVueCourant();
         Carte carte = deck.piocher();
         musique.playSoundEffect("Musique/Cartepioche.wav");
-    
         if (carte != null) {
             try {
                 String imagePath = getImagePath(carte);
@@ -316,31 +318,26 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
             } catch (IOException e) {
                 carteAnimeeLabel.setText("Carte piochée");
             }
-    
             Point piochePosition = SwingUtilities.convertPoint(piocheLabel, 0, 0, this);
             animationX = piochePosition.x;
             animationY = piochePosition.y;
             carteAnimeeLabel.setLocation(animationX, animationY);
             carteAnimeeLabel.setVisible(true);
-    
             Point targetPosition = SwingUtilities.convertPoint(vueCartePiochéePanel,
                     vueCartePiochéePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2,
                     vueCartePiochéePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2,
                     this);
             int targetX = targetPosition.x;
             int targetY = targetPosition.y;
-    
             animationTimer = new Timer(10, new ActionListener() {
                 int step = 0;
                 int steps = 20;
-    
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     step++;
                     int divisor = Math.max(1, (steps - step + 1));
                     animationX += (targetX - animationX) / divisor;
                     animationY += (targetY - animationY) / divisor;
-    
                     carteAnimeeLabel.setLocation(animationX, animationY);
                     if (step >= steps) {
                         animationTimer.stop();
@@ -352,20 +349,19 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
             });
             animationTimer.start();
             compteurLabel.setText("Cartes: " + deck.getTaillePioche());
-    
             afficherPopupChoix(carte);
         } else {
             cartePiochéeLabel.setText("Pioche vide");
         }
     }
-    
+
     private String getImagePath(Carte carte) {
         String themePath = "Images/" + CarteVue.themeFolder + "/";
-    
+
         if (carte.isVisible()) {
             String couleur = carte.getCouleur().toString().toLowerCase();
             String valeur;
-    
+
             switch (carte.getType()) {
                 case VALET -> valeur = "V";
                 case DAME -> valeur = "D";
@@ -375,13 +371,13 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                 }
                 default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
             }
-    
+
             return themePath + valeur + "-" + couleur + "-1.png";
         } else {
             return themePath + "dos-bleu-1.png";
         }
     }
-    
+
     private void afficherCartePiochée(Carte carte) {
         try {
             String imagePath = getImagePath(carte);
@@ -395,6 +391,8 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
     }
 
     private void piocherCarteDefausse() {
+        Joueur joueurCourant = getJoueurCourant();
+        MainJoueurVue mainVue = getMainJoueurVueCourant();
         Carte carte = deck.recupererDerniereCarteDefausse();
         if (deck.defausseEstVide()) {
             defaussePanel.setText("Aucune carte");
@@ -409,6 +407,8 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
     }
 
     private void afficherPopupChoix(Carte cartePiochée) {
+        Joueur joueurCourant = getJoueurCourant();
+        MainJoueurVue mainVue = getMainJoueurVueCourant();
         String[] options = { "Échanger", "Défausser" };
         int choix = JOptionPane.showOptionDialog(
                 this,
@@ -419,7 +419,6 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                 null,
                 options,
                 options[0]);
-
         if (choix == 0) { // Échanger
             echangerCarteAvecMain(cartePiochée);
         } else { // Défausser
@@ -430,10 +429,10 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                         "Activer l'effet",
                         JOptionPane.YES_NO_OPTION);
                 if (activerEffet == JOptionPane.YES_OPTION) {
-                    joueur1.activerEffetCarte(cartePiochée, deck);
+                    joueurCourant.activerEffetCarte(cartePiochée, deck);
                 }
             }
-            joueur1.defausserCarte(deck, cartePiochée);
+            joueurCourant.defausserCarte(deck, cartePiochée);
             afficherDerniereCarteDefausse();
             cartePiochéeLabel.setText("Aucune carte");
             cartePiochéeLabel.setIcon(null);
@@ -442,16 +441,16 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
     }
 
     private void echangerCarteAvecMain(Carte cartePiochée) {
-        if (joueur1.getMain().isEmpty()) {
+        Joueur joueurCourant = getJoueurCourant();
+        MainJoueurVue mainVue = getMainJoueurVueCourant();
+        if (joueurCourant.getMain().isEmpty()) {
             JOptionPane.showMessageDialog(this, "Vous n'avez pas de carte à échanger.");
             return;
         }
-
-        String[] cartesMain = new String[joueur1.getMain().size()];
-        for (int i = 0; i < joueur1.getMain().size(); i++) {
+        String[] cartesMain = new String[joueurCourant.getMain().size()];
+        for (int i = 0; i < joueurCourant.getMain().size(); i++) {
             cartesMain[i] = "Carte " + (i + 1);
         }
-
         String choixCarte = (String) JOptionPane.showInputDialog(
                 this,
                 "Choisissez une carte à échanger :",
@@ -460,16 +459,13 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                 null,
                 cartesMain,
                 cartesMain[0]);
-
         if (choixCarte != null) {
             int indexCarteEchange = Integer.parseInt(choixCarte.split(" ")[1]) - 1;
-            joueur1.echangerCarte(deck, cartePiochée, indexCarteEchange);
+            joueurCourant.echangerCarte(deck, cartePiochée, indexCarteEchange);
             afficherDerniereCarteDefausse();
-
-            mainJoueur1Vue.actualiserAffichage(joueur1);
+            mainVue.actualiserAffichage(joueurCourant);
             this.repaint();
         }
-
         cartePiochéeLabel.setText("Aucune carte");
         cartePiochéeLabel.setIcon(null);
     }
@@ -481,7 +477,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                 String themePath = "Images/" + CarteVue.themeFolder + "/";
                 String couleur = carteDefausse.getCouleur().toString().toLowerCase();
                 String valeur;
-    
+
                 switch (carteDefausse.getType()) {
                     case VALET -> valeur = "V";
                     case DAME -> valeur = "D";
@@ -489,17 +485,17 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                     case JOKER -> valeur = "Joker";
                     default -> valeur = String.format("%02d", carteDefausse.getType().ordinal() + 1);
                 }
-    
+
                 String imagePath;
                 if ("Joker".equals(valeur)) {
                     imagePath = themePath + valeur + "-" + (carteDefausse.isRed() ? "rouge" : "noir") + "-1.png";
                 } else {
                     imagePath = themePath + valeur + "-" + couleur + "-1.png";
                 }
-    
+
                 Image img = ImageIO.read(new File(imagePath));
                 img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
-    
+
                 defaussePanel.removeAll();
                 defaussePanel.setIcon(new ImageIcon(img));
                 defaussePanel.revalidate();
@@ -522,7 +518,11 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
         mainJoueur2Vue.actualiserAffichage(joueur2);
         mainJoueur3Vue.actualiserAffichage(joueur3);
         mainJoueur4Vue.actualiserAffichage(joueur4);
-
+        // Met en surbrillance la main du joueur courant (optionnel)
+        mainJoueur1Vue.setBorder(currentPlayerIndex == 0 ? BorderFactory.createLineBorder(Color.YELLOW, 3) : null);
+        mainJoueur2Vue.setBorder(currentPlayerIndex == 1 ? BorderFactory.createLineBorder(Color.YELLOW, 3) : null);
+        mainJoueur3Vue.setBorder(currentPlayerIndex == 2 ? BorderFactory.createLineBorder(Color.YELLOW, 3) : null);
+        mainJoueur4Vue.setBorder(currentPlayerIndex == 3 ? BorderFactory.createLineBorder(Color.YELLOW, 3) : null);
         defaussePanel.setIcon(null);
         afficherDerniereCarteDefausse();
         compteurLabel.setText("Cartes: " + deck.getTaillePioche());
@@ -538,20 +538,15 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
             mettreAJourAffichage();
         }
         currentPlayerIndex = (currentPlayerIndex + 1) % joueurs.size();
-        Joueur currentPlayer = joueurs.get(currentPlayerIndex);
-
+        Joueur currentPlayer = getJoueurCourant();
         System.out.println("C'est au tour du joueur " + (currentPlayerIndex + 1));
         setTourEnCours(true);
-
-        btnFinirTour.setEnabled(currentPlayerIndex == 0);
-        btnTamalou.setEnabled(currentPlayerIndex == 0);
-        piocheLabel.setEnabled(currentPlayerIndex == 0);
-        defaussePanel.setEnabled(currentPlayerIndex == 0);
-
+        btnFinirTour.setEnabled(true);
+        btnTamalou.setEnabled(true);
+        piocheLabel.setEnabled(true);
+        defaussePanel.setEnabled(true);
         mettreAJourAffichage();
-
         tourActuelLabel.setText("Tour de : Joueur " + (currentPlayerIndex + 1));
-
         if (deck.piocheEstVide() && deck.defausseEstVide()) {
             System.out.println("La partie est terminée !");
             JFrame fenetre = (JFrame) SwingUtilities.getWindowAncestor(this);
@@ -563,6 +558,21 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
         for (int i = 0; i < joueurs.size(); i++) {
             Joueur j = joueurs.get(i);
             scoreLabels.get(i).setText(j.getNom() + " : " + j.getScore() + " points");
+        }
+    }
+
+    // Ajoute une méthode utilitaire pour obtenir le joueur courant
+    private Joueur getJoueurCourant() {
+        return joueurs.get(currentPlayerIndex);
+    }
+    // Ajoute une méthode utilitaire pour obtenir la vue de la main du joueur courant
+    private MainJoueurVue getMainJoueurVueCourant() {
+        switch (currentPlayerIndex) {
+            case 0: return mainJoueur1Vue;
+            case 1: return mainJoueur2Vue;
+            case 2: return mainJoueur3Vue;
+            case 3: return mainJoueur4Vue;
+            default: return mainJoueur1Vue;
         }
     }
 }
