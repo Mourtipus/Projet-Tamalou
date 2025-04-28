@@ -459,7 +459,10 @@ public class Joueur {
         Carte carteRemplacee = mainJoueur.set(indexCarteEchange, piochee);
         deck.ajouterCarteDefausse(carteRemplacee);
         System.out.println("Échange : " + carteRemplacee + " a été remplacée par " + piochee);
-        piochee.retourner();
+        if (piochee.isVisible()) {
+            piochee.retourner();
+        }
+
     }
 
     public void defausserCarte(Deck deck, Carte piochee) {
