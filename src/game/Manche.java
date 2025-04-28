@@ -5,6 +5,7 @@ import game.carte.Couleur;
 import game.carte.Type;
 
 import java.util.*;
+import javax.swing.JOptionPane;
 
 public class Manche {
     private Deck deck;
@@ -12,9 +13,14 @@ public class Manche {
     private boolean isTamalouAnnounced;
     private Joueur turnPlayer;
     private Variante variante;
+    private static int nb_manches = 0;
+    private int id;
 
     public Manche(ArrayList<Joueur> players, Variante variante, Deck deck) {
+        nb_manches++;
         System.out.println("On demarre une nouvelle manche!");
+        System.out.println("Manche numéro "+nb_manches);
+        this.id = nb_manches;
         this.deck = deck;
         this.players = players;
         this.isTamalouAnnounced = false;
@@ -249,19 +255,38 @@ public class Manche {
         return 0;
     }
 
+
     public void annoncerTamalou(Joueur joueur) {
         if (!isTamalouAnnounced) {
             isTamalouAnnounced = true;
             joueur.annoncerTamalou();
+
+            //pour l'affichage des scores dans la popup
+            StringBuilder message = new StringBuilder();
+            message.append("Résultats de la Manche ").append(this.id).append("\n");
+            message.append("Variante : ").append(this.variante).append("\n\n");
+
             // Calculer les scores sans les réinitialiser
             for (Joueur j : players) {
-                System.out.println("Resultat Joueur" +j.getJoueurID());
                 int scoreManche = calcul_score(j.getMain(), this.variante); // utiliser le score retourné
                 j.setScore(j.getScore() + scoreManche); // l’ajouter au total
+
+                message.append("Joueur ").append(j.getJoueurID()).append(" : ");
+
+                if (this.variante == Variante.V_POKER) { //afficher la forme de la main pour la variante POKER
+                    FormeMain formeMain = determinerFormeMain(j.getMain());
+                    if (formeMain != FormeMain.AUCUNE) { //si la main ne correspond a aucune forme
+                        message.append("(").append(formeMain).append(") ");
+                    }
+                }
+
+                message.append((scoreManche >= 0 ? "+" : "")).append(scoreManche)
+                        .append(" points cette manche, ")
+                        .append("Score total : ").append(j.getScore()).append("\n");
             }
+            JOptionPane.showMessageDialog(null, message.toString(), "Fin de la Manche " + this.id, JOptionPane.INFORMATION_MESSAGE);
         }
     }
-
     public boolean isTamalouAnnounced() {
         return isTamalouAnnounced;
     }
