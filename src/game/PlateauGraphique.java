@@ -445,8 +445,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
             public void actionPerformed(ActionEvent e) {
                 pressed = false;
                 piocheDefausseSelectionnee = false;
-                piocheLabel.setBorder(surbrillance);
-                defaussePanel.setBorder(surbrillance);
                 btnFinirTour.setEnabled(false);
                 mettreAJourAffichage();
         
@@ -963,9 +961,11 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 SwingUtilities.invokeLater(this::passerTourSuivant);
             }).start();
         } else {
+            Border surbrillance = BorderFactory.createLineBorder(Color.RED, 3);
             System.out.println("C'est au tour du joueur humain.");
             setTourEnCours(true);
-
+            piocheLabel.setBorder(surbrillance);
+            defaussePanel.setBorder(surbrillance);
             btnFinirTour.setEnabled(true);
             btnTamalou.setEnabled(true);
             piocheLabel.setEnabled(true);
