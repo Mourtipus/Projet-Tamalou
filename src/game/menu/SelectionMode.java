@@ -10,6 +10,7 @@ import javax.swing.*;
 
 public class SelectionMode extends JPanel {
 
+    private ImageIcon backgroundGif;
     private BufferedImage background;
     private JButton btnSolo;
     private JButton btnMultiplayer;
@@ -25,26 +26,12 @@ public class SelectionMode extends JPanel {
     public SelectionMode(JFrame frame) {
 
         try {
-            background = ImageIO.read(new File("imageMenu/fond.jpg"));
+            backgroundGif = new ImageIcon("imageMenu/yt4.gif");
             customFont = Font.createFont(Font.TRUETYPE_FONT, new File("font/CoffeetinInitials-YXJ2.ttf"))
                     .deriveFont(60f);
 
             soloIcon = new ImageIcon(
-                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH)); // image
-                                                                                                                   // +
-                                                                                                                   // pour
-                                                                                                                   // que
-                                                                                                                   // la
-                                                                                                                   // taille
-                                                                                                                   // prend
-                                                                                                                   // une
-                                                                                                                   // taille
-                                                                                                                   // defini
-                                                                                                                   // et
-                                                                                                                   // pas
-                                                                                                                   // celle
-                                                                                                                   // de
-                                                                                                                   // base
+                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
             soloHoverIcon = new ImageIcon(
                     new ImageIcon("imageMenu/Solo.png").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
 
@@ -113,9 +100,10 @@ public class SelectionMode extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (background != null) {
-            g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
+        if (backgroundGif != null) {
+            g.drawImage(backgroundGif.getImage(), 0, 0, getWidth(), getHeight(), this);
         }
+
 
         if (customFont != null) {
             g.setFont(customFont);
