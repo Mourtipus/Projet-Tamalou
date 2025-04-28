@@ -1143,29 +1143,53 @@ private boolean tutorielVisible = false;
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
     
-        // Contenu du tutoriel
+        // Panel principal pour le contenu
+        JPanel mainContentPanel = new JPanel(new BorderLayout());
+        mainContentPanel.setOpaque(false);
+    
+        // Contenu du tutoriel (texte)
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL:\n\n"
                 + "Voici le début du Tamalou\n"
                 + "Regardez vos 2 premières cartes en bas de l'écran\n"
-                + "Elles seront les seuls carte que vous verrez en début de jeu\n"
-                + "Ces cartes serveront pour calculer le nombre de points que vous aurez");
+                + "Elles seront les seules cartes que vous verrez en début de jeu\n"
+                + "Ces cartes serviront à calculer votre score");
         texteTutoriel.setEditable(false);
         texteTutoriel.setForeground(Color.WHITE);
         texteTutoriel.setFont(new Font("Arial", Font.BOLD, 16));
         texteTutoriel.setOpaque(false);
-        texteTutoriel.setFocusable(false); // <-- important aussi
-        texteTutoriel.setHighlighter(null); // <-- empêche la sélection de texte visuellement
+        texteTutoriel.setFocusable(false);
+        texteTutoriel.setHighlighter(null);
     
         JPanel contenuPanel = new JPanel(new BorderLayout());
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
     
-        tutorielPanel.add(contenuPanel);
+        // Ajout de l'image en bas à gauche
+        try {
+            Image img = ImageIO.read(new File("Musique/tete.jpg")); // Chemin de votre image
+            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+            JLabel imageLabel = new JLabel(new ImageIcon(img));
+            
+            // Panel pour positionner l'image en bas à gauche
+            JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+            imagePanel.setOpaque(false);
+            imagePanel.add(imageLabel);
+            
+            // Ajout des composants au panel principal
+            mainContentPanel.add(contenuPanel, BorderLayout.CENTER);
+            mainContentPanel.add(imagePanel, BorderLayout.SOUTH);
+        } catch (IOException e) {
+            // Si l'image n'est pas trouvée, on utilise juste le texte
+            mainContentPanel.add(contenuPanel, BorderLayout.CENTER);
+            System.err.println("Image du tutoriel non trouvée");
+        }
+    
+        tutorielPanel.add(mainContentPanel, BorderLayout.CENTER);
         tutorielPanel.setVisible(false);
     
-        // ECOUTEUR GLOBALEMENT SUR tutorielPanel
+        // ECOUTEUR GLOBAL SUR tutorielPanel
         MouseAdapter fermerTutoriel = new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -1176,13 +1200,11 @@ private boolean tutorielVisible = false;
                 musique.playSoundEffect("Musique/po.wav");
                 tutorielVisible = false;
                 tutorielPanel.setVisible(false);
-
+    
                 afficherTutorielPioche();
             }
         };
         tutorielPanel.addMouseListener(fermerTutoriel);
-        texteTutoriel.addMouseListener(fermerTutoriel);
-        contenuPanel.addMouseListener(fermerTutoriel);
     
         this.add(tutorielPanel);
         this.setComponentZOrder(tutorielPanel, 0);
@@ -1212,6 +1234,23 @@ private boolean tutorielVisible = false;
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
     
+
+                // Ajout de l'image en bas à gauche
+                try {
+                    Image img = ImageIO.read(new File("Musique/tete.jpg")); // Chemin de votre image
+                    img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+                    JLabel imageLabel = new JLabel(new ImageIcon(img));
+                    
+                    // Panel pour positionner l'image en bas à gauche
+                    JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+                    imagePanel.setOpaque(false);
+                    imagePanel.add(imageLabel);
+                    tutorielPiochePanel.add(imagePanel, BorderLayout.SOUTH);
+                } catch (IOException e) {
+                    // Si l'image n'est pas trouvée, on utilise juste le texte
+                    tutorielPiochePanel.add(contenuPanel, BorderLayout.CENTER);
+                    System.err.println("Image du tutoriel non trouvée");
+                }
         tutorielPiochePanel.add(contenuPanel);
         tutorielPiochePanel.setVisible(true);
     
@@ -1298,7 +1337,8 @@ private boolean tutorielVisible = false;
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
-    
+
+            
         // Ajouter un bouton OK pour une meilleure expérience utilisateur
         JButton okButton = new JButton("c'est bon chef!");
         okButton.addActionListener(e -> {
@@ -1314,7 +1354,7 @@ private boolean tutorielVisible = false;
         buttonPanel.setOpaque(false);
         buttonPanel.add(okButton);
         contenuPanel.add(buttonPanel, BorderLayout.SOUTH);
-    
+
         tutorielPanel.add(contenuPanel);
         tutorielPanel.setVisible(true);
     
@@ -1594,6 +1634,23 @@ private boolean tutorielVisible = false;
         JPanel contenuPanel = new JPanel(new BorderLayout());
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+                                        // Ajout de l'image en bas à gauche
+                                        try {
+                                            Image img = ImageIO.read(new File("Musique/tete.jpg")); // Chemin de votre image
+                                            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+                                            JLabel imageLabel = new JLabel(new ImageIcon(img));
+                                            
+                                            // Panel pour positionner l'image en bas à gauche
+                                            JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+                                            imagePanel.setOpaque(false);
+                                            imagePanel.add(imageLabel);
+                                            tutorielPanel.add(imagePanel, BorderLayout.SOUTH);
+                                        } catch (IOException e) {
+                                            // Si l'image n'est pas trouvée, on utilise juste le texte
+                                            tutorielPanel.add(contenuPanel, BorderLayout.CENTER);
+                                            System.err.println("Image du tutoriel non trouvée");
+                                        }
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
     
         // Ajouter un écouteur pour fermer ce tutoriel
