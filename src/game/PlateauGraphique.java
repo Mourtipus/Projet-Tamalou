@@ -1463,9 +1463,6 @@ private boolean tutorielVisible = false;
                 + "      Pénalité immédiate !\n"
                 + "      Vos adversaires rigolent !\n"
                 + "      -1000 auras\n\n"
-                + "PRO TIP :\n"
-                + "Annoncez Tamalou quand vous avez :\n"
-                +"...hmm enfaite je ne sais pas je n'ai jamais appris a jouer au jeu\n"
                 + "PRÊT À TENTER LE TOUT POUR LE TOUT ?");
         texteTutoriel.setEditable(false);
         texteTutoriel.setForeground(Color.WHITE);
