@@ -41,7 +41,7 @@ public class Game {
                 }
 
                 plateauGraphique.actualiser();
-                Thread.sleep(5000);
+                Thread.sleep(20000);
                 for (Joueur joueur : joueurs) {
                     if (joueur instanceof Joueur) {
                         ArrayList<Carte> main = joueur.getMain();
