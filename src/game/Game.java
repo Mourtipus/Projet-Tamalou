@@ -139,6 +139,10 @@ public class Game {
     }
 
     public static void lancer_partie(int gamemode, int ia) {
+        lancer_partie(gamemode, ia, false);
+    }
+
+    public static void lancer_partie(int gamemode, int ia,boolean tutoriel) {
         SwingUtilities.invokeLater(() -> {
             // Initialisation des joueurs et du plateau
             ArrayList<Joueur> joueurs = new ArrayList<>();
@@ -172,7 +176,7 @@ public class Game {
             Game game = new Game(joueurs, deck, gamemode);
 
             PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, joueurIA2, joueurIA3,
-                    deck, musicPlayer, joueurs, game);
+                    deck, musicPlayer, joueurs, game,tutoriel);
             joueur.ajouterObservateur(plateauGraphique);
             joueurIA.ajouterObservateur(plateauGraphique);
             joueurIA2.ajouterObservateur(plateauGraphique);
