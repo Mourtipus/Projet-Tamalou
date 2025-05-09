@@ -7,6 +7,19 @@ import game.view.MainJoueurVue;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+
+import java.awt.Frame;
+import java.awt.Point;
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
+import java.awt.FlowLayout;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JLabel;
 
 public class Joueur {
     private static int nb = 0; // le nombre d'instances de Joueurs
@@ -500,39 +513,19 @@ public class Joueur {
     }
 
     private int demanderChoixCarteARegarder() {
-        // Afficher une boîte de dialogue pour choisir une carte à regarder
         String[] options = new String[mainJoueur.size()];
         for (int i = 0; i < mainJoueur.size(); i++) {
             options[i] = "Carte " + (i + 1);
         }
-        int choix = JOptionPane.showOptionDialog(
-                null,
-                "Choisissez une carte à regarder :",
-                "Choix de la carte",
-                JOptionPane.DEFAULT_OPTION,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]);
-        return choix;
+        return showElegantPopupJoueur("Choisissez une carte à regarder :", options);
     }
 
     private int DemanderCarteABruler() {
-        // Afficher une boîte de dialogue pour choisir une carte à regarder
         String[] options = new String[mainJoueur.size()];
         for (int i = 0; i < mainJoueur.size(); i++) {
             options[i] = "Carte " + (i + 1);
         }
-        int choix = JOptionPane.showOptionDialog(
-                null,
-                "Choisissez une carte à Bruler :",
-                "Choix de la carte",
-                JOptionPane.DEFAULT_OPTION,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]);
-        return choix;
+        return showElegantPopupJoueur("Choisissez une carte à Bruler :", options);
     }
 
     private int demanderChoixCarteARegarder(Joueur autreJoueur) {
@@ -540,80 +533,44 @@ public class Joueur {
         for (int i = 0; i < autreJoueur.getMain().size(); i++) {
             options[i] = "Carte " + (i + 1);
         }
-
-        int choix = JOptionPane.showOptionDialog(
-                null,
-                "Choisissez une carte à regarder :",
-                "Choix de la carte",
-                JOptionPane.DEFAULT_OPTION,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]);
-
-        return choix;
+        return showElegantPopupJoueur("Choisissez une carte à regarder :", options);
     }
 
     private boolean demanderSiEchanger() {
-        // Afficher une boîte de dialogue pour demander si le joueur veut échanger
-        int choix = JOptionPane.showConfirmDialog(
-                null,
-                "Voulez-vous échanger cette carte ?",
-                "Échange de carte",
-                JOptionPane.YES_NO_OPTION);
-        return choix == JOptionPane.YES_OPTION;
+        return showElegantConfirmJoueur("Voulez-vous échanger cette carte ?");
     }
 
     private int demanderChoixCarteAEchanger() {
-        // Afficher une boîte de dialogue pour choisir une carte à échanger
         String[] options = new String[mainJoueur.size()];
         for (int i = 0; i < mainJoueur.size(); i++) {
             options[i] = "Carte " + (i + 1);
         }
-        int choix = JOptionPane.showOptionDialog(
-                null,
-                "Choisissez une carte à échanger :",
-                "Choix de la carte",
-                JOptionPane.DEFAULT_OPTION,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]);
-        return choix;
+        return showElegantPopupJoueur("Choisissez une carte à échanger :", options);
     }
 
     private Joueur choisirAdversaire() {
         if (joueursPartie == null || joueursPartie.size() <= 1) {
-            return null; // Pas d'adversaire disponible
+            return null;
         }
-
-        // Crée une liste des noms des adversaires (excluant this)
         String[] nomsAdversaires = new String[joueursPartie.size() - 1];
         int index = 0;
         for (int i = 0; i < joueursPartie.size(); i++) {
-            if (joueursPartie.get(i) != this) { // Exclure le joueur actuel
+            if (joueursPartie.get(i) != this) {
                 nomsAdversaires[index] = "Joueur " + (i + 1);
                 index++;
             }
         }
-
-        // Affiche une boîte de dialogue pour choisir un adversaire
-        String choix = (String) JOptionPane.showInputDialog(
-                null,
-                "Choisissez un adversaire :",
-                "Choix de l'adversaire",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                nomsAdversaires,
-                nomsAdversaires[0]);
-
-        // Retourne l'adversaire correspondant au choix
-        if (choix != null) {
-            int indexChoisi = Integer.parseInt(choix.split(" ")[1]) - 1;
-            return joueursPartie.get(indexChoisi);
+        int choix = showElegantPopupJoueur("Choisissez un adversaire :", nomsAdversaires);
+        if (choix >= 0) {
+            int idx = 0;
+            for (int i = 0; i < joueursPartie.size(); i++) {
+                if (joueursPartie.get(i) != this) {
+                    if (idx == choix) return joueursPartie.get(i);
+                    idx++;
+                }
+            }
         }
-
-        return null; // Si aucun choix n'a été fait
+        return null;
     }
 
     private void altValet() {
@@ -717,125 +674,47 @@ public class Joueur {
     }
 
     private int joueurPiocheDefausse() {
-        String[] choixStrings = new String[3];
-        choixStrings[0] = "joueurs";
-        choixStrings[1] = "pioche";
-        choixStrings[2] = "défausse";
-        String choix = (String) JOptionPane.showInputDialog(
-                null,
-                "échanger avec :",
-                "Choix de l'échange",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                choixStrings,
-                choixStrings[0]);
-        if (choix == null) {
-            return 1;
-        }
-        switch (choix) {
-            case "joueurs" -> {
-                return 1;
-            }
-            case "pioche" -> {
-                return 2;
-            }
-            case "défausse" -> {
-                return 3;
-            }
-        }
-        return 1;
+        String[] choixStrings = {"joueurs", "pioche", "défausse"};
+        int choix = showElegantPopupJoueur("échanger avec :", choixStrings);
+        return choix + 1;
     }
 
     private int valetDameRoi() {
-        String[] choixStrings = new String[3];
-        choixStrings[0] = "valet";
-        choixStrings[1] = "dame";
-        choixStrings[2] = "roi";
-        String choix = (String) JOptionPane.showInputDialog(
-                null,
-                "Choisissez un pouvoir:",
-                "Choix du pouvoir",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                choixStrings,
-                choixStrings[0]);
-        if (choix == null) {
-            return 1;
-        }
-        switch (choix) {
-            case "valet" -> {
-                return 1;
-            }
-            case "dame" -> {
-                return 2;
-            }
-            case "roi" -> {
-                return 3;
-            }
-        }
-        return 1;
+        String[] choixStrings = {"valet", "dame", "roi"};
+        int choix = showElegantPopupJoueur("Choisissez un pouvoir:", choixStrings);
+        return choix + 1;
     }
 
     private Joueur choisirJoueur() {
         if (joueursPartie == null || joueursPartie.isEmpty()) {
-            return null; // Pas de joueurs disponibles
+            return null;
         }
-
-        // Crée une liste des noms des joueurs (y compris this)
         String[] nomsJoueurs = new String[joueursPartie.size()];
         for (int i = 0; i < joueursPartie.size(); i++) {
-            nomsJoueurs[i] = "Joueur " + (i + 1); // Identifie les joueurs par leur index
+            nomsJoueurs[i] = "Joueur " + (i + 1);
         }
-
-        // Affiche une boîte de dialogue pour choisir un joueur
-        String choix = (String) JOptionPane.showInputDialog(
-                null,
-                "Choisissez un joueur :",
-                "Choix du joueur",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                nomsJoueurs,
-                nomsJoueurs[0]);
-
-        // Retourne le joueur correspondant au choix
-        if (choix != null) {
-            int indexChoisi = Integer.parseInt(choix.split(" ")[1]) - 1;
-            return joueursPartie.get(indexChoisi);
+        int choix = showElegantPopupJoueur("Choisissez un joueur :", nomsJoueurs);
+        if (choix >= 0) {
+            return joueursPartie.get(choix);
         }
-
         return null; // Si aucun choix n'a été fait
     }
 
     private Carte choisirCarteFaceCachee(Joueur joueur) {
-        // Crée une liste des cartes face cachée du joueur
         ArrayList<Carte> cartesFaceCachee = new ArrayList<>();
         ArrayList<String> descriptions = new ArrayList<>();
-
-        // Parcours les cartes du joueur
         for (int i = 0; i < joueur.getMain().size(); i++) {
             Carte carte = joueur.getCarte(i);
-            if (!carte.isVisible()) { // Si la carte est face cachée
+            if (!carte.isVisible()) {
                 cartesFaceCachee.add(carte);
                 descriptions.add("Carte " + (i + 1) + " de Joueur " + (joueursPartie.indexOf(joueur) + 1));
             }
         }
-
-        // Affiche une boîte de dialogue pour choisir une carte
-        String choix = (String) JOptionPane.showInputDialog(
-                null,
-                "Choisissez une carte face cachée de Joueur " + (joueursPartie.indexOf(joueur) + 1) + " :",
-                "Choix de la carte",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                descriptions.toArray(new String[0]),
-                descriptions.get(0));
-
-        // Retourne la carte correspondante
-        if (choix != null) {
-            int indexChoisi = descriptions.indexOf(choix);
-            return cartesFaceCachee.get(indexChoisi);
+        if (descriptions.isEmpty()) return null;
+        int choix = showElegantPopupJoueur("Choisissez une carte face cachée de Joueur " + (joueursPartie.indexOf(joueur) + 1) + " :", descriptions.toArray(new String[0]));
+        if (choix >= 0) {
+            return cartesFaceCachee.get(choix);
         }
-
         return null; // Si aucun choix n'a été fait
     }
 
@@ -846,5 +725,98 @@ public class Joueur {
     public ArrayList<Carte> getMain() {
         return mainJoueur;
     }
+
+    private int showElegantPopupJoueur(String message, String[] options) {
+        final int[] result = { -1 };
+        JDialog dialog = new JDialog((Frame) null, true);
+        dialog.setUndecorated(true);
+        dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        dialog.setLayout(new BorderLayout());
+        dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
+        dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
+
+        JLabel label = new JLabel("<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
+        label.setForeground(Color.WHITE);
+        label.setFont(new Font("Georgia", Font.BOLD, 22));
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
+        dialog.add(label, BorderLayout.CENTER);
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
+        buttonPanel.setOpaque(false);
+        for (int i = 0; i < options.length; i++) {
+            JButton btn = new JButton(options[i]);
+            btn.setFont(new Font("Georgia", Font.BOLD, 18));
+            btn.setBackground(new Color(255, 215, 0));
+            btn.setForeground(Color.BLACK);
+            btn.setFocusPainted(false);
+            btn.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
+            int idx = i;
+            btn.addActionListener(e -> {
+                result[0] = idx;
+                dialog.dispose();
+            });
+            buttonPanel.add(btn);
+        }
+        dialog.add(buttonPanel, BorderLayout.SOUTH);
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(null);
+        Point loc = dialog.getLocation();
+        dialog.setLocation(loc.x, loc.y - 200);
+        dialog.setVisible(true);
+        return result[0];
+    }
+
+    // Popup élégant pour Oui/Non (retourne true si Oui)
+    private boolean showElegantConfirmJoueur(String message) {
+        final boolean[] result = { false };
+        JDialog dialog = new JDialog((Frame) null, true);
+        dialog.setUndecorated(true);
+        dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        dialog.setLayout(new BorderLayout());
+        dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
+        dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
+
+        JLabel label = new JLabel("<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
+        label.setForeground(Color.WHITE);
+        label.setFont(new Font("Georgia", Font.BOLD, 22));
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
+        dialog.add(label, BorderLayout.CENTER);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
+        buttonPanel.setOpaque(false);
+        JButton btnOui = new JButton("Oui");
+        btnOui.setFont(new Font("Georgia", Font.BOLD, 18));
+        btnOui.setBackground(new Color(255, 215, 0));
+        btnOui.setForeground(Color.BLACK);
+        btnOui.setFocusPainted(false);
+        btnOui.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
+        btnOui.addActionListener(e -> {
+            result[0] = true;
+            dialog.dispose();
+        });
+        JButton btnNon = new JButton("Non");
+        btnNon.setFont(new Font("Georgia", Font.BOLD, 18));
+        btnNon.setBackground(new Color(255, 215, 0));
+        btnNon.setForeground(Color.BLACK);
+        btnNon.setFocusPainted(false);
+        btnNon.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
+        btnNon.addActionListener(e -> {
+            result[0] = false;
+            dialog.dispose();
+        });
+        buttonPanel.add(btnOui);
+        buttonPanel.add(btnNon);
+        dialog.add(buttonPanel, BorderLayout.SOUTH);
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(null);
+        Point loc = dialog.getLocation();
+        dialog.setLocation(loc.x, loc.y - 200);
+        dialog.setVisible(true);
+        return result[0];
+    }
+
 
 }

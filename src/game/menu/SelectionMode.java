@@ -10,10 +10,12 @@ import javax.swing.*;
 
 public class SelectionMode extends JPanel {
 
+    private ImageIcon backgroundGif;
     private BufferedImage background;
     private JButton btnSolo;
     private JButton btnMultiplayer;
     private JButton btnRetour;
+    private JButton btnTutoriel; // Nouveau bouton tutoriel
     private ImageIcon soloIcon;
     private ImageIcon soloHoverIcon;
     private ImageIcon multiplayerIcon;
@@ -25,26 +27,12 @@ public class SelectionMode extends JPanel {
     public SelectionMode(JFrame frame) {
 
         try {
-            background = ImageIO.read(new File("imageMenu/fond.jpg"));
+            backgroundGif = new ImageIcon("imageMenu/yt4.gif");
             customFont = Font.createFont(Font.TRUETYPE_FONT, new File("font/CoffeetinInitials-YXJ2.ttf"))
                     .deriveFont(60f);
 
             soloIcon = new ImageIcon(
-                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH)); // image
-                                                                                                                   // +
-                                                                                                                   // pour
-                                                                                                                   // que
-                                                                                                                   // la
-                                                                                                                   // taille
-                                                                                                                   // prend
-                                                                                                                   // une
-                                                                                                                   // taille
-                                                                                                                   // defini
-                                                                                                                   // et
-                                                                                                                   // pas
-                                                                                                                   // celle
-                                                                                                                   // de
-                                                                                                                   // base
+                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
             soloHoverIcon = new ImageIcon(
                     new ImageIcon("imageMenu/Solo.png").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
 
@@ -74,7 +62,7 @@ public class SelectionMode extends JPanel {
         btnSolo.setBounds(middleW - 100, middleH - 50, 200, 70);
         btnSolo.addActionListener(e -> {
             Musique musicPlayer = Musique.getInstance();
-            musicPlayer.playSoundEffect("Musique/Larsa.wav");
+            musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new SelectionVar(frame));
             frame.revalidate();
         });
@@ -84,6 +72,26 @@ public class SelectionMode extends JPanel {
         btnMultiplayer.setBounds(middleW - 100, middleH + 50, 200, 70);
         // Ajouter l'action pour le mode multijoueur ici
         add(btnMultiplayer);
+
+        // Bouton Tutoriel
+        btnTutoriel = new JButton("Tutoriel");
+        btnTutoriel.setFont(new Font("Arial", Font.BOLD, 28));
+        btnTutoriel.setBounds(middleW - 100, middleH + 150, 200, 70);
+        btnTutoriel.setBackground(new Color(255, 215, 0));
+        btnTutoriel.setForeground(Color.BLACK);
+        btnTutoriel.setFocusPainted(false);
+        btnTutoriel.addActionListener(e -> {
+            Musique musicPlayer = Musique.getInstance();
+            musicPlayer.playSoundEffect("Musique/po.wav");
+            musicPlayer.stopMusic(); // Arrête la musique actuelle
+            musicPlayer.playMusic2("Musique/Clair.wav"); // Joue la nouvelle musique
+            musicPlayer.playSoundEffect("Musique/po.wav");
+            // Lancer la partie en mode tutoriel (gamemode=0, ia=0, tutoriel=true)
+            game.Game.lancer_partie(0, 0, true);
+            JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
+            topFrame.dispose();
+        });
+        add(btnTutoriel);
 
         // Bouton Retour
         btnRetour = new JButton(retourIcon);
@@ -113,9 +121,10 @@ public class SelectionMode extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (background != null) {
-            g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
+        if (backgroundGif != null) {
+            g.drawImage(backgroundGif.getImage(), 0, 0, getWidth(), getHeight(), this);
         }
+
 
         if (customFont != null) {
             g.setFont(customFont);

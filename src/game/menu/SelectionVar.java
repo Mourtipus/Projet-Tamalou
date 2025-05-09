@@ -10,6 +10,7 @@ import javax.swing.*;
 
 public class SelectionVar extends JPanel {
 
+    private ImageIcon backgroundGif;
     private BufferedImage background;
     public static int gm;
     private JButton classique;
@@ -28,26 +29,12 @@ public class SelectionVar extends JPanel {
 
     public SelectionVar(JFrame frame) {
         try {
-            background = ImageIO.read(new File("imageMenu/fond.jpg"));
+            backgroundGif = new ImageIcon("imageMenu/yt4.gif");
             customFont = Font.createFont(Font.TRUETYPE_FONT, new File("font/CoffeetinInitials-YXJ2.ttf"))
                     .deriveFont(60f);
 
             classiqueIcon = new ImageIcon(
-                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH)); // image
-                                                                                                                   // +
-                                                                                                                   // pour
-                                                                                                                   // que
-                                                                                                                   // la
-                                                                                                                   // taille
-                                                                                                                   // prend
-                                                                                                                   // une
-                                                                                                                   // taille
-                                                                                                                   // defini
-                                                                                                                   // et
-                                                                                                                   // pas
-                                                                                                                   // celle
-                                                                                                                   // de
-                                                                                                                   // base
+                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH)); 
             classiqueHoverIcon = new ImageIcon(
                     new ImageIcon("imageMenu/Classique.png").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
 
@@ -82,7 +69,7 @@ public class SelectionVar extends JPanel {
         classique.addActionListener(e -> {
             gm = 0;
             Musique musicPlayer = Musique.getInstance();
-            musicPlayer.playSoundEffect("Musique/Larsa.wav");
+            musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new DifficultySelection(frame));
             frame.revalidate();
         });
@@ -93,7 +80,7 @@ public class SelectionVar extends JPanel {
         valorise.addActionListener(e -> {
             gm = 1;
             Musique musicPlayer = Musique.getInstance();
-            musicPlayer.playSoundEffect("Musique/Larsa.wav");
+            musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new DifficultySelection(frame));
             frame.revalidate();
         });
@@ -104,7 +91,7 @@ public class SelectionVar extends JPanel {
         poker.addActionListener(e -> {
             gm = 2;
             Musique musicPlayer = Musique.getInstance();
-            musicPlayer.playSoundEffect("Musique/Larsa.wav");
+            musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new DifficultySelection(frame));
             frame.revalidate();
         });
@@ -135,8 +122,8 @@ public class SelectionVar extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (background != null) {
-            g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
+        if (backgroundGif != null) {
+            g.drawImage(backgroundGif.getImage(), 0, 0, getWidth(), getHeight(), this);
         }
         if (customFont != null) {
             g.setFont(customFont);

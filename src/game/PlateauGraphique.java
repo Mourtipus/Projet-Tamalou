@@ -4,8 +4,14 @@ import static game.Manche.nbrvalo;
 import game.carte.Carte;
 import game.music_de_fond.Musique;
 import game.view.*;
+import game.menu.*;
+import game.menu.Menu;
+
 import java.awt.*;
 import game.carte.Couleur;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+
 import game.carte.Type;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -15,8 +21,12 @@ import java.util.ArrayList;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.Border;
+
+
+
 import game.Settings;
 import java.util.Random;
+
 
 public class PlateauGraphique extends JPanel implements Observateur {
     private Plateau plateau;
@@ -56,13 +66,17 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private JPanel animationLayer;
     private int pouvoirActif = -1;
     private JButton btnPouvoir; // pour pouvoir le désactiver
+    private JPanel tutorielPanel;
+    private boolean tutorielVisible = false;
+    private boolean afficherTutorielAuDemarrage = false;
 
     private Game game;
     private boolean pressed = false;
 
+
     public PlateauGraphique(Plateau plateau, Joueur joueur, JoueurIA iaJoueur, JoueurIA iaJoueur2, JoueurIA iaJoueur3,
             Deck deck, Musique musique,
-            ArrayList<Joueur> joueurs, Game game) {
+            ArrayList<Joueur> joueurs, Game game, boolean tutoriel) {
         this.game = game;
         this.musique = musique;
         this.plateau = plateau;
@@ -72,6 +86,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         this.iaJoueur2 = iaJoueur2;
         this.iaJoueur3 = iaJoueur3;
         this.joueurs = joueurs;
+        this.afficherTutorielAuDemarrage = tutoriel;
 
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         int width = (int) screenSize.getWidth();
@@ -374,6 +389,16 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     piocheDefausseSelectionnee = true;
                     piocheLabel.setBorder(normal);
                     defaussePanel.setBorder(normal);
+                    SwingUtilities.invokeLater(() -> {
+                        if(afficherTutorielAuDemarrage){
+                        afficherTutorielApresPioche();
+                        btnTamalou.setEnabled(false);
+                        btnFinirTour.setEnabled(true);
+                        piocheLabel.setEnabled(false);
+                        defaussePanel.setEnabled(false);
+                    }
+                    });
+
                     piocherCarte();
                 }
             }
@@ -461,6 +486,11 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 });
                 removeTimer.setRepeats(false);
                 removeTimer.start();
+                SwingUtilities.invokeLater(() -> {
+                    if(afficherTutorielAuDemarrage){
+                    afficherTutorielFinTour();
+                    }
+                });
             }
 
         });
@@ -493,8 +523,21 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 });
                 removeTimer.setRepeats(false);
                 removeTimer.start();
+                SwingUtilities.invokeLater(() -> {
+                    if(afficherTutorielAuDemarrage){
+                        afficherTutorielTamalou();
+                    }
+                });
             }
 
+        });
+
+
+        SwingUtilities.invokeLater(() -> {
+            creerPanneauTutoriel();
+            if (afficherTutorielAuDemarrage) {
+                afficherTutorielDebut();
+            }
         });
 
         switch (pouvoirActif) {
@@ -547,6 +590,17 @@ public class PlateauGraphique extends JPanel implements Observateur {
         afficherScores(g);
         lancerAnimationDuel();
 
+    }
+
+    private void afficherTutorielDebut() {
+        if (tutorielPanel == null) {
+            creerPanneauTutoriel();
+        }
+        tutorielVisible = true;
+        tutorielPanel.setVisible(true);
+        // Positionnement correct après que le layout soit calculé
+        tutorielPanel.setBounds(50, 50, 400, getHeight() - 100);
+        repaint();
     }
 
     private void afficherMenu() {
@@ -733,85 +787,57 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
     }
 
-    // Afficher une popup pour choisir entre défausser ou échanger la carte
-    private void afficherPopupChoix(Carte cartePiochée) {
-        String[] options = { "Échanger", "Défausser" };
-        JOptionPane optionPane = new JOptionPane(
-                "Que voulez-vous faire avec cette carte ? \n" + cartePiochée,
-                JOptionPane.QUESTION_MESSAGE,
-                JOptionPane.YES_NO_OPTION,
-                null,
-                options,
-                options[0]);
-
-        JDialog dialog = optionPane.createDialog(this, "Choix de l'action");
-        Point currentLocation = dialog.getLocation();
-        dialog.setLocation(currentLocation.x, currentLocation.y - 150);
-        dialog.setVisible(true);
-
-        Object selectedValue = optionPane.getValue();
-        int choix;
-        if (selectedValue == null) {
-            choix = JOptionPane.CLOSED_OPTION;
-        } else {
-            choix = (selectedValue.equals(options[0])) ? 0 : 1;
+   // Afficher une popup pour choisir entre défausser ou échanger la carte
+   private void afficherPopupChoix(Carte cartePiochée) {
+    String[] options = { "Échanger", "Défausser" };
+    Runnable[] actions = new Runnable[2];
+    actions[0] = () -> echangerCarteAvecMain(cartePiochée);
+    actions[1] = () -> {
+        if (cartePiochée.possedeEffet()) {
+            String[] effetOptions = {"Activer l'effet", "Ignorer"};
+            Runnable[] effetActions = new Runnable[2];
+            effetActions[0] = () -> joueur.activerEffetCarte(cartePiochée, deck);
+            effetActions[1] = null;
+            showElegantPopup("Voulez-vous activer l'effet de cette carte ?", effetOptions, effetActions);
         }
-
-        if (choix == 0) { // Échanger
-            echangerCarteAvecMain(cartePiochée);
-        } else { // Défausser
-            if (cartePiochée.possedeEffet()) {
-                int activerEffet = JOptionPane.showConfirmDialog(
-                        this,
-                        "Voulez-vous activer l'effet de cette carte ?",
-                        "Activer l'effet",
-                        JOptionPane.YES_NO_OPTION);
-                if (activerEffet == JOptionPane.YES_OPTION) {
-                    joueur.activerEffetCarte(cartePiochée, deck); // Remplace joueurIA par l'autre joueur
+        // ...existing code for animation and défausse...
+        Point piochePosition = SwingUtilities.convertPoint(cartePiochéeLabel, 0, 0, this);
+        animationX = piochePosition.x;
+        animationY = piochePosition.y;
+        carteAnimeeLabel.setLocation(animationX, animationY);
+        carteAnimeeLabel.setVisible(true);
+        Point targetPosition = SwingUtilities.convertPoint(defaussePanel, 
+                defaussePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2, 
+                defaussePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2, 
+                this);
+        int targetX = targetPosition.x;
+        int targetY = targetPosition.y;
+        animationTimer = new Timer(10, new ActionListener() {
+            int step = 0;
+            int steps = 20;
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                step++;
+                int divisor = Math.max(1, (steps - step + 1));
+                animationX += (targetX - animationX) / divisor;
+                animationY += (targetY - animationY) / divisor;
+                carteAnimeeLabel.setLocation(animationX, animationY);
+                if (step >= steps) {
+                    animationTimer.stop();
+                    carteAnimeeLabel.setVisible(false);
+                    joueur.defausserCarte(deck, cartePiochée);
+                    afficherDerniereCarteDefausse();
+                    cartePiochéeLabel.setText("Aucune carte");
+                    cartePiochéeLabel.setIcon(null);
                 }
             }
-            Point piochePosition = SwingUtilities.convertPoint(cartePiochéeLabel, 0, 0, this);
-            animationX = piochePosition.x;
-            animationY = piochePosition.y;
-            carteAnimeeLabel.setLocation(animationX, animationY);
-            carteAnimeeLabel.setVisible(true);
-
-            // Position cible de la défausse (ici, vous pouvez ajuster la position de la
-            // défausse selon vos besoins)
-            Point targetPosition = SwingUtilities.convertPoint(defaussePanel,
-                    defaussePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2,
-                    defaussePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2,
-                    this);
-            int targetX = targetPosition.x;
-            int targetY = targetPosition.y;
-
-            animationTimer = new Timer(10, new ActionListener() {
-                int step = 0;
-                int steps = 20;
-
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    step++;
-                    int divisor = Math.max(1, (steps - step + 1)); // Empêche division par zéro
-                    animationX += (targetX - animationX) / divisor;
-                    animationY += (targetY - animationY) / divisor;
-
-                    carteAnimeeLabel.setLocation(animationX, animationY);
-                    if (step >= steps) {
-                        animationTimer.stop();
-                        carteAnimeeLabel.setVisible(false); // Carte disparait une fois l'animation terminée
-                        joueur.defausserCarte(deck, cartePiochée); // Défausser la carte après l'animation
-                        afficherDerniereCarteDefausse();
-                        cartePiochéeLabel.setText("Aucune carte");
-                        cartePiochéeLabel.setIcon(null);
-                    }
-                }
-            });
-            animationTimer.start();
-        }
-        compteurLabel.setText("Cartes: " + deck.getTaillePioche());
-
-    }
+        });
+        animationTimer.start();
+    };
+    // Utilise le décalage vertical pour placer le popup plus haut
+    showElegantPopup("Que voulez-vous faire avec cette carte ?\n" + cartePiochée, options, actions, -250);
+    compteurLabel.setText("Cartes: " + deck.getTaillePioche());
+}
 
     // Échanger la carte piochée avec une carte de la main
     private void echangerCarteAvecMain(Carte cartePiochée) {
@@ -1117,5 +1143,615 @@ public class PlateauGraphique extends JPanel implements Observateur {
             }
             valoPanel.add(label);
         }
+    }
+
+    
+    private void creerPanneauTutoriel() {
+        musique.playSoundEffect("Musique/me.wav");
+        tutorielPanel = new JPanel();
+        tutorielPanel.setLayout(new BorderLayout());
+        tutorielPanel.setBackground(new Color(0, 0, 0, 180));
+        tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
+    
+        // Panel principal pour le contenu
+        JPanel mainContentPanel = new JPanel(new BorderLayout());
+        mainContentPanel.setOpaque(false);
+    
+        // Contenu du tutoriel (texte)
+        JTextArea texteTutoriel = new JTextArea();
+        texteTutoriel.setText("TUTORIEL:\n\n"
+                + "Voici le début du Tamalou\n"
+                + "Regardez vos 2 premières cartes en bas de l'écran\n"
+                + "Elles seront les seules cartes que vous verrez en début de jeu\n"
+                + "Ces cartes serviront à calculer votre score");
+        texteTutoriel.setEditable(false);
+        texteTutoriel.setForeground(Color.WHITE);
+        texteTutoriel.setFont(new Font("Arial", Font.BOLD, 16));
+        texteTutoriel.setOpaque(false);
+        texteTutoriel.setFocusable(false);
+        texteTutoriel.setHighlighter(null);
+    
+        JPanel contenuPanel = new JPanel(new BorderLayout());
+        contenuPanel.setOpaque(false);
+        contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
+    
+        // Ajout de l'image en bas à gauche
+        try {
+            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
+            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+            JLabel imageLabel = new JLabel(new ImageIcon(img));
+            
+            // Panel pour positionner l'image en bas à gauche
+            JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+            imagePanel.setOpaque(false);
+            imagePanel.add(imageLabel);
+            
+            // Ajout des composants au panel principal
+            mainContentPanel.add(contenuPanel, BorderLayout.CENTER);
+            mainContentPanel.add(imagePanel, BorderLayout.SOUTH);
+        } catch (IOException e) {
+            // Si l'image n'est pas trouvée, on utilise juste le texte
+            mainContentPanel.add(contenuPanel, BorderLayout.CENTER);
+            System.err.println("Image du tutoriel non trouvée");
+        }
+    
+        tutorielPanel.add(mainContentPanel, BorderLayout.CENTER);
+        tutorielPanel.setVisible(false);
+    
+        // ECOUTEUR GLOBAL SUR tutorielPanel
+        MouseAdapter fermerTutoriel = new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                btnTamalou.setEnabled(false);
+                btnFinirTour.setEnabled(false);
+                piocheLabel.setEnabled(true);
+                defaussePanel.setEnabled(false);
+                musique.playSoundEffect("Musique/po.wav");
+                tutorielVisible = false;
+                tutorielPanel.setVisible(false);
+    
+                afficherTutorielPioche();
+            }
+        };
+        tutorielPanel.addMouseListener(fermerTutoriel);
+    
+        this.add(tutorielPanel);
+        this.setComponentZOrder(tutorielPanel, 0);
+    }
+    
+    private void afficherTutorielPioche() {
+        musique.playSoundEffect("Musique/me.wav");
+        JPanel tutorielPiochePanel = new JPanel();
+        tutorielPiochePanel.setLayout(new BorderLayout());
+        tutorielPiochePanel.setBackground(new Color(0, 0, 0, 180));
+        tutorielPiochePanel.setBounds(0, 0, getWidth() / 2, getHeight());
+    
+        // Contenu du tutoriel
+        JTextArea texteTutoriel = new JTextArea();
+        texteTutoriel.setText("TUTORIEL:\n\n"
+                + "Pour commencer, cliquez sur la pioche (le paquet de cartes illuminer en rouge)\n"
+                + "");
+        texteTutoriel.setEditable(false);
+        texteTutoriel.setForeground(Color.WHITE);
+        texteTutoriel.setFont(new Font("Arial", Font.BOLD, 16));
+        texteTutoriel.setOpaque(false);
+        texteTutoriel.setFocusable(false);
+        texteTutoriel.setHighlighter(null);
+    
+        JPanel contenuPanel = new JPanel(new BorderLayout());
+        contenuPanel.setOpaque(false);
+        contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
+    
+
+                // Ajout de l'image en bas à gauche
+                try {
+                    Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
+                    img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+                    JLabel imageLabel = new JLabel(new ImageIcon(img));
+                    
+                    // Panel pour positionner l'image en bas à gauche
+                    JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+                    imagePanel.setOpaque(false);
+                    imagePanel.add(imageLabel);
+                    tutorielPiochePanel.add(imagePanel, BorderLayout.SOUTH);
+                } catch (IOException e) {
+                    // Si l'image n'est pas trouvée, on utilise juste le texte
+                    tutorielPiochePanel.add(contenuPanel, BorderLayout.CENTER);
+                    System.err.println("Image du tutoriel non trouvée");
+                }
+        tutorielPiochePanel.add(contenuPanel);
+        tutorielPiochePanel.setVisible(true);
+    
+        // Ajouter un écouteur pour fermer ce tutoriel
+        MouseAdapter fermerTutoriel = new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                musique.playSoundEffect("Musique/po.wav");
+                tutorielPiochePanel.setVisible(false);
+                remove(tutorielPiochePanel);
+                revalidate();
+                repaint();
+                
+            }
+        };
+        tutorielPiochePanel.addMouseListener(fermerTutoriel);
+        texteTutoriel.addMouseListener(fermerTutoriel);
+        contenuPanel.addMouseListener(fermerTutoriel);
+    
+        this.add(tutorielPiochePanel);
+        this.setComponentZOrder(tutorielPiochePanel, 0);
+        revalidate();
+        repaint();
+    }
+    /* 
+    private void animerClignotementPioche() {
+        // Sauvegarder la bordure originale
+        Border bordureOriginale = piocheLabel.getBorder();
+        Color couleurOriginale = piocheLabel.getBackground();
+        
+        // Créer une bordure clignotante
+        Border bordureClignotante = BorderFactory.createLineBorder(Color.YELLOW, 3);
+        
+        Timer timerClignotement = new Timer(500, new ActionListener() {
+            boolean clignotementActif = true;
+            int compteur = 0;
+            
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (clignotementActif) {
+                    piocheLabel.setBorder(bordureClignotante);
+                    piocheLabel.setBackground(Color.YELLOW);
+                } else {
+                    piocheLabel.setBorder(bordureOriginale);
+                    piocheLabel.setBackground(couleurOriginale);
+                }
+                clignotementActif = !clignotementActif;
+                
+                // Arrêter après 6 clignotements (3 secondes)
+                compteur++;
+                if (compteur >= 6) {
+                    ((Timer)e.getSource()).stop();
+                    piocheLabel.setBorder(bordureOriginale);
+                    piocheLabel.setBackground(couleurOriginale);
+                }
+            }
+        });
+        timerClignotement.start();
+    }*/
+
+    private void afficherTutorielApresPioche() {
+        musique.playSoundEffect("Musique/me.wav");
+        JPanel tutorielPanel = new JPanel();
+        tutorielPanel.setLayout(new BorderLayout());
+        tutorielPanel.setBackground(new Color(0, 0, 0, 180));
+        tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
+    
+        // Contenu du tutoriel adapté
+        JTextArea texteTutoriel = new JTextArea();
+        texteTutoriel.setText("TUTORIEL:\n\n"
+                + "Maintenant que vous avez pioché une carte, vous avez deux options :\n\n"
+                + "1. ÉCHANGER: Remplacer une carte de votre main par cette carte\n"
+                + "2. DÉFAUSSER: Jeter cette carte (peut activer un effet spécial, a vous de découvrir tous les pouvoirs des cartes)\n\n"
+                + "Choisissez l'option qui vous convient le mieux !\n"
+                + " (le but est d'avoir le moins de points)");
+        texteTutoriel.setEditable(false);
+        texteTutoriel.setForeground(Color.WHITE);
+        texteTutoriel.setFont(new Font("Arial", Font.BOLD, 16));
+        texteTutoriel.setOpaque(false);
+        texteTutoriel.setFocusable(false);
+        texteTutoriel.setHighlighter(null);
+    
+        JPanel contenuPanel = new JPanel(new BorderLayout());
+        contenuPanel.setOpaque(false);
+        contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
+
+            
+        // Ajouter un bouton OK pour une meilleure expérience utilisateur
+        JButton okButton = new JButton("c'est bon!");
+        okButton.addActionListener(e -> {
+            musique.playSoundEffect("Musique/po.wav");
+            tutorielPanel.setVisible(false);
+            remove(tutorielPanel);
+            revalidate();
+            repaint();
+            afficherApresPioche(); 
+        });
+        
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setOpaque(false);
+        buttonPanel.add(okButton);
+        contenuPanel.add(buttonPanel, BorderLayout.SOUTH);
+
+        tutorielPanel.add(contenuPanel);
+        tutorielPanel.setVisible(true);
+    
+    
+        this.add(tutorielPanel);
+        this.setComponentZOrder(tutorielPanel, 0);
+        revalidate();
+        repaint();
+    }
+
+    private void afficherApresPioche() {
+        musique.playSoundEffect("Musique/me.wav");
+        JPanel tutorielPanel = new JPanel();
+        tutorielPanel.setLayout(new BorderLayout());
+        tutorielPanel.setBackground(new Color(0, 0, 0, 180));
+        tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
+    
+        // Contenu du tutoriel adapté
+        JTextArea texteTutoriel = new JTextArea();
+        texteTutoriel.setText("TUTORIEL:\n\n"
+                + "Maintenant que vous avez effectué votre action, deux options s'offrent à vous : ( en bas a droite) \n\n"
+                + "1. FINIR LE TOUR:\n"
+                + "   - Passez au joueur suivant\n"
+                + "   - Conservez vos cartes actuelles\n"
+                + "   - À utiliser quand vous ne voulez pas prendre de risque a annoncer tamalou car vous pensez avoir bcp de points de cartes\n\n"
+                + "2. ANNONCER TAMALOU:\n"
+                + "   - Déclarez que vous avez les meilleures cartes\n"
+                + "   - Si c'est vrai, vous etes forts\n"
+                + "   - Mais si c'est faux, vous gagner des points...\n"
+                + "   - À utiliser quand vous êtes confiant dans votre main\n\nEssayer d'appuyer sur fin de tour");
+        texteTutoriel.setEditable(false);
+        texteTutoriel.setForeground(Color.WHITE);
+        texteTutoriel.setFont(new Font("Arial", Font.BOLD, 14));
+        texteTutoriel.setOpaque(false);
+        texteTutoriel.setFocusable(false);
+        texteTutoriel.setHighlighter(null);
+    
+        JPanel contenuPanel = new JPanel(new BorderLayout());
+        contenuPanel.setOpaque(false);
+        contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
+    
+        // Ajouter un bouton OK pour une meilleure expérience utilisateur
+        JButton okButton = new JButton("D'accord");
+        okButton.addActionListener(e -> {
+            musique.playSoundEffect("Musique/po.wav");
+            tutorielPanel.setVisible(false);
+            remove(tutorielPanel);
+            revalidate();
+            repaint();
+        });
+        
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setOpaque(false);
+        buttonPanel.add(okButton);
+        contenuPanel.add(buttonPanel, BorderLayout.SOUTH);
+    
+        tutorielPanel.add(contenuPanel);
+        tutorielPanel.setVisible(true);
+    
+    
+        this.add(tutorielPanel);
+        this.setComponentZOrder(tutorielPanel, 0);
+        revalidate();
+        repaint();
+    }
+
+    private void afficherTutorielFinTour() {
+        musique.playSoundEffect("Musique/me.wav");
+        JPanel tutorielPanel = new JPanel();
+        tutorielPanel.setLayout(new BorderLayout());
+        tutorielPanel.setBackground(new Color(0, 0, 0, 180));
+        tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
+    
+        // Contenu du tutoriel adapté
+        JTextArea texteTutoriel = new JTextArea();
+        texteTutoriel.setText("TUTORIEL - Fin de tour\n\n"
+                + "Lorsque vous choisissez FINIR LE TOUR :\n\n"
+                + "- Votre tour se termine immédiatement\n"
+                + "- La main passe au joueur suivant\n"
+                + "- Toutes vos cartes restent en place\n"
+                + "- Aucun point n'est calculé pour l'instant\n\n"
+                + "Conseil stratégique :\n"
+                + "Choisissez cette option quand :\n"
+                + "- Vous n'êtes pas sûr de votre main\n"
+                + "- Vous voulez observer les actions des autres\n"
+                + "- Vous attendez une meilleure opportunité\n\n"
+                + "Attention :\n"
+                + "Si tous les joueurs passent leur tour sans annoncer Tamalou,\n"
+                + "Rien ne se passe et se sera votre tour\n"
+                + "Essayer d'appuyer sur Tamalou lorsque ce sera votre tour");
+        texteTutoriel.setEditable(false);
+        texteTutoriel.setForeground(Color.WHITE);
+        texteTutoriel.setFont(new Font("Arial", Font.BOLD, 11));
+        texteTutoriel.setOpaque(false);
+        texteTutoriel.setFocusable(false);
+        texteTutoriel.setHighlighter(null);
+    
+        JPanel contenuPanel = new JPanel(new BorderLayout());
+        contenuPanel.setOpaque(false);
+        contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
+    
+        // Ajouter un bouton OK pour une meilleure expérience utilisateur
+        JButton okButton = new JButton("D'accord");
+        musique.playSoundEffect("Musique/po.wav");
+        okButton.addActionListener(e -> {
+            tutorielPanel.setVisible(false);
+            remove(tutorielPanel);
+            revalidate();
+            repaint();
+        });
+        
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setOpaque(false);
+        buttonPanel.add(okButton);
+        contenuPanel.add(buttonPanel, BorderLayout.SOUTH);
+    
+        tutorielPanel.add(contenuPanel);
+        tutorielPanel.setVisible(true);
+    
+    
+        this.add(tutorielPanel);
+        this.setComponentZOrder(tutorielPanel, 0);
+        revalidate();
+        repaint();
+    }
+
+    private void afficherTutorielTamalou() {
+        musique.playSoundEffect("Musique/me.wav");
+        JPanel tutorielPanel = new JPanel();
+        tutorielPanel.setLayout(new BorderLayout());
+        tutorielPanel.setBackground(new Color(0, 0, 0, 180));
+        tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
+    
+        // Contenu du tutoriel adapté
+        JTextArea texteTutoriel = new JTextArea();
+        texteTutoriel.setText(" WOOHOO ! TAMALOU TIME ! \n\n"
+                + " VOUS SENTEZ LA VICTOIRE ?\n"
+                + "    Main parfaite? "
+                + "CE QUI VOUS ATTEND :\n"
+                + "    Si vous AVEZ la meilleure main :\n"   
+                + "       Vous prenez l'avantage !\n"
+                + "MAIS ATTENTION COWBOY :\n"
+                + "    Si vous vous TROMPEZ :\n"
+                + "      Pénalité immédiate !\n"
+                + "      Vos adversaires rigolent !\n"
+                + "      -1000 auras\n\n"
+                + "PRÊT À TENTER LE TOUT POUR LE TOUT ?");
+        texteTutoriel.setEditable(false);
+        texteTutoriel.setForeground(Color.WHITE);
+        texteTutoriel.setFont(new Font("Arial", Font.BOLD, 14));
+        texteTutoriel.setOpaque(false);
+        texteTutoriel.setFocusable(false);
+        texteTutoriel.setHighlighter(null);
+    
+        JPanel contenuPanel = new JPanel(new BorderLayout());
+        contenuPanel.setOpaque(false);
+        contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
+    
+        // Ajouter un bouton OK pour une meilleure expérience utilisateur
+        JButton okButton = new JButton("OUIIII");
+        okButton.addActionListener(e -> {
+
+            musique.playSoundEffect("Musique/po.wav");
+            tutorielPanel.setVisible(false);
+            remove(tutorielPanel);
+            revalidate();
+            repaint();
+            afficherTutorielQuestion(); 
+
+        });
+        
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setOpaque(false);
+        buttonPanel.add(okButton);
+        contenuPanel.add(buttonPanel, BorderLayout.SOUTH);
+    
+        tutorielPanel.add(contenuPanel);
+        tutorielPanel.setVisible(true);
+    
+    
+        this.add(tutorielPanel);
+        this.setComponentZOrder(tutorielPanel, 0);
+        revalidate();
+        repaint();
+    }
+
+    private void afficherTutorielQuestion() {
+        musique.playSoundEffect("Musique/me.wav");
+        JPanel tutorielPanel = new JPanel();
+        tutorielPanel.setLayout(new BorderLayout());
+        tutorielPanel.setBackground(new Color(0, 0, 0, 180));
+        tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
+    
+        // Contenu du tutoriel
+        JTextArea texteTutoriel = new JTextArea();
+        texteTutoriel.setText("FIN DU TUTORIEL! \n\n"
+                + "Avant que vous ne partiez, voyons si vous avez retenu les règles !\n\n"
+                + "Un paquet standard contient 52 cartes.\n"
+                + "Au Tamalou, chaque joueur reçoit 4 cartes.\n\n"
+                + "Si 6 joueurs participent à la partie :\n"
+                + "Combien de cartes restera-t-il dans la pioche\n" 
+                + "après avoir distribué les cartes aux joueurs aux 1er tour\n");
+        texteTutoriel.setEditable(false);
+        texteTutoriel.setForeground(Color.WHITE);
+        texteTutoriel.setFont(new Font("Arial", Font.BOLD, 14));
+        texteTutoriel.setOpaque(false);
+        texteTutoriel.setFocusable(false);
+        texteTutoriel.setHighlighter(null);
+    
+        JPanel contenuPanel = new JPanel(new BorderLayout());
+        contenuPanel.setOpaque(false);
+        contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+        contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
+    
+        // Panel pour les boutons de réponse
+        JPanel reponsesPanel = new JPanel(new GridLayout(2, 2, 10, 10));
+        reponsesPanel.setOpaque(false);
+        
+        // Création des boutons de réponse
+        String[] reponses = {"17,5", "28", "52", "quarante douze"};
+        for (String reponse : reponses) {
+            JButton btnReponse = new JButton(reponse);
+            btnReponse.setFont(new Font("Arial", Font.BOLD, 16));
+            btnReponse.setForeground(Color.WHITE);
+            btnReponse.setBackground(new Color(70, 70, 70));
+            btnReponse.setFocusPainted(false);
+            btnReponse.setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
+            
+            btnReponse.addActionListener(e -> {
+                musique.playSoundEffect("Musique/po.wav");
+                tutorielPanel.setVisible(false);
+                remove(tutorielPanel);
+                revalidate();
+                repaint();
+                afficherfintutotiel(); 
+                
+            });
+            
+            reponsesPanel.add(btnReponse);
+        }
+    
+        JPanel bottomPanel = new JPanel(new BorderLayout());
+        bottomPanel.setOpaque(false);
+        bottomPanel.add(reponsesPanel, BorderLayout.CENTER);
+        contenuPanel.add(bottomPanel, BorderLayout.SOUTH);
+    
+        tutorielPanel.add(contenuPanel);
+        tutorielPanel.setVisible(true);
+    
+        this.add(tutorielPanel);
+        this.setComponentZOrder(tutorielPanel, 0);
+        revalidate();
+        repaint();
+    }
+
+    private void afficherfintutotiel() {
+        musique.playSoundEffect("Musique/me.wav");
+        JPanel tutorielPanel = new JPanel();
+        tutorielPanel.setLayout(new BorderLayout());
+        tutorielPanel.setBackground(new Color(0, 0, 0, 180));
+        tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
+    
+        // Contenu du tutoriel adapté
+        JTextArea texteTutoriel = new JTextArea();
+        texteTutoriel.setText("Vous avez sans doute raison\n"
+        +"De toute facon je ne sais pas compter.");
+        texteTutoriel.setEditable(false);
+        texteTutoriel.setForeground(Color.WHITE);
+        texteTutoriel.setFont(new Font("Arial", Font.BOLD, 14));
+        texteTutoriel.setOpaque(false);
+        texteTutoriel.setFocusable(false);
+        texteTutoriel.setHighlighter(null);
+    
+        JPanel contenuPanel = new JPanel(new BorderLayout());
+        contenuPanel.setOpaque(false);
+        contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+                                        // Ajout de l'image en bas à gauche
+                                        try {
+                                            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
+                                            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+                                            JLabel imageLabel = new JLabel(new ImageIcon(img));
+                                            
+                                            // Panel pour positionner l'image en bas à gauche
+                                            JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+                                            imagePanel.setOpaque(false);
+                                            imagePanel.add(imageLabel);
+                                            tutorielPanel.add(imagePanel, BorderLayout.SOUTH);
+                                        } catch (IOException e) {
+                                            // Si l'image n'est pas trouvée, on utilise juste le texte
+                                            tutorielPanel.add(contenuPanel, BorderLayout.CENTER);
+                                            System.err.println("Image du tutoriel non trouvée");
+                                        }
+        contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
+    
+        // Ajouter un écouteur pour fermer ce tutoriel
+        MouseAdapter fermerTutoriel = new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent e) {
+                musique.playSoundEffect("Musique/po.wav");
+                JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(PlateauGraphique.this);
+                frame.dispose();
+                musique.stopMusic();
+                
+                // Recréer et afficher le menu principal
+                SwingUtilities.invokeLater(() -> {
+                    Musique.getInstance().playMusic2("Musique/cla.wav");
+                    JFrame menuFrame = new JFrame("TAMALOUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
+                    Menu menu = new Menu(menuFrame);
+                    menuFrame.setContentPane(menu);
+                    
+                    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+                    menuFrame.setSize(screenSize.width, screenSize.height);
+                    menuFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                    menuFrame.setUndecorated(true);
+                    menuFrame.setVisible(true);
+                });
+
+            }
+        };
+        tutorielPanel.addMouseListener(fermerTutoriel);
+        texteTutoriel.addMouseListener(fermerTutoriel);
+        contenuPanel.addMouseListener(fermerTutoriel);
+        
+        JPanel buttonPanel = new JPanel();
+        buttonPanel.setOpaque(false);
+        contenuPanel.add(buttonPanel, BorderLayout.SOUTH);
+    
+        tutorielPanel.add(contenuPanel);
+        tutorielPanel.setVisible(true);
+    
+    
+        this.add(tutorielPanel);
+        this.setComponentZOrder(tutorielPanel, 0);
+        revalidate();
+        repaint();
+    }
+
+    
+    // Affiche un popup élégant, sans barre du haut, non fermable par la croix
+    private void showElegantPopup(String message, String[] options, Runnable[] actions) {
+        showElegantPopup(message, options, actions, 0);
+    }
+
+    // Surcharge avec décalage vertical
+    private void showElegantPopup(String message, String[] options, Runnable[] actions, int verticalOffset) {
+        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), true);
+        dialog.setUndecorated(true);
+        dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        dialog.setLayout(new BorderLayout());
+        dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
+        dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
+
+        JLabel label = new JLabel("<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
+        label.setForeground(Color.WHITE);
+        label.setFont(new Font("Georgia", Font.BOLD, 22));
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
+        dialog.add(label, BorderLayout.CENTER);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
+        buttonPanel.setOpaque(false);
+        for (int i = 0; i < options.length; i++) {
+            JButton btn = new JButton(options[i]);
+            btn.setFont(new Font("Georgia", Font.BOLD, 18));
+            btn.setBackground(new Color(255, 215, 0));
+            btn.setForeground(Color.BLACK);
+            btn.setFocusPainted(false);
+            btn.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
+            int idx = i;
+            btn.addActionListener(e -> {
+                dialog.dispose();
+                if (actions[idx] != null) actions[idx].run();
+            });
+            buttonPanel.add(btn);
+        }
+        dialog.add(buttonPanel, BorderLayout.SOUTH);
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        if (verticalOffset != 0) {
+            Point loc = dialog.getLocation();
+            dialog.setLocation(loc.x, loc.y + verticalOffset);
+        }
+        dialog.setVisible(true);
     }
 }
