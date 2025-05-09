@@ -97,6 +97,7 @@ public class OptionsMenu extends JPanel {
         // Bouton retour
         btnBack = new JButton("Retour");
         btnBack.addActionListener(e -> {
+            musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new Menu(frame));
             frame.revalidate();
         });

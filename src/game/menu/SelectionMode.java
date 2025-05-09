@@ -82,6 +82,7 @@ public class SelectionMode extends JPanel {
         btnTutoriel.setFocusPainted(false);
         btnTutoriel.addActionListener(e -> {
             Musique musicPlayer = Musique.getInstance();
+            musicPlayer.playSoundEffect("Musique/po.wav");
             musicPlayer.stopMusic(); // Arrête la musique actuelle
             musicPlayer.playMusic2("Musique/Clair.wav"); // Joue la nouvelle musique
             musicPlayer.playSoundEffect("Musique/po.wav");

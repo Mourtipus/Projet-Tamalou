@@ -390,11 +390,13 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     piocheLabel.setBorder(normal);
                     defaussePanel.setBorder(normal);
                     SwingUtilities.invokeLater(() -> {
+                        if(afficherTutorielAuDemarrage){
                         afficherTutorielApresPioche();
                         btnTamalou.setEnabled(false);
                         btnFinirTour.setEnabled(true);
                         piocheLabel.setEnabled(false);
                         defaussePanel.setEnabled(false);
+                    }
                     });
 
                     piocherCarte();
@@ -485,7 +487,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 removeTimer.setRepeats(false);
                 removeTimer.start();
                 SwingUtilities.invokeLater(() -> {
+                    if(afficherTutorielAuDemarrage){
                     afficherTutorielFinTour();
+                    }
                 });
             }
 
@@ -520,7 +524,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 removeTimer.setRepeats(false);
                 removeTimer.start();
                 SwingUtilities.invokeLater(() -> {
-                    afficherTutorielTamalou();
+                    if(afficherTutorielAuDemarrage){
+                        afficherTutorielTamalou();
+                    }
                 });
             }
 
@@ -781,85 +787,57 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
     }
 
-    // Afficher une popup pour choisir entre défausser ou échanger la carte
-    private void afficherPopupChoix(Carte cartePiochée) {
-        String[] options = { "Échanger", "Défausser" };
-        JOptionPane optionPane = new JOptionPane(
-                "Que voulez-vous faire avec cette carte ? \n" + cartePiochée,
-                JOptionPane.QUESTION_MESSAGE,
-                JOptionPane.YES_NO_OPTION,
-                null,
-                options,
-                options[0]);
-
-        JDialog dialog = optionPane.createDialog(this, "Choix de l'action");
-        Point currentLocation = dialog.getLocation();
-        dialog.setLocation(currentLocation.x, currentLocation.y - 250);
-        dialog.setVisible(true);
-
-        Object selectedValue = optionPane.getValue();
-        int choix;
-        if (selectedValue == null) {
-            choix = JOptionPane.CLOSED_OPTION;
-        } else {
-            choix = (selectedValue.equals(options[0])) ? 0 : 1;
+   // Afficher une popup pour choisir entre défausser ou échanger la carte
+   private void afficherPopupChoix(Carte cartePiochée) {
+    String[] options = { "Échanger", "Défausser" };
+    Runnable[] actions = new Runnable[2];
+    actions[0] = () -> echangerCarteAvecMain(cartePiochée);
+    actions[1] = () -> {
+        if (cartePiochée.possedeEffet()) {
+            String[] effetOptions = {"Activer l'effet", "Ignorer"};
+            Runnable[] effetActions = new Runnable[2];
+            effetActions[0] = () -> joueur.activerEffetCarte(cartePiochée, deck);
+            effetActions[1] = null;
+            showElegantPopup("Voulez-vous activer l'effet de cette carte ?", effetOptions, effetActions);
         }
-
-        if (choix == 0) { // Échanger
-            echangerCarteAvecMain(cartePiochée);
-        } else { // Défausser
-            if (cartePiochée.possedeEffet()) {
-                int activerEffet = JOptionPane.showConfirmDialog(
-                        this,
-                        "Voulez-vous activer l'effet de cette carte ?",
-                        "Activer l'effet",
-                        JOptionPane.YES_NO_OPTION);
-                if (activerEffet == JOptionPane.YES_OPTION) {
-                    joueur.activerEffetCarte(cartePiochée, deck); // Remplace joueurIA par l'autre joueur
+        // ...existing code for animation and défausse...
+        Point piochePosition = SwingUtilities.convertPoint(cartePiochéeLabel, 0, 0, this);
+        animationX = piochePosition.x;
+        animationY = piochePosition.y;
+        carteAnimeeLabel.setLocation(animationX, animationY);
+        carteAnimeeLabel.setVisible(true);
+        Point targetPosition = SwingUtilities.convertPoint(defaussePanel, 
+                defaussePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2, 
+                defaussePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2, 
+                this);
+        int targetX = targetPosition.x;
+        int targetY = targetPosition.y;
+        animationTimer = new Timer(10, new ActionListener() {
+            int step = 0;
+            int steps = 20;
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                step++;
+                int divisor = Math.max(1, (steps - step + 1));
+                animationX += (targetX - animationX) / divisor;
+                animationY += (targetY - animationY) / divisor;
+                carteAnimeeLabel.setLocation(animationX, animationY);
+                if (step >= steps) {
+                    animationTimer.stop();
+                    carteAnimeeLabel.setVisible(false);
+                    joueur.defausserCarte(deck, cartePiochée);
+                    afficherDerniereCarteDefausse();
+                    cartePiochéeLabel.setText("Aucune carte");
+                    cartePiochéeLabel.setIcon(null);
                 }
             }
-            Point piochePosition = SwingUtilities.convertPoint(cartePiochéeLabel, 0, 0, this);
-            animationX = piochePosition.x;
-            animationY = piochePosition.y;
-            carteAnimeeLabel.setLocation(animationX, animationY);
-            carteAnimeeLabel.setVisible(true);
-
-            // Position cible de la défausse (ici, vous pouvez ajuster la position de la
-            // défausse selon vos besoins)
-            Point targetPosition = SwingUtilities.convertPoint(defaussePanel,
-                    defaussePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2,
-                    defaussePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2,
-                    this);
-            int targetX = targetPosition.x;
-            int targetY = targetPosition.y;
-
-            animationTimer = new Timer(10, new ActionListener() {
-                int step = 0;
-                int steps = 20;
-
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    step++;
-                    int divisor = Math.max(1, (steps - step + 1)); // Empêche division par zéro
-                    animationX += (targetX - animationX) / divisor;
-                    animationY += (targetY - animationY) / divisor;
-
-                    carteAnimeeLabel.setLocation(animationX, animationY);
-                    if (step >= steps) {
-                        animationTimer.stop();
-                        carteAnimeeLabel.setVisible(false); // Carte disparait une fois l'animation terminée
-                        joueur.defausserCarte(deck, cartePiochée); // Défausser la carte après l'animation
-                        afficherDerniereCarteDefausse();
-                        cartePiochéeLabel.setText("Aucune carte");
-                        cartePiochéeLabel.setIcon(null);
-                    }
-                }
-            });
-            animationTimer.start();
-        }
-        compteurLabel.setText("Cartes: " + deck.getTaillePioche());
-
-    }
+        });
+        animationTimer.start();
+    };
+    // Utilise le décalage vertical pour placer le popup plus haut
+    showElegantPopup("Que voulez-vous faire avec cette carte ?\n" + cartePiochée, options, actions, -250);
+    compteurLabel.setText("Cartes: " + deck.getTaillePioche());
+}
 
     // Échanger la carte piochée avec une carte de la main
     private void echangerCarteAvecMain(Carte cartePiochée) {
@@ -1726,5 +1704,54 @@ public class PlateauGraphique extends JPanel implements Observateur {
         this.setComponentZOrder(tutorielPanel, 0);
         revalidate();
         repaint();
+    }
+
+    
+    // Affiche un popup élégant, sans barre du haut, non fermable par la croix
+    private void showElegantPopup(String message, String[] options, Runnable[] actions) {
+        showElegantPopup(message, options, actions, 0);
+    }
+
+    // Surcharge avec décalage vertical
+    private void showElegantPopup(String message, String[] options, Runnable[] actions, int verticalOffset) {
+        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), true);
+        dialog.setUndecorated(true);
+        dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        dialog.setLayout(new BorderLayout());
+        dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
+        dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
+
+        JLabel label = new JLabel("<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
+        label.setForeground(Color.WHITE);
+        label.setFont(new Font("Georgia", Font.BOLD, 22));
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
+        dialog.add(label, BorderLayout.CENTER);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
+        buttonPanel.setOpaque(false);
+        for (int i = 0; i < options.length; i++) {
+            JButton btn = new JButton(options[i]);
+            btn.setFont(new Font("Georgia", Font.BOLD, 18));
+            btn.setBackground(new Color(255, 215, 0));
+            btn.setForeground(Color.BLACK);
+            btn.setFocusPainted(false);
+            btn.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
+            int idx = i;
+            btn.addActionListener(e -> {
+                dialog.dispose();
+                if (actions[idx] != null) actions[idx].run();
+            });
+            buttonPanel.add(btn);
+        }
+        dialog.add(buttonPanel, BorderLayout.SOUTH);
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+        if (verticalOffset != 0) {
+            Point loc = dialog.getLocation();
+            dialog.setLocation(loc.x, loc.y + verticalOffset);
+        }
+        dialog.setVisible(true);
     }
 }

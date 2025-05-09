@@ -69,7 +69,7 @@ public class DifficultySelection extends JPanel {
         btnEasy.addActionListener(e -> {
             Musique.getInstance().stopMusic(); // Arrête la musique actuelle
             frame.dispose(); // Ferme le menu
-            Musique.getInstance().playMusic2("Musique/Clair.wav"); // Joue la nouvelle musique
+            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
             lancer_partie(SelectionVar.gm, 0);
         });
         add(btnEasy);
@@ -79,7 +79,7 @@ public class DifficultySelection extends JPanel {
         btnMedium.addActionListener(e -> {
             Musique.getInstance().stopMusic(); // Arrête la musique actuelle
             frame.dispose(); // Ferme le menu
-            Musique.getInstance().playMusic2("Musique/Clair.wav"); // Joue la nouvelle musique
+            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
             lancer_partie(SelectionVar.gm, 1);
         });
         add(btnMedium);
@@ -89,7 +89,7 @@ public class DifficultySelection extends JPanel {
         btnHard.addActionListener(e -> {
             Musique.getInstance().stopMusic(); // Arrête la musique actuelle
             frame.dispose(); // Ferme le menu
-            Musique.getInstance().playMusic2("Musique/Clair.wav"); // Joue la nouvelle musique
+            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
             lancer_partie(SelectionVar.gm, 2);
         });
         add(btnHard);

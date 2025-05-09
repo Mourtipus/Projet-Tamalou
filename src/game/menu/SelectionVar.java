@@ -80,7 +80,7 @@ public class SelectionVar extends JPanel {
         valorise.addActionListener(e -> {
             gm = 1;
             Musique musicPlayer = Musique.getInstance();
-            musicPlayer.playSoundEffect("Musique/Larsa.wav");
+            musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new DifficultySelection(frame));
             frame.revalidate();
         });
@@ -91,7 +91,7 @@ public class SelectionVar extends JPanel {
         poker.addActionListener(e -> {
             gm = 2;
             Musique musicPlayer = Musique.getInstance();
-            musicPlayer.playSoundEffect("Musique/Larsa.wav");
+            musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new DifficultySelection(frame));
             frame.revalidate();
         });

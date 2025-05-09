@@ -61,6 +61,7 @@ public class Menu extends JPanel {
         btnOptions = createImageButton(optionsIcon, optionsHoverIcon);
         btnOptions.setLocation(middleW - 100, middleH-100);
         btnOptions.addActionListener(e -> {
+            musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new OptionsMenu(frame, musicPlayer));
             frame.revalidate();
         });        
