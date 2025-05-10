@@ -1707,51 +1707,53 @@ public class PlateauGraphique extends JPanel implements Observateur {
     }
 
     
-    // Affiche un popup élégant, sans barre du haut, non fermable par la croix
-    private void showElegantPopup(String message, String[] options, Runnable[] actions) {
-        showElegantPopup(message, options, actions, 0);
+private void showElegantPopup(String message, String[] options, Runnable[] actions) {
+    showElegantPopup(message, options, actions, 0);
+}
+
+private void showElegantPopup(String message, String[] options, Runnable[] actions, int verticalOffset) {
+    JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), true);
+    dialog.setUndecorated(true);
+    dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+    dialog.setLayout(new BorderLayout());
+    dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
+    dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
+
+    JLabel label = new JLabel("<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
+    label.setForeground(Color.WHITE);
+    label.setFont(new Font("Georgia", Font.BOLD, 22));
+    label.setHorizontalAlignment(SwingConstants.CENTER);
+    label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
+    dialog.add(label, BorderLayout.CENTER);
+
+    JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
+    buttonPanel.setOpaque(false);
+
+    for (int i = 0; i < options.length; i++) {
+        buttonPanel.add(createElegantButton(options[i], actions[i], dialog));
     }
+    dialog.add(buttonPanel, BorderLayout.SOUTH);
 
-    // Surcharge avec décalage vertical
-    private void showElegantPopup(String message, String[] options, Runnable[] actions, int verticalOffset) {
-        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), true);
-        dialog.setUndecorated(true);
-        dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-        dialog.setLayout(new BorderLayout());
-        dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
-        dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
-
-        JLabel label = new JLabel("<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
-        label.setForeground(Color.WHITE);
-        label.setFont(new Font("Georgia", Font.BOLD, 22));
-        label.setHorizontalAlignment(SwingConstants.CENTER);
-        label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
-        dialog.add(label, BorderLayout.CENTER);
-
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
-        buttonPanel.setOpaque(false);
-        for (int i = 0; i < options.length; i++) {
-            JButton btn = new JButton(options[i]);
-            btn.setFont(new Font("Georgia", Font.BOLD, 18));
-            btn.setBackground(new Color(255, 215, 0));
-            btn.setForeground(Color.BLACK);
-            btn.setFocusPainted(false);
-            btn.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
-            int idx = i;
-            btn.addActionListener(e -> {
-                dialog.dispose();
-                if (actions[idx] != null) actions[idx].run();
-            });
-            buttonPanel.add(btn);
-        }
-        dialog.add(buttonPanel, BorderLayout.SOUTH);
-
-        dialog.pack();
-        dialog.setLocationRelativeTo(this);
-        if (verticalOffset != 0) {
-            Point loc = dialog.getLocation();
-            dialog.setLocation(loc.x, loc.y + verticalOffset);
-        }
-        dialog.setVisible(true);
+    dialog.pack();
+    dialog.setLocationRelativeTo(this);
+    if (verticalOffset != 0) {
+        Point loc = dialog.getLocation();
+        dialog.setLocation(loc.x, loc.y + verticalOffset);
     }
+    dialog.setVisible(true);
+}
+
+private JButton createElegantButton(String text, Runnable action, JDialog dialog) {
+    JButton btn = new JButton(text);
+    btn.setFont(new Font("Georgia", Font.BOLD, 18));
+    btn.setBackground(new Color(255, 215, 0));
+    btn.setForeground(Color.BLACK);
+    btn.setFocusPainted(false);
+    btn.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
+    btn.addActionListener(e -> {
+        dialog.dispose();
+        if (action != null) action.run();
+    });
+    return btn;
+}
 }
