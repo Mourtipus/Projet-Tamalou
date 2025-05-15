@@ -602,7 +602,7 @@ showElegantPopup("Choisissez une carte à échanger :", cartesMain, actions);
                 }
                 tourActuelLabel.setText("Regardez vos cartes ! Joueur " + (i + 1));
                 mettreAJourAffichage();
-                Thread.sleep(1000); // 5 secondes d'affichage
+                Thread.sleep(5000); // 5 secondes d'affichage
 
                 // Re-cache les 2 premières cartes du joueur courant
                 for (int j = 0; j < main.size(); j++) {

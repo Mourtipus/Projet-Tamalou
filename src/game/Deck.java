@@ -44,6 +44,15 @@ public class Deck {
     public Carte piocher() {
         if (!pioche.isEmpty()) {
             Carte carte = pioche.remove(0);
+            if (Game.gamemode == 1) {
+                if (this.getTaillePioche() == 30 || this.getTaillePioche() == 20 || this.getTaillePioche() == 10
+                        || this.getTaillePioche() == 0) {
+                    PlateauGraphique.valoPanel.removeAll();
+                    Manche.révélerValorisé();
+                    PlateauGraphique.actuvalo();
+                }
+
+            }
             if (!carte.isVisible()) {
                 carte.retourner();
             }
@@ -51,6 +60,7 @@ public class Deck {
         }
         return null;
     }
+
 
     public void melangerPioche() {
         Collections.shuffle(pioche);

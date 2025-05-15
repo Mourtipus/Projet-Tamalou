@@ -43,6 +43,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private JLabel piocheLabel;
     private JLabel compteurLabel;
     private JPanel vueCartePiochéePanel;
+    
     private JLabel cartePiochéeLabel;
     private JLabel defaussePanel;
     private JLabel carteAnimeeLabel;
@@ -53,7 +54,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private ArrayList<Joueur> joueurs;
     private JLabel tourActuelLabel;
     private JPanel scorePanel;
-    private JPanel valoPanel;
+    public static JPanel valoPanel;
     private ArrayList<JLabel> scoreLabels;
     private JButton btnTamalou;
     private JButton btnFinirTour;
@@ -1055,6 +1056,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             scoreLabels.get(i).setText(j.getNom() + " : " + j.getScore() + " points");
         }
     }
+    
 
     public void setComponentsEnabled(boolean enabled) {
         btnTamalou.setEnabled(enabled);
@@ -1100,7 +1102,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
     }
 
-    private void actuvalo() {
+    public static void actuvalo() {
         for (Carte c : Manche.valorisé) {
             JLabel label = new JLabel();
             if (c == null) {
@@ -1140,6 +1142,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             valoPanel.add(label);
         }
     }
+
 
     
     private void creerPanneauTutoriel() {
