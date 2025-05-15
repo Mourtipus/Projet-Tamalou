@@ -10,22 +10,20 @@ public class Game {
     private ArrayList<Joueur> joueurs;
     private Deck deck;
     private Manche currentManche;
-    public static Variante variante;
     private PlateauGraphique plateauGraphique;
+    public static int gamemode;
 
-
-    public Game(ArrayList<Joueur> joueurs, Deck deck, Variante var) {
+    public Game(ArrayList<Joueur> joueurs, Deck deck, int gamemode) {
         this.joueurs = joueurs;
         this.deck = deck;
-        variante = var;
         this.plateauGraphique = null;
-        startNewManche();
+        Game.gamemode = gamemode;
     }
 
     public void startNewManche() {
         plateauGraphique.done = false;
         deck.remettreCartesDansDeck(joueurs); // Remettre toutes les cartes dans le deck
-        currentManche = new Manche(joueurs, variante, deck);
+        currentManche = new Manche(joueurs, deck);
         plateauGraphique.setCarteVisible(true);
         plateauGraphique.setComponentsEnabled(false);
         new SwingWorker<Void, Void>() {
@@ -140,11 +138,11 @@ public class Game {
         return false; // La partie continue
     }
 
-    public static void lancer_partie(Variante variante, int ia) {
-        lancer_partie(variante, ia, false);
+    public static void lancer_partie(int gamemode, int ia) {
+        lancer_partie(gamemode, ia, false);
     }
 
-    public static void lancer_partie(Variante variante, int ia,boolean tutoriel) {
+    public static void lancer_partie(int gamemode, int ia,boolean tutoriel) {
         SwingUtilities.invokeLater(() -> {
             // Initialisation des joueurs et du plateau
             ArrayList<Joueur> joueurs = new ArrayList<>();
@@ -160,7 +158,7 @@ public class Game {
             joueurIA.setJoueursPartie(joueurs);
             joueurIA2.setJoueursPartie(joueurs);
             joueurIA3.setJoueursPartie(joueurs);
-
+            
 
             Plateau plateau = new Plateau(800, 600);
             Musique musicPlayer = Musique.getInstance();
@@ -170,12 +168,12 @@ public class Game {
             fenetre.setLayout(new BorderLayout());
 
             Deck deck;
-            if (variante == Variante.ORIGINALE || variante == Variante.V_POKER) {
+            if (gamemode == 0 || gamemode == 2) {
                 deck = new Deck(52);
             } else {
                 deck = new Deck(56);
             }
-            Game game = new Game(joueurs, deck, variante);
+            Game game = new Game(joueurs, deck, gamemode);
 
             PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, joueurIA2, joueurIA3,
                     deck, musicPlayer, joueurs, game,tutoriel);
@@ -184,7 +182,7 @@ public class Game {
             joueurIA2.ajouterObservateur(plateauGraphique);
             joueurIA3.ajouterObservateur(plateauGraphique);
             joueurIA.setPlateauGraphique(plateauGraphique);
-            joueurIA2.setPlateauGraphique(plateauGraphique);
+            joueurIA2.setPlateauGraphique(plateauGraphique); 
             joueurIA3.setPlateauGraphique(plateauGraphique);
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
 
@@ -199,7 +197,6 @@ public class Game {
 
         });
     }
-
 
     public void setPlateauGraphique(PlateauGraphique plateauGraphique) {
         this.plateauGraphique = plateauGraphique;
