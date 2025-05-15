@@ -252,6 +252,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                 }
             }
         });
+        afficherMainsDepart();
     }
 
     public void setTourEnCours(boolean valeur) {
@@ -419,6 +420,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                 null,
                 options,
                 options[0]);
+                
         if (choix == 0) { // Échanger
             echangerCarteAvecMain(cartePiochée);
         } else { // Défausser
@@ -574,5 +576,51 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
             case 3: return mainJoueur4Vue;
             default: return mainJoueur1Vue;
         }
+    }
+    private void afficherMainsDepart() {
+        setComponentsEnabled(false); // Désactive les boutons pendant la présentation
+        new javax.swing.SwingWorker<Void, Void>() {
+            @Override
+            protected Void doInBackground() throws Exception {
+                for (int i = 0; i < joueurs.size(); i++) {
+                    currentPlayerIndex = i;
+                    // Rendre visibles toutes les cartes du joueur courant
+                    for (game.carte.Carte c : joueurs.get(i).getMain()) {
+                        if (!c.isVisible()) c.retourner();
+                    }
+                    tourActuelLabel.setText("Regardez vos cartes ! Joueur " + (i + 1));
+                    mettreAJourAffichage();
+                    Thread.sleep(5000); // 5 secondes d'affichage
+
+                    // Re-cache les cartes du joueur courant
+                    for (game.carte.Carte c : joueurs.get(i).getMain()) {
+                        if (c.isVisible()) c.retourner();
+                    }
+                    mettreAJourAffichage();
+                    Thread.sleep(800); // Petite pause entre joueurs
+                }
+                return null;
+            }
+
+            @Override
+            protected void done() {
+                // Après la présentation, démarre la partie normalement
+                currentPlayerIndex = 0;
+                tourActuelLabel.setText("Tour de : Joueur 1");
+                mettreAJourAffichage();
+                setComponentsEnabled(true); // Réactive les boutons
+            }
+        }.execute();
+    }
+
+    /**
+     * Active ou désactive tous les boutons et actions du plateau.
+     */
+    private void setComponentsEnabled(boolean enabled) {
+        if (btnFinirTour != null) btnFinirTour.setEnabled(enabled);
+        if (btnTamalou != null) btnTamalou.setEnabled(enabled);
+        if (piocheLabel != null) piocheLabel.setEnabled(enabled);
+        if (defaussePanel != null) defaussePanel.setEnabled(enabled);
+        // Ajoute ici d'autres composants si besoin
     }
 }

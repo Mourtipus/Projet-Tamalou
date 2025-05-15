@@ -3,83 +3,131 @@ package game.menu;
 import game.music_de_fond.Musique;
 import game.view.CarteVue;
 
+import javax.sound.sampled.FloatControl;
 import javax.swing.*;
 import java.awt.*;
-import javax.sound.sampled.FloatControl;
 
 public class OptionsMenu extends JPanel {
     private JSlider volumeSlider;
     private JButton btnBack;
     private Musique musicPlayer;
     private JFrame frame;
-    private JComboBox<String> themeComboBox; // ComboBox pour choisir le thème
+
+    private JButton themeButton1;
+    private JButton themeButton2;
+    private Image backgroundImage;
 
     public OptionsMenu(JFrame frame, Musique musicPlayer) {
         this.frame = frame;
         this.musicPlayer = musicPlayer;
 
+        // Charger le fond
+        backgroundImage = loadImage("Images/fond_opt.png");
+
         setLayout(new BorderLayout());
 
-        // Label pour le titre
         JLabel titleLabel = new JLabel("Options", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 40));
+        titleLabel.setForeground(Color.WHITE); // Meilleure lisibilité
         add(titleLabel, BorderLayout.NORTH);
 
-        // Slider pour régler le volume
-        volumeSlider = new JSlider(JSlider.HORIZONTAL, 0, 100, 50); // Min: 0, Max: 100, Valeur par défaut: 50
+        // Volume
+        volumeSlider = new JSlider(JSlider.HORIZONTAL, 0, 100, 50);
         volumeSlider.setMajorTickSpacing(25);
         volumeSlider.setPaintTicks(true);
         volumeSlider.setPaintLabels(true);
         volumeSlider.addChangeListener(e -> setVolume(volumeSlider.getValue()));
 
-        JPanel centerPanel = new JPanel();
-        centerPanel.add(new JLabel("Volume: "));
-        centerPanel.add(volumeSlider);
+        JPanel centerPanel = new JPanel() {
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                setOpaque(false);
+            }
+        };
+        centerPanel.setOpaque(false);
+        centerPanel.setLayout(new BoxLayout(centerPanel, BoxLayout.Y_AXIS));
 
-        // Ajout de la JComboBox pour le choix du thème
-        JLabel themeLabel = new JLabel("Choisir un thème :");
-        themeComboBox = new JComboBox<>(new String[]{"Thème 1", "Thème 2"});
-        themeComboBox.setSelectedIndex(0); // Par défaut, thème 1 sélectionné
-        themeComboBox.addActionListener(e -> updateTheme());
+        JPanel volumePanel = new JPanel();
+        volumePanel.setOpaque(false);
+        volumePanel.add(new JLabel("Volume :"));
+        volumePanel.add(volumeSlider);
+        centerPanel.add(volumePanel);
 
-        centerPanel.add(themeLabel);
-        centerPanel.add(themeComboBox);
+        JPanel themePanel = new JPanel();
+        themePanel.setOpaque(false);
+        themePanel.setBorder(BorderFactory.createTitledBorder("Choisir un thème :"));
+
+        themeButton1 = createThemeButton("1");
+        themeButton2 = createThemeButton("2");
+
+        themePanel.add(themeButton1);
+        themePanel.add(themeButton2);
+        centerPanel.add(themePanel);
+
         add(centerPanel, BorderLayout.CENTER);
 
-        // Bouton retour
         btnBack = new JButton("Retour");
         btnBack.addActionListener(e -> {
             frame.setContentPane(new Menu(frame));
             frame.revalidate();
         });
         add(btnBack, BorderLayout.SOUTH);
+
+        highlightSelectedTheme("1");
     }
 
     private void setVolume(int volume) {
         if (musicPlayer != null && musicPlayer.getClip() != null) {
             FloatControl gainControl = (FloatControl) musicPlayer.getClip().getControl(FloatControl.Type.MASTER_GAIN);
-            
-            // Plage de volume autorisée
-            float min = gainControl.getMinimum(); // Généralement -80 dB
-            float max = gainControl.getMaximum(); // Généralement 6 dB
-    
-            // Conversion linéaire du volume (0-100) en dB
+            float min = gainControl.getMinimum();
+            float max = gainControl.getMaximum();
             float gain = min + (max - min) * (volume / 100.0f);
-    
-            // Appliquer le volume
             gainControl.setValue(gain);
         }
     }
 
-    // Méthode pour mettre à jour le thème sélectionné
-    private void updateTheme() {
-        // Récupérer le thème sélectionné dans la JComboBox
-        String selectedTheme = (String) themeComboBox.getSelectedItem();
-        // Déterminer le dossier du thème en fonction de la sélection
-        String themeFolder = selectedTheme.equals("Thème 1") ? "1" : "2"; // "1" ou "2" selon le thème
+    private JButton createThemeButton(String themeNumber) {
+        String imagePath = "Images/" + themeNumber + "/R-trefle-1.png";
+        ImageIcon icon = loadImageIcon(imagePath);
+        if (icon == null) {
+            icon = new ImageIcon(); // fallback
+        }
+        Image scaledImage = icon.getImage().getScaledInstance(120, 180, Image.SCALE_SMOOTH);
+        JButton button = new JButton(new ImageIcon(scaledImage));
+        button.setBorder(BorderFactory.createEmptyBorder());
+        button.setContentAreaFilled(false);
+        button.addActionListener(e -> {
+            CarteVue.setThemeFolder(themeNumber);
+            highlightSelectedTheme(themeNumber);
+        });
+        return button;
+    }
 
-        // Mettre à jour le thème global de l'application
-        // Appel à la méthode statique pour changer le thème des cartes
-        CarteVue.setThemeFolder(themeFolder);
+    private ImageIcon loadImageIcon(String path) {
+        java.io.File file = new java.io.File(path);
+        if (file.exists()) return new ImageIcon(path);
+        java.net.URL imageUrl = getClass().getClassLoader().getResource(path);
+        if (imageUrl != null) return new ImageIcon(imageUrl);
+        System.err.println(" Image non trouvée : " + path);
+        return null;
+    }
+
+    private Image loadImage(String path) {
+        ImageIcon icon = loadImageIcon(path);
+        return icon != null ? icon.getImage() : null;
+    }
+
+    private void highlightSelectedTheme(String selectedTheme) {
+        themeButton1.setBorder(BorderFactory.createLineBorder(Color.GRAY, selectedTheme.equals("1") ? 5 : 1));
+        themeButton2.setBorder(BorderFactory.createLineBorder(Color.GRAY, selectedTheme.equals("2") ? 5 : 1));
+    }
+
+    // Dessine le fond derrière tout
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        if (backgroundImage != null) {
+            g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+        }
     }
 }
