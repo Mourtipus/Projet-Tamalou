@@ -11,7 +11,7 @@ import javax.swing.*;
 public class CarteVue extends JPanel {
     private Carte carte;
     private JLabel imageLabel;
-    private static String themeFolder = "1"; // Thème par défaut
+    public static String themeFolder = "1"; // Thème par défaut
 
     public CarteVue(Carte carte) {
         this.carte = carte;

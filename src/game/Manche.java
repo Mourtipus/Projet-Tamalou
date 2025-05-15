@@ -288,6 +288,7 @@ public class Manche {
             Manche.valorisee.add(nbrvalo, valo);
             nbrvalo++;
         }
+        
     }
 
     private void initvalorisee() {

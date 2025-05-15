@@ -61,6 +61,7 @@ public class Deck {
         return null;
     }
 
+
     public void melangerPioche() {
         Collections.shuffle(pioche);
     }
