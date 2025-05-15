@@ -7,6 +7,9 @@ import game.carte.Type;
 import java.util.*;
 import javax.swing.*;
 
+import java.util.ArrayList;
+import java.util.Random;
+
 public class Manche {
     private Deck deck;
     private ArrayList<Joueur> players;
@@ -15,6 +18,8 @@ public class Manche {
     private Variante variante;
     private static int nb_manches = 0;
     private int id;
+    public static ArrayList<Carte> valorisee = new ArrayList<Carte>(5);// max 5 cartes valorisées;
+    public static int nbrvalo = 0;
 
     public Manche(ArrayList<Joueur> players, Variante variante, Deck deck) {
         nb_manches++;
@@ -29,6 +34,9 @@ public class Manche {
         for (Joueur joueur : players) {
             joueur.getMain().clear(); // Réinitialiser les mains des joueurs
         }
+        if (Game.variante == Variante.V_ONE) {
+            initvalorisee();
+        }
 
         initJeuPlayer();
     }
@@ -38,8 +46,8 @@ public class Manche {
         for (int i = 0; i < 4; i++) {
             for (Joueur j : players) {
                 Carte c = this.deck.piocher();
-                if(c.isVisible()){
-                c.retourner();
+                if (c.isVisible()) {
+                    c.retourner();
                 }
                 if (c != null) {
                     j.ajouterCarte(c);
@@ -48,69 +56,6 @@ public class Manche {
         }
     }
 
-//    public static FormeMain determinerFormeMain(ArrayList<Carte> main) {
-//        if (main == null || main.isEmpty()) {
-//            return FormeMain.AUCUNE;
-//        }
-//
-//        //tri de la main
-//        main.sort(Comparator.comparingInt(c -> c.getType().getOrdre()));
-//
-//        boolean estSuite = true;
-//        boolean estCouleur = true;
-//        Map<Integer, Integer> occurrences = new HashMap<>();
-//
-//        for (int i = 0; i < main.size(); i++) {
-//            Carte carte = main.get(i);
-//            occurrences.put(carte.getType().getOrdre(), occurrences.getOrDefault(carte.getType().getOrdre(), 0) + 1);
-//
-//            if (i > 0 && main.get(i).getType().getOrdre() != main.get(i - 1).getType().getOrdre() + 1) {
-//                estSuite = false;
-//            }
-//
-//            if (i > 0 && main.get(i).getCouleur() != main.get(i - 1).getCouleur()) {
-//                estCouleur = false;
-//            }
-//        }
-//
-//        int nombrePaires = 0;
-//        boolean brelan = false;
-//        boolean carre = false;
-//
-//        for (int count : occurrences.values()) {
-//            if (count == 2) {
-//                nombrePaires++;
-//            } else if (count == 3) {
-//                brelan = true;
-//            } else if (count == 4) {
-//                carre = true;
-//            }
-//        }
-//
-//        if (carre) {
-//            return FormeMain.CARRE;
-//        }
-//        if (estSuite && estCouleur && main.get(0).getType().getOrdre() == Type.DIX.ordinal()) {
-//            return FormeMain.SUITE_ROYALE;
-//        }
-//        if (estSuite && estCouleur) {
-//            return FormeMain.QUINTE_FLUSH;
-//        }
-//        if (brelan) {
-//            return FormeMain.BRELAN;
-//        }
-//        if (estSuite) {
-//            return FormeMain.SUITE;
-//        }
-//        if (nombrePaires == 2 && estCouleur) {
-//            return FormeMain.DOUBLE_PAIRE_COULEUR;
-//        }
-//        if (nombrePaires == 1) {
-//            return FormeMain.PAIRE;
-//        }
-//
-//        return FormeMain.AUCUNE;
-//    }
 
     public static FormeMain determinerFormeMain(ArrayList<Carte> main) {
         if (main == null || main.isEmpty()) {
@@ -256,59 +201,69 @@ public class Manche {
     }
 
 
-//    public void annoncerTamalou(Joueur joueur) {
-//        if (!isTamalouAnnounced) {
-//            isTamalouAnnounced = true;
-//            joueur.annoncerTamalou();
-//
-//            //pour l'affichage des scores dans la popup
-//            StringBuilder message = new StringBuilder();
-//            message.append("Résultats de la Manche ").append(this.id).append("\n");
-//            message.append("Variante : ").append(this.variante).append("\n\n");
-//
-//            // Calculer les scores sans les réinitialiser
-//            for (Joueur j : players) {
-//                int scoreManche = calcul_score(j.getMain(), this.variante); // utiliser le score retourné
-//                j.setScore(j.getScore() + scoreManche); // l’ajouter au total
-//
-//                message.append("Joueur ").append(j.getJoueurID()).append(" : ");
-//
-//                if (this.variante == Variante.V_POKER) { //afficher la forme de la main pour la variante POKER
-//                    FormeMain formeMain = determinerFormeMain(j.getMain());
-//                    if (formeMain != FormeMain.AUCUNE) { //si la main ne correspond a aucune forme
-//                        message.append("(").append(formeMain).append(") ");
-//                    }
-//                }
-//
-//                message.append((scoreManche >= 0 ? "+" : "")).append(scoreManche)
-//                        .append(" points cette manche, ")
-//                        .append("Score total : ").append(j.getScore()).append("\n");
-//            }
-//            JOptionPane.showMessageDialog(null, message.toString(), "Fin de la Manche " + this.id, JOptionPane.INFORMATION_MESSAGE);
-//        }
-//    }
-
     public void annoncerTamalou(Joueur joueur) {
         if (!isTamalouAnnounced) {
             isTamalouAnnounced = true;
             joueur.annoncerTamalou();
 
-            Map<Joueur, Integer> scores = new HashMap<>();
-            Map<Joueur, List<Carte>> mains = new HashMap<>();
-            Map<Joueur, FormeMain> formes = new HashMap<>();
+            calcscore(this.variante);
+        }
+    }
 
+    public void calcscore(Variante variante) {
+        Map<Joueur, Integer> scores = new HashMap<>();
+        Map<Joueur, List<Carte>> mains = new HashMap<>();
+        Map<Joueur, FormeMain> formes = new HashMap<>();
+
+        if (variante == Variante.V_ONE) {
+            for (Joueur j : players) {
+                int scoreManche = 0;
+                int max = 0;
+                int joker = 0;
+                for (Carte carte : j.getMain()) {
+                    int value = 0;
+                    for (Carte valo : valorisee) {
+                        if (valo != null) {
+                            if (carte.getType() == valo.getType()) {
+                                value = carte.getValeur() - 2;
+                            } else {
+                                value = carte.getValeur();
+                            }
+                        }
+                    }
+                    if (max < value) max = value;
+                    if (carte.getType() == Type.JOKER) joker++;
+                    scoreManche += value;
+                }
+                if (scoreManche < 0) scoreManche = 0;
+
+                int total = scoreManche + (max * joker);
+                j.setScore(j.getScore() + total);
+
+                scores.put(j, total);
+                mains.put(j, new ArrayList<>(j.getMain()));
+                formes.put(j, FormeMain.AUCUNE); //pas de forme en V_ONE
+            }
+        } else {
             for (Joueur j : players) {
                 int scoreManche = calcul_score(j.getMain(), this.variante);
                 j.setScore(j.getScore() + scoreManche);
                 scores.put(j, scoreManche);
                 mains.put(j, new ArrayList<>(j.getMain()));
-                formes.put(j, determinerFormeMain(j.getMain()));
+
+                //on ajoute la forme de la main uniquement en variante POKER
+                if (this.variante == Variante.V_POKER) {
+                    formes.put(j, determinerFormeMain(j.getMain()));
+                } else {
+                    formes.put(j, FormeMain.AUCUNE);
+                }
             }
-
-
-            SwingUtilities.invokeLater(() -> new ResultatManchePopup(this.id, this.variante, scores, mains, formes));
         }
+
+        SwingUtilities.invokeLater(() -> new ResultatManchePopup(this.id, this.variante, scores, mains, formes));
     }
+
+
     public boolean isTamalouAnnounced() {
         return isTamalouAnnounced;
     }
@@ -321,6 +276,31 @@ public class Manche {
 
     public Joueur getTurnPlayer() {
         return turnPlayer;
+    }
+
+    public static void revelerValorisee() {
+        Carte valo = new Carte(Couleur.values()[new Random().nextInt(Couleur.values().length)],
+                Type.values()[new Random().nextInt(Type.values().length)]);
+        if (nbrvalo < 5) {
+            if (nbrvalo > 0) {
+                Manche.valorisee.remove(nbrvalo);
+            }
+            Manche.valorisee.add(nbrvalo, valo);
+            nbrvalo++;
+        }
+    }
+
+    private void initvalorisee() {
+        if (!valorisee.isEmpty()) {
+            valorisee.clear();
+        }
+        if (nbrvalo > 0) {
+            nbrvalo = 0;
+        }
+        revelerValorisee();
+        for (int i = 0; i < 4; i++) {
+            valorisee.add(null);
+        }
     }
 
 }
