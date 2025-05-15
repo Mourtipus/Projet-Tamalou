@@ -2,6 +2,8 @@ package game;
 
 import static game.Manche.nbrvalo;
 import game.carte.Carte;
+import game.carte.Type;
+import game.menu.Menu;
 import game.music_de_fond.Musique;
 import game.view.*;
 import game.menu.*;
@@ -15,9 +17,12 @@ import java.awt.event.MouseEvent;
 import game.carte.Type;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Random;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.Border;
@@ -533,7 +538,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
         });
 
-
         SwingUtilities.invokeLater(() -> {
             creerPanneauTutoriel();
             if (afficherTutorielAuDemarrage) {
@@ -950,6 +954,11 @@ public class PlateauGraphique extends JPanel implements Observateur {
         mainJoueurIAVue.actualiserAffichage(iaJoueur);
         mainJoueurIAVue2.actualiserAffichage(iaJoueur2);
         mainJoueurIAVue3.actualiserAffichage(iaJoueur3);
+        if (Game.gamemode == 1 && !done) { // initialise l'affiche du tableau valo
+            valoPanel.removeAll();
+            actuvalo();
+            done = true;
+        }
 
         if (Game.gamemode == 1 && !done) {
             valoPanel.removeAll();

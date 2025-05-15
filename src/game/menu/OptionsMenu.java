@@ -10,6 +10,7 @@ import java.awt.*;
 
 public class OptionsMenu extends JPanel {
     private JSlider volumeSlider;
+    private ImageIcon backgroundGif;
     private JButton btnBack;
     private Musique musicPlayer;
     private JFrame frame;
@@ -18,7 +19,7 @@ public class OptionsMenu extends JPanel {
 
     private JButton themeButton1;
     private JButton themeButton2;
-    private ImageIcon backgroundGif;
+    
 
     public OptionsMenu(JFrame frame, Musique musicPlayer) {
         this.frame = frame;
@@ -42,6 +43,7 @@ public class OptionsMenu extends JPanel {
         volumeSlider.setMajorTickSpacing(25);
         volumeSlider.setPaintTicks(true);
         volumeSlider.setPaintLabels(true);
+        volumeSlider.setOpaque(false);
         volumeSlider.addChangeListener(e -> setVolume(volumeSlider.getValue()));
   
         volumeSlider.setBackground(new Color(30, 30, 30, 0)); // fond transparent
