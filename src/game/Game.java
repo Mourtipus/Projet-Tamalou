@@ -140,11 +140,11 @@ public class Game {
         return false; // La partie continue
     }
 
-    public static void lancer_partie(int gamemode, int ia) {
-        lancer_partie(ia, false);
+    public static void lancer_partie(Variante variante, int ia) {
+        lancer_partie(variante, ia, false);
     }
 
-    public static void lancer_partie(int ia,boolean tutoriel) {
+    public static void lancer_partie(Variante variante, int ia,boolean tutoriel) {
         SwingUtilities.invokeLater(() -> {
             // Initialisation des joueurs et du plateau
             ArrayList<Joueur> joueurs = new ArrayList<>();
@@ -160,7 +160,7 @@ public class Game {
             joueurIA.setJoueursPartie(joueurs);
             joueurIA2.setJoueursPartie(joueurs);
             joueurIA3.setJoueursPartie(joueurs);
-            
+
 
             Plateau plateau = new Plateau(800, 600);
             Musique musicPlayer = Musique.getInstance();
@@ -170,13 +170,12 @@ public class Game {
             fenetre.setLayout(new BorderLayout());
 
             Deck deck;
-            if (variante == Variante.V_ONE) {
-                deck = new Deck(56);
-            } else {
+            if (variante == Variante.ORIGINALE || variante == Variante.V_POKER) {
                 deck = new Deck(52);
+            } else {
+                deck = new Deck(56);
             }
             Game game = new Game(joueurs, deck, variante);
-
 
             PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, joueurIA2, joueurIA3,
                     deck, musicPlayer, joueurs, game,tutoriel);
@@ -185,7 +184,7 @@ public class Game {
             joueurIA2.ajouterObservateur(plateauGraphique);
             joueurIA3.ajouterObservateur(plateauGraphique);
             joueurIA.setPlateauGraphique(plateauGraphique);
-            joueurIA2.setPlateauGraphique(plateauGraphique); 
+            joueurIA2.setPlateauGraphique(plateauGraphique);
             joueurIA3.setPlateauGraphique(plateauGraphique);
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
 

@@ -163,7 +163,7 @@ public class JoueurIA extends Joueur {
         if (!carte.possedeEffet()) {
             return;
         }
-        if (Game.gamemode == 0) {
+        if (Game.variante == Variante.ORIGINALE) {
             switch (carte.getType()) {
                 case SEPT, HUIT -> {
                     // Effet : Regarder une de ses cartes

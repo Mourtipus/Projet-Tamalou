@@ -44,7 +44,7 @@ public class Deck {
     public Carte piocher() {
         if (!pioche.isEmpty()) {
             Carte carte = pioche.remove(0);
-            if (Game.gamemode == 1) {
+            if (Game.variante == Variante.V_ONE) {
                 if (this.getTaillePioche() == 30 || this.getTaillePioche() == 20 || this.getTaillePioche() == 10
                         || this.getTaillePioche() == 0) {
                     PlateauGraphique.valoPanel.removeAll();
