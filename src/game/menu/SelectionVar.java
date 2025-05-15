@@ -1,5 +1,6 @@
 package game.menu;
 
+import game.Variante;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -12,7 +13,7 @@ public class SelectionVar extends JPanel {
 
     private ImageIcon backgroundGif;
     private BufferedImage background;
-    public static int gm;
+    public static Variante var;
     private JButton classique;
     private JButton valorise;
     private JButton poker;
@@ -67,7 +68,7 @@ public class SelectionVar extends JPanel {
         classique = createImageButton(classiqueIcon, classiqueHoverIcon);
         classique.setBounds(middleW - 100, middleH - 100, 200, 70);
         classique.addActionListener(e -> {
-            gm = 0;
+            var = Variante.ORIGINALE;
             Musique musicPlayer = Musique.getInstance();
             musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new DifficultySelection(frame));
@@ -78,7 +79,7 @@ public class SelectionVar extends JPanel {
         valorise = createImageButton(valoriseIcon, valoriseHoverIcon);
         valorise.setBounds(middleW - 100, middleH, 200, 70);
         valorise.addActionListener(e -> {
-            gm = 1;
+            var = Variante.V_ONE;
             Musique musicPlayer = Musique.getInstance();
             musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new DifficultySelection(frame));
@@ -89,7 +90,7 @@ public class SelectionVar extends JPanel {
         poker = createImageButton(pokerIcon, pokerHoverIcon);
         poker.setBounds(middleW - 100, middleH + 100, 200, 70);
         poker.addActionListener(e -> {
-            gm = 2;
+            var = Variante.V_POKER;
             Musique musicPlayer = Musique.getInstance();
             musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new DifficultySelection(frame));
