@@ -1,3 +1,5 @@
+package game;
+
 import game.FormeMain;
 import game.Manche;
 import game.Variante;

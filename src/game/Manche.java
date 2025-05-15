@@ -5,7 +5,7 @@ import game.carte.Couleur;
 import game.carte.Type;
 
 import java.util.*;
-import javax.swing.JOptionPane;
+import javax.swing.*;
 
 public class Manche {
     private Deck deck;
@@ -256,35 +256,57 @@ public class Manche {
     }
 
 
+//    public void annoncerTamalou(Joueur joueur) {
+//        if (!isTamalouAnnounced) {
+//            isTamalouAnnounced = true;
+//            joueur.annoncerTamalou();
+//
+//            //pour l'affichage des scores dans la popup
+//            StringBuilder message = new StringBuilder();
+//            message.append("Résultats de la Manche ").append(this.id).append("\n");
+//            message.append("Variante : ").append(this.variante).append("\n\n");
+//
+//            // Calculer les scores sans les réinitialiser
+//            for (Joueur j : players) {
+//                int scoreManche = calcul_score(j.getMain(), this.variante); // utiliser le score retourné
+//                j.setScore(j.getScore() + scoreManche); // l’ajouter au total
+//
+//                message.append("Joueur ").append(j.getJoueurID()).append(" : ");
+//
+//                if (this.variante == Variante.V_POKER) { //afficher la forme de la main pour la variante POKER
+//                    FormeMain formeMain = determinerFormeMain(j.getMain());
+//                    if (formeMain != FormeMain.AUCUNE) { //si la main ne correspond a aucune forme
+//                        message.append("(").append(formeMain).append(") ");
+//                    }
+//                }
+//
+//                message.append((scoreManche >= 0 ? "+" : "")).append(scoreManche)
+//                        .append(" points cette manche, ")
+//                        .append("Score total : ").append(j.getScore()).append("\n");
+//            }
+//            JOptionPane.showMessageDialog(null, message.toString(), "Fin de la Manche " + this.id, JOptionPane.INFORMATION_MESSAGE);
+//        }
+//    }
+
     public void annoncerTamalou(Joueur joueur) {
         if (!isTamalouAnnounced) {
             isTamalouAnnounced = true;
             joueur.annoncerTamalou();
 
-            //pour l'affichage des scores dans la popup
-            StringBuilder message = new StringBuilder();
-            message.append("Résultats de la Manche ").append(this.id).append("\n");
-            message.append("Variante : ").append(this.variante).append("\n\n");
+            Map<Joueur, Integer> scores = new HashMap<>();
+            Map<Joueur, List<Carte>> mains = new HashMap<>();
+            Map<Joueur, FormeMain> formes = new HashMap<>();
 
-            // Calculer les scores sans les réinitialiser
             for (Joueur j : players) {
-                int scoreManche = calcul_score(j.getMain(), this.variante); // utiliser le score retourné
-                j.setScore(j.getScore() + scoreManche); // l’ajouter au total
-
-                message.append("Joueur ").append(j.getJoueurID()).append(" : ");
-
-                if (this.variante == Variante.V_POKER) { //afficher la forme de la main pour la variante POKER
-                    FormeMain formeMain = determinerFormeMain(j.getMain());
-                    if (formeMain != FormeMain.AUCUNE) { //si la main ne correspond a aucune forme
-                        message.append("(").append(formeMain).append(") ");
-                    }
-                }
-
-                message.append((scoreManche >= 0 ? "+" : "")).append(scoreManche)
-                        .append(" points cette manche, ")
-                        .append("Score total : ").append(j.getScore()).append("\n");
+                int scoreManche = calcul_score(j.getMain(), this.variante);
+                j.setScore(j.getScore() + scoreManche);
+                scores.put(j, scoreManche);
+                mains.put(j, new ArrayList<>(j.getMain()));
+                formes.put(j, determinerFormeMain(j.getMain()));
             }
-            JOptionPane.showMessageDialog(null, message.toString(), "Fin de la Manche " + this.id, JOptionPane.INFORMATION_MESSAGE);
+
+
+            SwingUtilities.invokeLater(() -> new ResultatManchePopup(this.id, this.variante, scores, mains, formes));
         }
     }
     public boolean isTamalouAnnounced() {
