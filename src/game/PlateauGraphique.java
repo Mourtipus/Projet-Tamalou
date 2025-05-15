@@ -1,11 +1,20 @@
 package game;
 
+import static game.Manche.nbrvalo;
 import game.carte.Carte;
 import game.carte.Type;
 import game.menu.Menu;
 import game.music_de_fond.Musique;
 import game.view.*;
+import game.menu.*;
+import game.menu.Menu;
+
 import java.awt.*;
+import game.carte.Couleur;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+
+import game.carte.Type;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
@@ -17,6 +26,12 @@ import java.util.Random;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.Border;
+
+
+
+import game.Settings;
+import java.util.Random;
+
 
 public class PlateauGraphique extends JPanel implements Observateur {
     private Plateau plateau;
@@ -33,6 +48,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private JLabel piocheLabel;
     private JLabel compteurLabel;
     private JPanel vueCartePiochéePanel;
+    
     private JLabel cartePiochéeLabel;
     private JLabel defaussePanel;
     private JLabel carteAnimeeLabel;
@@ -62,6 +78,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
     private Game game;
     private boolean pressed = false;
+
 
     public PlateauGraphique(Plateau plateau, Joueur joueur, JoueurIA iaJoueur, JoueurIA iaJoueur2, JoueurIA iaJoueur3,
             Deck deck, Musique musique,
@@ -379,13 +396,13 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     piocheLabel.setBorder(normal);
                     defaussePanel.setBorder(normal);
                     SwingUtilities.invokeLater(() -> {
-                        if (afficherTutorielAuDemarrage) {
-                            afficherTutorielApresPioche();
-                            btnTamalou.setEnabled(false);
-                            btnFinirTour.setEnabled(true);
-                            piocheLabel.setEnabled(false);
-                            defaussePanel.setEnabled(false);
-                        }
+                        if(afficherTutorielAuDemarrage){
+                        afficherTutorielApresPioche();
+                        btnTamalou.setEnabled(false);
+                        btnFinirTour.setEnabled(true);
+                        piocheLabel.setEnabled(false);
+                        defaussePanel.setEnabled(false);
+                    }
                     });
 
                     piocherCarte();
@@ -476,8 +493,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 removeTimer.setRepeats(false);
                 removeTimer.start();
                 SwingUtilities.invokeLater(() -> {
-                    if (afficherTutorielAuDemarrage) {
-                        afficherTutorielFinTour();
+                    if(afficherTutorielAuDemarrage){
+                    afficherTutorielFinTour();
                     }
                 });
             }
@@ -513,7 +530,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 removeTimer.setRepeats(false);
                 removeTimer.start();
                 SwingUtilities.invokeLater(() -> {
-                    if (afficherTutorielAuDemarrage) {
+                    if(afficherTutorielAuDemarrage){
                         afficherTutorielTamalou();
                     }
                 });
@@ -662,57 +679,43 @@ public class PlateauGraphique extends JPanel implements Observateur {
     }
 
     private void piocherCarte() {
-
         Carte carte = deck.piocher();
         musique.playSoundEffect("Musique/Cartepioche.wav");
+    
         if (carte != null) {
             try {
-                String couleur = carte.getCouleur().toString().toLowerCase();
-                String valeur;
-                switch (carte.getType()) {
-                    case VALET -> valeur = "V";
-                    case DAME -> valeur = "D";
-                    case ROI -> valeur = "R";
-                    case JOKER -> valeur = "Joker";
-                    default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
-                }
-                Image img;
-                if ("Joker".equals(valeur) && carte.isRed()) {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + "rouge" + "-1.png"));
-                } else if ("Joker".equals(valeur) && !carte.isRed()) {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + "noir" + "-1.png"));
-                } else {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
-                }
+                String imagePath = getImagePath(carte);
+                Image img = ImageIO.read(new File(imagePath));
                 img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
                 carteAnimeeLabel.setIcon(new ImageIcon(img));
             } catch (IOException e) {
                 carteAnimeeLabel.setText("Carte piochée");
             }
+    
             Point piochePosition = SwingUtilities.convertPoint(piocheLabel, 0, 0, this);
             animationX = piochePosition.x;
             animationY = piochePosition.y;
             carteAnimeeLabel.setLocation(animationX, animationY);
             carteAnimeeLabel.setVisible(true);
-
+    
             Point targetPosition = SwingUtilities.convertPoint(vueCartePiochéePanel,
                     vueCartePiochéePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2,
                     vueCartePiochéePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2,
                     this);
             int targetX = targetPosition.x;
             int targetY = targetPosition.y;
-
+    
             animationTimer = new Timer(10, new ActionListener() {
                 int step = 0;
                 int steps = 20;
-
+    
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     step++;
-                    int divisor = Math.max(1, (steps - step + 1)); // Empêche division par zéro
+                    int divisor = Math.max(1, (steps - step + 1));
                     animationX += (targetX - animationX) / divisor;
                     animationY += (targetY - animationY) / divisor;
-
+    
                     carteAnimeeLabel.setLocation(animationX, animationY);
                     if (step >= steps) {
                         animationTimer.stop();
@@ -724,13 +727,49 @@ public class PlateauGraphique extends JPanel implements Observateur {
             });
             animationTimer.start();
             compteurLabel.setText("Cartes: " + deck.getTaillePioche());
-
+    
             afficherPopupChoix(carte);
         } else {
             cartePiochéeLabel.setText("Pioche vide");
         }
     }
-
+    
+    // 🔥 Nouvelle méthode qui récupère l'image en fonction du thème défini
+    private String getImagePath(Carte carte) {
+        String themePath = "Images/" + CarteVue.themeFolder + "/"; // 🔹 Utilisation du thème global
+    
+        if (carte.isVisible()) {
+            String couleur = carte.getCouleur().toString().toLowerCase();
+            String valeur;
+    
+            switch (carte.getType()) {
+                case VALET -> valeur = "V";
+                case DAME -> valeur = "D";
+                case ROI -> valeur = "R";
+                case JOKER -> {
+                    return themePath + (carte.isRed() ? "Joker-rouge-1.png" : "Joker-noir-1.png");
+                }
+                default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
+            }
+    
+            return themePath + valeur + "-" + couleur + "-1.png"; // Exemple: Images/1/07-trefle-1.png
+        } else {
+            return themePath + "dos-bleu-1.png"; // Dos de la carte
+        }
+    }
+    
+    // 🔥 Affichage d'une carte piochée avec le bon thème
+    private void afficherCartePiochée(Carte carte) {
+        try {
+            String imagePath = getImagePath(carte);
+            Image img = ImageIO.read(new File(imagePath));
+            img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+            cartePiochéeLabel.setIcon(new ImageIcon(img));
+            cartePiochéeLabel.setText("");
+        } catch (IOException e) {
+            cartePiochéeLabel.setText("Carte piochée");
+        }
+    }
     private void piocherCarteDefausse() {
 
         Carte carte = deck.recupererDerniereCarteDefausse();
@@ -746,87 +785,58 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
     }
 
-    // Afficher l'image de la carte piochée
-    private void afficherCartePiochée(Carte carte) {
-        try {
-            String couleur = carte.getCouleur().toString().toLowerCase();
-            String valeur;
-            switch (carte.getType()) {
-                case VALET -> valeur = "V";
-                case DAME -> valeur = "D";
-                case ROI -> valeur = "R";
-                case JOKER -> valeur = "Joker";
-                default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
-            }
-            Image img;
-            if ("Joker".equals(valeur) && carte.isRed()) {
-                img = ImageIO.read(new File("Images/" + valeur + "-" + "rouge" + "-1.png"));
-            } else if ("Joker".equals(valeur) && !carte.isRed()) {
-                img = ImageIO.read(new File("Images/" + valeur + "-" + "noir" + "-1.png"));
-            } else {
-                img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
-            }
-            img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
-            cartePiochéeLabel.setIcon(new ImageIcon(img));
-            cartePiochéeLabel.setText("");
-        } catch (IOException e) {
-            cartePiochéeLabel.setText("Carte piochée");
+    
+
+   // Afficher une popup pour choisir entre défausser ou échanger la carte
+   private void afficherPopupChoix(Carte cartePiochée) {
+    String[] options = { "Échanger", "Défausser" };
+    Runnable[] actions = new Runnable[2];
+    actions[0] = () -> echangerCarteAvecMain(cartePiochée);
+    actions[1] = () -> {
+        if (cartePiochée.possedeEffet()) {
+            String[] effetOptions = {"Activer l'effet", "Ignorer"};
+            Runnable[] effetActions = new Runnable[2];
+            effetActions[0] = () -> joueur.activerEffetCarte(cartePiochée, deck);
+            effetActions[1] = null;
+            showElegantPopup("Voulez-vous activer l'effet de cette carte ?", effetOptions, effetActions);
         }
-
-    }
-
-    // Afficher une popup pour choisir entre défausser ou échanger la carte
-    private void afficherPopupChoix(Carte cartePiochée) {
-        String[] options = { "Échanger", "Défausser" };
-        Runnable[] actions = new Runnable[2];
-        actions[0] = () -> echangerCarteAvecMain(cartePiochée);
-        actions[1] = () -> {
-            if (cartePiochée.possedeEffet()) {
-                String[] effetOptions = { "Activer l'effet", "Ignorer" };
-                Runnable[] effetActions = new Runnable[2];
-                effetActions[0] = () -> joueur.activerEffetCarte(cartePiochée, deck);
-                effetActions[1] = null;
-                showElegantPopup("Voulez-vous activer l'effet de cette carte ?", effetOptions, effetActions);
-            }
-            // ...existing code for animation and défausse...
-            Point piochePosition = SwingUtilities.convertPoint(cartePiochéeLabel, 0, 0, this);
-            animationX = piochePosition.x;
-            animationY = piochePosition.y;
-            carteAnimeeLabel.setLocation(animationX, animationY);
-            carteAnimeeLabel.setVisible(true);
-            Point targetPosition = SwingUtilities.convertPoint(defaussePanel,
-                    defaussePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2,
-                    defaussePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2,
-                    this);
-            int targetX = targetPosition.x;
-            int targetY = targetPosition.y;
-            animationTimer = new Timer(10, new ActionListener() {
-                int step = 0;
-                int steps = 20;
-
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    step++;
-                    int divisor = Math.max(1, (steps - step + 1));
-                    animationX += (targetX - animationX) / divisor;
-                    animationY += (targetY - animationY) / divisor;
-                    carteAnimeeLabel.setLocation(animationX, animationY);
-                    if (step >= steps) {
-                        animationTimer.stop();
-                        carteAnimeeLabel.setVisible(false);
-                        joueur.defausserCarte(deck, cartePiochée);
-                        afficherDerniereCarteDefausse();
-                        cartePiochéeLabel.setText("Aucune carte");
-                        cartePiochéeLabel.setIcon(null);
-                    }
+        Point piochePosition = SwingUtilities.convertPoint(cartePiochéeLabel, 0, 0, this);
+        animationX = piochePosition.x;
+        animationY = piochePosition.y;
+        carteAnimeeLabel.setLocation(animationX, animationY);
+        carteAnimeeLabel.setVisible(true);
+        Point targetPosition = SwingUtilities.convertPoint(defaussePanel, 
+                defaussePanel.getWidth() / 2 - carteAnimeeLabel.getWidth() / 2, 
+                defaussePanel.getHeight() / 2 - carteAnimeeLabel.getHeight() / 2, 
+                this);
+        int targetX = targetPosition.x;
+        int targetY = targetPosition.y;
+        animationTimer = new Timer(10, new ActionListener() {
+            int step = 0;
+            int steps = 20;
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                step++;
+                int divisor = Math.max(1, (steps - step + 1));
+                animationX += (targetX - animationX) / divisor;
+                animationY += (targetY - animationY) / divisor;
+                carteAnimeeLabel.setLocation(animationX, animationY);
+                if (step >= steps) {
+                    animationTimer.stop();
+                    carteAnimeeLabel.setVisible(false);
+                    joueur.defausserCarte(deck, cartePiochée);
+                    afficherDerniereCarteDefausse();
+                    cartePiochéeLabel.setText("Aucune carte");
+                    cartePiochéeLabel.setIcon(null);
                 }
-            });
-            animationTimer.start();
-        };
-        // Utilise le décalage vertical pour placer le popup plus haut
-        showElegantPopup("Que voulez-vous faire avec cette carte ?\n" + cartePiochée, options, actions, -250);
-        compteurLabel.setText("Cartes: " + deck.getTaillePioche());
-    }
+            }
+        });
+        animationTimer.start();
+    };
+    // Utilise le décalage vertical pour placer le popup plus haut
+    showElegantPopup("Que voulez-vous faire avec cette carte ?\n" + cartePiochée, options, actions, -250);
+    compteurLabel.setText("Cartes: " + deck.getTaillePioche());
+}
 
     // Échanger la carte piochée avec une carte de la main
     private void echangerCarteAvecMain(Carte cartePiochée) {
@@ -880,11 +890,10 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
         if (carteDefausse != null) {
             try {
-                // Convertit la carte en image
+                String themePath = "Images/" + CarteVue.themeFolder + "/"; // Utilisation du thème global
                 String couleur = carteDefausse.getCouleur().toString().toLowerCase();
                 String valeur;
-
-                // Gestion des valeurs spéciales
+    
                 switch (carteDefausse.getType()) {
                     case VALET:
                         valeur = "V";
@@ -901,13 +910,15 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     default:
                         valeur = String.format("%02d", carteDefausse.getType().ordinal() + 1);
                 }
-                Image img;
+    
+                // Construire le chemin de l'image en fonction du thème et de la carte
+                String imagePath;
                 if ("Joker".equals(valeur)) {
-                    String couleurJoker = carteDefausse.isRed() ? "rouge" : "noir";
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + couleurJoker + "-1.png"));
+                    imagePath = themePath + valeur + "-" + (carteDefausse.isRed() ? "rouge" : "noir") + "-1.png";
                 } else {
-                    img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
+                    imagePath = themePath + valeur + "-" + couleur + "-1.png";
                 }
+                Image img = ImageIO.read(new File(imagePath));
                 img = img.getScaledInstance(77, 117, Image.SCALE_SMOOTH);
                 JLabel carteLabel = new JLabel(new ImageIcon(img)) {
                     @Override
@@ -931,6 +942,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         defaussePanel.revalidate();
         defaussePanel.repaint();
     }
+    
 
     @Override
     public void actualiser() {
@@ -943,6 +955,12 @@ public class PlateauGraphique extends JPanel implements Observateur {
         mainJoueurIAVue2.actualiserAffichage(iaJoueur2);
         mainJoueurIAVue3.actualiserAffichage(iaJoueur3);
         if (Game.gamemode == 1 && !done) { // initialise l'affiche du tableau valo
+            valoPanel.removeAll();
+            actuvalo();
+            done = true;
+        }
+
+        if (Game.gamemode == 1 && !done) {
             valoPanel.removeAll();
             actuvalo();
             done = true;
@@ -1047,6 +1065,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             scoreLabels.get(i).setText(j.getNom() + " : " + j.getScore() + " points");
         }
     }
+    
 
     public void setComponentsEnabled(boolean enabled) {
         btnTamalou.setEnabled(enabled);
@@ -1057,6 +1076,39 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
     public void setCarteVisible(boolean visible) {
         this.isCardsVisible = visible;
+    }
+
+    private void majValo() {
+        if (Game.gamemode == 1) {
+            Carte c = Manche.valorisé.get(Manche.nbrvalo - 1);
+            JLabel label = new JLabel();
+            try {
+                String couleur = c.getCouleur().toString().toLowerCase();
+                String valeur;
+                switch (c.getType()) {
+                    case VALET -> valeur = "V";
+                    case DAME -> valeur = "D";
+                    case ROI -> valeur = "R";
+                    case JOKER -> valeur = "Joker";
+                    default -> valeur = String.format("%02d", c.getType().ordinal() + 1);
+                }
+                Image img;
+                if ("Joker".equals(valeur) && c.isRed()) {
+                    img = ImageIO.read(new File("Images/" + valeur + "-" + "rouge" + "-1.png"));
+                } else if ("Joker".equals(valeur) && !c.isRed()) {
+                    img = ImageIO.read(new File("Images/" + valeur + "-" + "noir" + "-1.png"));
+                } else {
+                    img = ImageIO.read(new File("Images/" + valeur + "-" + couleur + "-1.png"));
+                }
+                img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+                label.setIcon(new ImageIcon(img));
+                label.setText("");
+            } catch (IOException e) {
+                label.setText("Carte piochée");
+            }
+            valoPanel.remove(nbrvalo - 1);
+            valoPanel.add(label, Manche.nbrvalo - 1);
+        }
     }
 
     public static void actuvalo() {
@@ -1100,17 +1152,19 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
     }
 
+
+    
     private void creerPanneauTutoriel() {
         musique.playSoundEffect("Musique/me.wav");
         tutorielPanel = new JPanel();
         tutorielPanel.setLayout(new BorderLayout());
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
-
+    
         // Panel principal pour le contenu
         JPanel mainContentPanel = new JPanel(new BorderLayout());
         mainContentPanel.setOpaque(false);
-
+    
         // Contenu du tutoriel (texte)
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL:\n\n"
@@ -1124,23 +1178,23 @@ public class PlateauGraphique extends JPanel implements Observateur {
         texteTutoriel.setOpaque(false);
         texteTutoriel.setFocusable(false);
         texteTutoriel.setHighlighter(null);
-
+    
         JPanel contenuPanel = new JPanel(new BorderLayout());
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
-
+    
         // Ajout de l'image en bas à gauche
         try {
             Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
             img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
             JLabel imageLabel = new JLabel(new ImageIcon(img));
-
+            
             // Panel pour positionner l'image en bas à gauche
             JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
             imagePanel.setOpaque(false);
             imagePanel.add(imageLabel);
-
+            
             // Ajout des composants au panel principal
             mainContentPanel.add(contenuPanel, BorderLayout.CENTER);
             mainContentPanel.add(imagePanel, BorderLayout.SOUTH);
@@ -1149,10 +1203,10 @@ public class PlateauGraphique extends JPanel implements Observateur {
             mainContentPanel.add(contenuPanel, BorderLayout.CENTER);
             System.err.println("Image du tutoriel non trouvée");
         }
-
+    
         tutorielPanel.add(mainContentPanel, BorderLayout.CENTER);
         tutorielPanel.setVisible(false);
-
+    
         // ECOUTEUR GLOBAL SUR tutorielPanel
         MouseAdapter fermerTutoriel = new MouseAdapter() {
             @Override
@@ -1164,23 +1218,23 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 musique.playSoundEffect("Musique/po.wav");
                 tutorielVisible = false;
                 tutorielPanel.setVisible(false);
-
+    
                 afficherTutorielPioche();
             }
         };
         tutorielPanel.addMouseListener(fermerTutoriel);
-
+    
         this.add(tutorielPanel);
         this.setComponentZOrder(tutorielPanel, 0);
     }
-
+    
     private void afficherTutorielPioche() {
         musique.playSoundEffect("Musique/me.wav");
         JPanel tutorielPiochePanel = new JPanel();
         tutorielPiochePanel.setLayout(new BorderLayout());
         tutorielPiochePanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPiochePanel.setBounds(0, 0, getWidth() / 2, getHeight());
-
+    
         // Contenu du tutoriel
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL:\n\n"
@@ -1192,31 +1246,32 @@ public class PlateauGraphique extends JPanel implements Observateur {
         texteTutoriel.setOpaque(false);
         texteTutoriel.setFocusable(false);
         texteTutoriel.setHighlighter(null);
-
+    
         JPanel contenuPanel = new JPanel(new BorderLayout());
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
+    
 
-        // Ajout de l'image en bas à gauche
-        try {
-            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
-            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
-            JLabel imageLabel = new JLabel(new ImageIcon(img));
-
-            // Panel pour positionner l'image en bas à gauche
-            JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            imagePanel.setOpaque(false);
-            imagePanel.add(imageLabel);
-            tutorielPiochePanel.add(imagePanel, BorderLayout.SOUTH);
-        } catch (IOException e) {
-            // Si l'image n'est pas trouvée, on utilise juste le texte
-            tutorielPiochePanel.add(contenuPanel, BorderLayout.CENTER);
-            System.err.println("Image du tutoriel non trouvée");
-        }
+                // Ajout de l'image en bas à gauche
+                try {
+                    Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
+                    img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+                    JLabel imageLabel = new JLabel(new ImageIcon(img));
+                    
+                    // Panel pour positionner l'image en bas à gauche
+                    JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+                    imagePanel.setOpaque(false);
+                    imagePanel.add(imageLabel);
+                    tutorielPiochePanel.add(imagePanel, BorderLayout.SOUTH);
+                } catch (IOException e) {
+                    // Si l'image n'est pas trouvée, on utilise juste le texte
+                    tutorielPiochePanel.add(contenuPanel, BorderLayout.CENTER);
+                    System.err.println("Image du tutoriel non trouvée");
+                }
         tutorielPiochePanel.add(contenuPanel);
         tutorielPiochePanel.setVisible(true);
-
+    
         // Ajouter un écouteur pour fermer ce tutoriel
         MouseAdapter fermerTutoriel = new MouseAdapter() {
             @Override
@@ -1226,54 +1281,53 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 remove(tutorielPiochePanel);
                 revalidate();
                 repaint();
-
+                
             }
         };
         tutorielPiochePanel.addMouseListener(fermerTutoriel);
         texteTutoriel.addMouseListener(fermerTutoriel);
         contenuPanel.addMouseListener(fermerTutoriel);
-
+    
         this.add(tutorielPiochePanel);
         this.setComponentZOrder(tutorielPiochePanel, 0);
         revalidate();
         repaint();
     }
-    /*
-     * private void animerClignotementPioche() {
-     * // Sauvegarder la bordure originale
-     * Border bordureOriginale = piocheLabel.getBorder();
-     * Color couleurOriginale = piocheLabel.getBackground();
-     * 
-     * // Créer une bordure clignotante
-     * Border bordureClignotante = BorderFactory.createLineBorder(Color.YELLOW, 3);
-     * 
-     * Timer timerClignotement = new Timer(500, new ActionListener() {
-     * boolean clignotementActif = true;
-     * int compteur = 0;
-     * 
-     * @Override
-     * public void actionPerformed(ActionEvent e) {
-     * if (clignotementActif) {
-     * piocheLabel.setBorder(bordureClignotante);
-     * piocheLabel.setBackground(Color.YELLOW);
-     * } else {
-     * piocheLabel.setBorder(bordureOriginale);
-     * piocheLabel.setBackground(couleurOriginale);
-     * }
-     * clignotementActif = !clignotementActif;
-     * 
-     * // Arrêter après 6 clignotements (3 secondes)
-     * compteur++;
-     * if (compteur >= 6) {
-     * ((Timer)e.getSource()).stop();
-     * piocheLabel.setBorder(bordureOriginale);
-     * piocheLabel.setBackground(couleurOriginale);
-     * }
-     * }
-     * });
-     * timerClignotement.start();
-     * }
-     */
+    /* 
+    private void animerClignotementPioche() {
+        // Sauvegarder la bordure originale
+        Border bordureOriginale = piocheLabel.getBorder();
+        Color couleurOriginale = piocheLabel.getBackground();
+        
+        // Créer une bordure clignotante
+        Border bordureClignotante = BorderFactory.createLineBorder(Color.YELLOW, 3);
+        
+        Timer timerClignotement = new Timer(500, new ActionListener() {
+            boolean clignotementActif = true;
+            int compteur = 0;
+            
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (clignotementActif) {
+                    piocheLabel.setBorder(bordureClignotante);
+                    piocheLabel.setBackground(Color.YELLOW);
+                } else {
+                    piocheLabel.setBorder(bordureOriginale);
+                    piocheLabel.setBackground(couleurOriginale);
+                }
+                clignotementActif = !clignotementActif;
+                
+                // Arrêter après 6 clignotements (3 secondes)
+                compteur++;
+                if (compteur >= 6) {
+                    ((Timer)e.getSource()).stop();
+                    piocheLabel.setBorder(bordureOriginale);
+                    piocheLabel.setBackground(couleurOriginale);
+                }
+            }
+        });
+        timerClignotement.start();
+    }*/
 
     private void afficherTutorielApresPioche() {
         musique.playSoundEffect("Musique/me.wav");
@@ -1281,7 +1335,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setLayout(new BorderLayout());
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
-
+    
         // Contenu du tutoriel adapté
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL:\n\n"
@@ -1296,12 +1350,13 @@ public class PlateauGraphique extends JPanel implements Observateur {
         texteTutoriel.setOpaque(false);
         texteTutoriel.setFocusable(false);
         texteTutoriel.setHighlighter(null);
-
+    
         JPanel contenuPanel = new JPanel(new BorderLayout());
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
+            
         // Ajouter un bouton OK pour une meilleure expérience utilisateur
         JButton okButton = new JButton("c'est bon!");
         okButton.addActionListener(e -> {
@@ -1310,9 +1365,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
             remove(tutorielPanel);
             revalidate();
             repaint();
-            afficherApresPioche();
+            afficherApresPioche(); 
         });
-
+        
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
         buttonPanel.add(okButton);
@@ -1320,7 +1375,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
         tutorielPanel.add(contenuPanel);
         tutorielPanel.setVisible(true);
-
+    
+    
         this.add(tutorielPanel);
         this.setComponentZOrder(tutorielPanel, 0);
         revalidate();
@@ -1333,7 +1389,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setLayout(new BorderLayout());
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
-
+    
         // Contenu du tutoriel adapté
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL:\n\n"
@@ -1353,12 +1409,12 @@ public class PlateauGraphique extends JPanel implements Observateur {
         texteTutoriel.setOpaque(false);
         texteTutoriel.setFocusable(false);
         texteTutoriel.setHighlighter(null);
-
+    
         JPanel contenuPanel = new JPanel(new BorderLayout());
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
-
+    
         // Ajouter un bouton OK pour une meilleure expérience utilisateur
         JButton okButton = new JButton("D'accord");
         okButton.addActionListener(e -> {
@@ -1368,15 +1424,16 @@ public class PlateauGraphique extends JPanel implements Observateur {
             revalidate();
             repaint();
         });
-
+        
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
         buttonPanel.add(okButton);
         contenuPanel.add(buttonPanel, BorderLayout.SOUTH);
-
+    
         tutorielPanel.add(contenuPanel);
         tutorielPanel.setVisible(true);
-
+    
+    
         this.add(tutorielPanel);
         this.setComponentZOrder(tutorielPanel, 0);
         revalidate();
@@ -1389,7 +1446,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setLayout(new BorderLayout());
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
-
+    
         // Contenu du tutoriel adapté
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL - Fin de tour\n\n"
@@ -1413,12 +1470,12 @@ public class PlateauGraphique extends JPanel implements Observateur {
         texteTutoriel.setOpaque(false);
         texteTutoriel.setFocusable(false);
         texteTutoriel.setHighlighter(null);
-
+    
         JPanel contenuPanel = new JPanel(new BorderLayout());
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
-
+    
         // Ajouter un bouton OK pour une meilleure expérience utilisateur
         JButton okButton = new JButton("D'accord");
         musique.playSoundEffect("Musique/po.wav");
@@ -1428,15 +1485,16 @@ public class PlateauGraphique extends JPanel implements Observateur {
             revalidate();
             repaint();
         });
-
+        
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
         buttonPanel.add(okButton);
         contenuPanel.add(buttonPanel, BorderLayout.SOUTH);
-
+    
         tutorielPanel.add(contenuPanel);
         tutorielPanel.setVisible(true);
-
+    
+    
         this.add(tutorielPanel);
         this.setComponentZOrder(tutorielPanel, 0);
         revalidate();
@@ -1449,14 +1507,14 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setLayout(new BorderLayout());
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
-
+    
         // Contenu du tutoriel adapté
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText(" WOOHOO ! TAMALOU TIME ! \n\n"
                 + " VOUS SENTEZ LA VICTOIRE ?\n"
                 + "    Main parfaite? "
                 + "CE QUI VOUS ATTEND :\n"
-                + "    Si vous AVEZ la meilleure main :\n"
+                + "    Si vous AVEZ la meilleure main :\n"   
                 + "       Vous prenez l'avantage !\n"
                 + "MAIS ATTENTION COWBOY :\n"
                 + "    Si vous vous TROMPEZ :\n"
@@ -1470,12 +1528,12 @@ public class PlateauGraphique extends JPanel implements Observateur {
         texteTutoriel.setOpaque(false);
         texteTutoriel.setFocusable(false);
         texteTutoriel.setHighlighter(null);
-
+    
         JPanel contenuPanel = new JPanel(new BorderLayout());
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
-
+    
         // Ajouter un bouton OK pour une meilleure expérience utilisateur
         JButton okButton = new JButton("OUIIII");
         okButton.addActionListener(e -> {
@@ -1485,18 +1543,19 @@ public class PlateauGraphique extends JPanel implements Observateur {
             remove(tutorielPanel);
             revalidate();
             repaint();
-            afficherTutorielQuestion();
+            afficherTutorielQuestion(); 
 
         });
-
+        
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
         buttonPanel.add(okButton);
         contenuPanel.add(buttonPanel, BorderLayout.SOUTH);
-
+    
         tutorielPanel.add(contenuPanel);
         tutorielPanel.setVisible(true);
-
+    
+    
         this.add(tutorielPanel);
         this.setComponentZOrder(tutorielPanel, 0);
         revalidate();
@@ -1509,7 +1568,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setLayout(new BorderLayout());
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
-
+    
         // Contenu du tutoriel
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("FIN DU TUTORIEL! \n\n"
@@ -1517,7 +1576,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 + "Un paquet standard contient 52 cartes.\n"
                 + "Au Tamalou, chaque joueur reçoit 4 cartes.\n\n"
                 + "Si 6 joueurs participent à la partie :\n"
-                + "Combien de cartes restera-t-il dans la pioche\n"
+                + "Combien de cartes restera-t-il dans la pioche\n" 
                 + "après avoir distribué les cartes aux joueurs aux 1er tour\n");
         texteTutoriel.setEditable(false);
         texteTutoriel.setForeground(Color.WHITE);
@@ -1525,18 +1584,18 @@ public class PlateauGraphique extends JPanel implements Observateur {
         texteTutoriel.setOpaque(false);
         texteTutoriel.setFocusable(false);
         texteTutoriel.setHighlighter(null);
-
+    
         JPanel contenuPanel = new JPanel(new BorderLayout());
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
-
+    
         // Panel pour les boutons de réponse
         JPanel reponsesPanel = new JPanel(new GridLayout(2, 2, 10, 10));
         reponsesPanel.setOpaque(false);
-
+        
         // Création des boutons de réponse
-        String[] reponses = { "17,5", "28", "52", "quarante douze" };
+        String[] reponses = {"17,5", "28", "52", "quarante douze"};
         for (String reponse : reponses) {
             JButton btnReponse = new JButton(reponse);
             btnReponse.setFont(new Font("Arial", Font.BOLD, 16));
@@ -1544,28 +1603,28 @@ public class PlateauGraphique extends JPanel implements Observateur {
             btnReponse.setBackground(new Color(70, 70, 70));
             btnReponse.setFocusPainted(false);
             btnReponse.setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
-
+            
             btnReponse.addActionListener(e -> {
                 musique.playSoundEffect("Musique/po.wav");
                 tutorielPanel.setVisible(false);
                 remove(tutorielPanel);
                 revalidate();
                 repaint();
-                afficherfintutotiel();
-
+                afficherfintutotiel(); 
+                
             });
-
+            
             reponsesPanel.add(btnReponse);
         }
-
+    
         JPanel bottomPanel = new JPanel(new BorderLayout());
         bottomPanel.setOpaque(false);
         bottomPanel.add(reponsesPanel, BorderLayout.CENTER);
         contenuPanel.add(bottomPanel, BorderLayout.SOUTH);
-
+    
         tutorielPanel.add(contenuPanel);
         tutorielPanel.setVisible(true);
-
+    
         this.add(tutorielPanel);
         this.setComponentZOrder(tutorielPanel, 0);
         revalidate();
@@ -1578,40 +1637,40 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setLayout(new BorderLayout());
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
-
+    
         // Contenu du tutoriel adapté
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("Vous avez sans doute raison\n"
-                + "De toute facon je ne sais pas compter.");
+        +"De toute facon je ne sais pas compter.");
         texteTutoriel.setEditable(false);
         texteTutoriel.setForeground(Color.WHITE);
         texteTutoriel.setFont(new Font("Arial", Font.BOLD, 14));
         texteTutoriel.setOpaque(false);
         texteTutoriel.setFocusable(false);
         texteTutoriel.setHighlighter(null);
-
+    
         JPanel contenuPanel = new JPanel(new BorderLayout());
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // Ajout de l'image en bas à gauche
-        try {
-            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
-            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
-            JLabel imageLabel = new JLabel(new ImageIcon(img));
-
-            // Panel pour positionner l'image en bas à gauche
-            JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            imagePanel.setOpaque(false);
-            imagePanel.add(imageLabel);
-            tutorielPanel.add(imagePanel, BorderLayout.SOUTH);
-        } catch (IOException e) {
-            // Si l'image n'est pas trouvée, on utilise juste le texte
-            tutorielPanel.add(contenuPanel, BorderLayout.CENTER);
-            System.err.println("Image du tutoriel non trouvée");
-        }
+                                        // Ajout de l'image en bas à gauche
+                                        try {
+                                            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
+                                            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+                                            JLabel imageLabel = new JLabel(new ImageIcon(img));
+                                            
+                                            // Panel pour positionner l'image en bas à gauche
+                                            JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+                                            imagePanel.setOpaque(false);
+                                            imagePanel.add(imageLabel);
+                                            tutorielPanel.add(imagePanel, BorderLayout.SOUTH);
+                                        } catch (IOException e) {
+                                            // Si l'image n'est pas trouvée, on utilise juste le texte
+                                            tutorielPanel.add(contenuPanel, BorderLayout.CENTER);
+                                            System.err.println("Image du tutoriel non trouvée");
+                                        }
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
-
+    
         // Ajouter un écouteur pour fermer ce tutoriel
         MouseAdapter fermerTutoriel = new MouseAdapter() {
             @Override
@@ -1620,14 +1679,14 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(PlateauGraphique.this);
                 frame.dispose();
                 musique.stopMusic();
-
+                
                 // Recréer et afficher le menu principal
                 SwingUtilities.invokeLater(() -> {
                     Musique.getInstance().playMusic2("Musique/cla.wav");
                     JFrame menuFrame = new JFrame("TAMALOUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
                     Menu menu = new Menu(menuFrame);
                     menuFrame.setContentPane(menu);
-
+                    
                     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
                     menuFrame.setSize(screenSize.width, screenSize.height);
                     menuFrame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -1640,67 +1699,70 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.addMouseListener(fermerTutoriel);
         texteTutoriel.addMouseListener(fermerTutoriel);
         contenuPanel.addMouseListener(fermerTutoriel);
-
+        
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
         contenuPanel.add(buttonPanel, BorderLayout.SOUTH);
-
+    
         tutorielPanel.add(contenuPanel);
         tutorielPanel.setVisible(true);
-
+    
+    
         this.add(tutorielPanel);
         this.setComponentZOrder(tutorielPanel, 0);
         revalidate();
         repaint();
     }
 
-    // Affiche un popup élégant, sans barre du haut, non fermable par la croix
+    
     private void showElegantPopup(String message, String[] options, Runnable[] actions) {
-        showElegantPopup(message, options, actions, 0);
+    showElegantPopup(message, options, actions, 0);
+}
+
+private void showElegantPopup(String message, String[] options, Runnable[] actions, int verticalOffset) {
+    JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), true);
+    dialog.setUndecorated(true);
+    dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+    dialog.setLayout(new BorderLayout());
+    dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
+    dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
+
+    JLabel label = new JLabel("<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
+    label.setForeground(Color.WHITE);
+    label.setFont(new Font("Georgia", Font.BOLD, 22));
+    label.setHorizontalAlignment(SwingConstants.CENTER);
+    label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
+    dialog.add(label, BorderLayout.CENTER);
+
+    JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
+    buttonPanel.setOpaque(false);
+
+    for (int i = 0; i < options.length; i++) {
+        buttonPanel.add(createElegantButton(options[i], actions[i], dialog));
     }
+    dialog.add(buttonPanel, BorderLayout.SOUTH);
 
-    // Surcharge avec décalage vertical
-    private void showElegantPopup(String message, String[] options, Runnable[] actions, int verticalOffset) {
-        JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), true);
-        dialog.setUndecorated(true);
-        dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-        dialog.setLayout(new BorderLayout());
-        dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
-        dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
-
-        JLabel label = new JLabel(
-                "<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
-        label.setForeground(Color.WHITE);
-        label.setFont(new Font("Georgia", Font.BOLD, 22));
-        label.setHorizontalAlignment(SwingConstants.CENTER);
-        label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
-        dialog.add(label, BorderLayout.CENTER);
-
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
-        buttonPanel.setOpaque(false);
-        for (int i = 0; i < options.length; i++) {
-            JButton btn = new JButton(options[i]);
-            btn.setFont(new Font("Georgia", Font.BOLD, 18));
-            btn.setBackground(new Color(255, 215, 0));
-            btn.setForeground(Color.BLACK);
-            btn.setFocusPainted(false);
-            btn.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
-            int idx = i;
-            btn.addActionListener(e -> {
-                dialog.dispose();
-                if (actions[idx] != null)
-                    actions[idx].run();
-            });
-            buttonPanel.add(btn);
-        }
-        dialog.add(buttonPanel, BorderLayout.SOUTH);
-
-        dialog.pack();
-        dialog.setLocationRelativeTo(this);
-        if (verticalOffset != 0) {
-            Point loc = dialog.getLocation();
-            dialog.setLocation(loc.x, loc.y + verticalOffset);
-        }
-        dialog.setVisible(true);
+    dialog.pack();
+    dialog.setLocationRelativeTo(this);
+    if (verticalOffset != 0) {
+        Point loc = dialog.getLocation();
+        dialog.setLocation(loc.x, loc.y + verticalOffset);
     }
+    dialog.setVisible(true);
+}
+
+private JButton createElegantButton(String text, Runnable action, JDialog dialog) {
+    JButton btn = new JButton(text);
+    btn.setFont(new Font("Georgia", Font.BOLD, 18));
+    btn.setBackground(new Color(255, 215, 0));
+    btn.setForeground(Color.BLACK);
+    btn.setFocusPainted(false);
+    btn.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
+    btn.addActionListener(e -> {
+        dialog.dispose();
+        if (action != null) action.run();
+    });
+    return btn;
+}
+
 }
