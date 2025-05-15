@@ -1,5 +1,6 @@
 package game.menu;
 
+import game.Settings;
 import game.music_de_fond.Musique;
 import game.view.CarteVue;
 
@@ -12,6 +13,8 @@ public class OptionsMenu extends JPanel {
     private JButton btnBack;
     private Musique musicPlayer;
     private JFrame frame;
+    private JComboBox<String> themeComboBox;
+    private JCheckBox powerCheckBox;
 
     private JButton themeButton1;
     private JButton themeButton2;
@@ -99,6 +102,19 @@ public class OptionsMenu extends JPanel {
         themePanel.add(themeButton1);
         themePanel.add(themeButton2);
         centerPanel.add(themePanel);
+        JLabel powerLabel = new JLabel("Activer Pouvoir :");
+        powerLabel.setForeground(Color.WHITE);
+        powerLabel.setOpaque(false);
+        powerCheckBox = new JCheckBox();
+        powerCheckBox.setOpaque(false);
+        powerCheckBox.setSelected(Settings.isPouvoirActif());
+        powerCheckBox.addActionListener(e -> {
+            Settings.setPouvoirActif(powerCheckBox.isSelected());
+            System.out.println("Pouvoir activé ? " + Settings.isPouvoirActif());
+        });
+
+        centerPanel.add(powerLabel);
+        centerPanel.add(powerCheckBox);
 
         add(centerPanel, BorderLayout.CENTER);
 
