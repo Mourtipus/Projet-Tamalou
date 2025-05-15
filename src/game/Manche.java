@@ -117,6 +117,9 @@ public class Manche {
         Carte valo = new Carte(Couleur.values()[new Random().nextInt(Couleur.values().length)],
                 Type.values()[new Random().nextInt(Type.values().length)]);
         if (nbrvalo < 5) {
+            if (nbrvalo > 0) {
+                Manche.valorisé.remove(nbrvalo);
+            }
             Manche.valorisé.add(nbrvalo, valo);
             nbrvalo++;
         }
