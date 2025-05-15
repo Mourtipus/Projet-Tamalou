@@ -8,12 +8,19 @@ import java.util.Random;
 public class JoueurIA extends Joueur {
     private int niveauIA; // Niveau de difficulté de l'IA : 0 = aléatoire, 1 = basique, 2 = avancé
     private Random random;
+    private PlateauGraphique plateauGraphique;
 
     public JoueurIA(int niveauIA) {
         super();
         this.niveauIA = niveauIA;
         this.random = new Random();
+        this.plateauGraphique = null; 
     }
+
+    public void setPlateauGraphique(PlateauGraphique plateauGraphique) {
+        this.plateauGraphique = plateauGraphique;
+    }
+
 
     /**
      * Tour de jeu de l'IA :
@@ -22,7 +29,14 @@ public class JoueurIA extends Joueur {
      * 3. Si elle défausse, elle active le pouvoir si possible.
      */
     public void jouerTour(Deck deck, List<Joueur> joueurs, Game game) {
+        String message;
         System.out.println("L'IA (Niveau " + niveauIA + ") joue son tour...");
+
+        message = "L'IA (Niveau " + niveauIA + ") joue son tour...";
+        if (plateauGraphique != null) {
+            plateauGraphique.afficherMessageIA(message); 
+        }
+
 
         if (deck.piocheEstVide() && deck.defausseEstVide()) {
             System.out.println("Aucune carte disponible, l'IA ne peut pas jouer !");
@@ -50,10 +64,20 @@ public class JoueurIA extends Joueur {
         // 4️⃣ Activation du pouvoir si la carte est défaussée
         if (action == 2 && cartePiochee.possedeEffet()) {
             System.out.println("L'IA active l'effet de la carte !");
+            message = "L'IA active l'effet de la carte !";
+            if (plateauGraphique != null) {
+                plateauGraphique.afficherMessageIA(message);
+            }
+
             activerEffetCarteAutomatique(cartePiochee, deck, joueurs);
         }
         if (!game.getCurrentManche().isTamalouAnnounced() && doitAnnoncerTamalou()) {
             System.out.println("L'IA annonce Tamalou !");
+            message = "L'IA annonce Tamalou !";
+            if (plateauGraphique != null) {
+                plateauGraphique.afficherMessageIA(message);
+            }
+
             game.annoncerTamalou(this);
         }
 
@@ -135,95 +159,179 @@ public class JoueurIA extends Joueur {
     }
 
     public void activerEffetCarteAutomatique(Carte carte, Deck deck, List<Joueur> joueurs) {
+        String message = "";
         if (!carte.possedeEffet()) {
             return;
         }
-
-        switch (carte.getType()) {
-            case SEPT, HUIT -> {
-                // Effet : Regarder une de ses cartes
-                int choix = random.nextInt(mainJoueur.size());
-                Carte carteRegardee = mainJoueur.get(choix);
-                // carteRegardee.retourner(); // La rendre visible
-                System.out.println("L'IA regarde sa carte : " + carteRegardee);
-            }
-            case NEUF, DIX -> {
-                // Effet : Regarder une carte d'un autre joueur
-                Joueur autreJoueur = choisirAdversaireAutomatique(joueurs);
-                if (autreJoueur != null) {
-                    int choix = random.nextInt(autreJoueur.getMain().size());
-                    Carte carteRegardee = autreJoueur.getCarte(choix);
+        if (Game.gamemode == 0) {
+            switch (carte.getType()) {
+                case SEPT, HUIT -> {
+                    // Effet : Regarder une de ses cartes
+                    int choix = random.nextInt(mainJoueur.size());
+                    Carte carteRegardee = mainJoueur.get(choix);
                     // carteRegardee.retourner(); // La rendre visible
-                    System.out.println("L'IA regarde une carte de " + autreJoueur + " : " + carteRegardee);
+                    System.out.println("L'IA regarde sa carte : " + carteRegardee);
+                    message = "L'IA regarde sa carte : " + carteRegardee;
+                    plateauGraphique.afficherMessageIA(message);
+        
+                    
                 }
-            }
-            case VALET, DAME -> {
-                // Effet : Échanger deux cartes faces cachées
-                Joueur joueur1 = choisirJoueurAutomatique(joueurs);
-                if (joueur1 != null) {
-                    System.out.println("lance de choisir joueur auto");
-                    Carte carte1 = choisirCarteFaceCacheeAutomatique(joueur1);
-                    if (carte1 != null) {
-                        Joueur joueur2 = choisirJoueurAutomatique(joueurs);
-                        System.out.println("lance de choisir joueur auto 2");
-                        if (joueur2 != null) {
-                            Carte carte2 = choisirCarteFaceCacheeAutomatique(joueur2);
-                            if (carte2 != null) {
-                                // Échange les deux cartes
-                                int index1 = joueur1.getMain().indexOf(carte1);
-                                int index2 = joueur2.getMain().indexOf(carte2);
-                                System.out.println("lance de l'echange de carte");
-
-                                joueur1.getMain().set(index1, carte2);
-                                joueur2.getMain().set(index2, carte1);
-
-                                System.out.println("L'IA échange deux cartes entre " + joueur1 + " et " + joueur2);
-                            }
-                        }
+                case NEUF, DIX -> {
+                    // Effet : Regarder une carte d'un autre joueur
+                    Joueur autreJoueur = choisirAdversaireAutomatique(joueurs);
+                    if (autreJoueur != null) {
+                        int choix = random.nextInt(autreJoueur.getMain().size());
+                        Carte carteRegardee = autreJoueur.getCarte(choix);
+                        // carteRegardee.retourner(); // La rendre visible
+                        System.out.println("L'IA regarde une carte de " + autreJoueur + " : " + carteRegardee);
+                        message = "L'IA regarde une carte de " + autreJoueur + " : " + carteRegardee;
+                        plateauGraphique.afficherMessageIA(message);
+        
                     }
                 }
-            }
-            case ROI -> {
-                // Effet : Regarder une carte et décider de l'échanger
-                // Étape 1 : Choisir un joueur et une de ses cartes
-                Joueur joueur1 = choisirJoueurAutomatique(joueurs);
-                if (joueur1 != null) {
-                    Carte carteRegardee = choisirCarteFaceCacheeAutomatique(joueur1);
-                    if (carteRegardee != null) {
-                        // carteRegardee.retourner(); // La rendre visible
-                        System.out.println("L'IA regarde une carte de " + joueur1 + " : " + carteRegardee);
-
-                        // Décision d'échanger ou non
-                        if (random.nextBoolean()) {
-                            // Étape 2 : Choisir un autre joueur et une de ses cartes
+                case VALET, DAME -> {
+                    // Effet : Échanger deux cartes faces cachées
+                    Joueur joueur1 = choisirJoueurAutomatique(joueurs);
+                    if (joueur1 != null) {
+                        System.out.println("lance de choisir joueur auto");
+                        Carte carte1 = choisirCarteFaceCacheeAutomatique(joueur1);
+                        if (carte1 != null) {
                             Joueur joueur2 = choisirJoueurAutomatique(joueurs);
+                            System.out.println("lance de choisir joueur auto 2");
                             if (joueur2 != null) {
-                                Carte carteEchange = choisirCarteFaceCacheeAutomatique(joueur2);
-                                if (carteEchange != null) {
+                                Carte carte2 = choisirCarteFaceCacheeAutomatique(joueur2);
+                                if (carte2 != null) {
                                     // Échange les deux cartes
-                                    int index1 = joueur1.getMain().indexOf(carteRegardee);
-                                    int index2 = joueur2.getMain().indexOf(carteEchange);
+                                    int index1 = joueur1.getMain().indexOf(carte1);
+                                    int index2 = joueur2.getMain().indexOf(carte2);
+                                    System.out.println("lance de l'echange de carte");
 
-                                    joueur1.getMain().set(index1, carteEchange);
-                                    joueur2.getMain().set(index2, carteRegardee);
+                                    joueur1.getMain().set(index1, carte2);
+                                    joueur2.getMain().set(index2, carte1);
 
-                                    System.out.println("L'IA échange " + carteRegardee + " avec " + carteEchange);
-
-                                    // Étape 3 : Demander un autre joueur et une de ses cartes
-
-                                    joueur1.getMain().set(index1, carteEchange);
-                                    joueur2.getMain().set(index2, carteRegardee);
-
-                                    System.out
-                                            .println("Vous avez échangé : " + carteRegardee + " avec " + carteEchange);
-
+                                    System.out.println("L'IA échange deux cartes entre " + joueur1 + " et " + joueur2);
+                                    message = "L'IA échange deux cartes entre " + joueur1 + " et " + joueur2;
+                                    plateauGraphique.afficherMessageIA(message);
+        
                                 }
                             }
                         }
                     }
                 }
+                case ROI -> {
+                    // Effet : Regarder une carte et décider de l'échanger
+                    // Étape 1 : Choisir un joueur et une de ses cartes
+                    Joueur joueur1 = choisirJoueurAutomatique(joueurs);
+                    if (joueur1 != null) {
+                        Carte carteRegardee = choisirCarteFaceCacheeAutomatique(joueur1);
+                        if (carteRegardee != null) {
+                            // carteRegardee.retourner(); // La rendre visible
+                            System.out.println("L'IA regarde une carte de " + joueur1 + " : " + carteRegardee);
+                            message = "L'IA regarde une carte de " + joueur1 + " : " + carteRegardee;
+                            plateauGraphique.afficherMessageIA(message);
+        
+
+                            // Décision d'échanger ou non
+                            if (random.nextBoolean()) {
+                                // Étape 2 : Choisir un autre joueur et une de ses cartes
+                                Joueur joueur2 = choisirJoueurAutomatique(joueurs);
+                                if (joueur2 != null) {
+                                    Carte carteEchange = choisirCarteFaceCacheeAutomatique(joueur2);
+                                    if (carteEchange != null) {
+                                        // Échange les deux cartes
+                                        int index1 = joueur1.getMain().indexOf(carteRegardee);
+                                        int index2 = joueur2.getMain().indexOf(carteEchange);
+
+                                        joueur1.getMain().set(index1, carteEchange);
+                                        joueur2.getMain().set(index2, carteRegardee);
+
+                                        System.out.println("L'IA échange " + carteRegardee + " avec " + carteEchange);
+                                        message = "L'IA échange " + carteRegardee + " avec " + carteEchange;
+                                        plateauGraphique.afficherMessageIA(message); 
+        
+
+                    
+
+                                        // Étape 3 : Demander un autre joueur et une de ses cartes
+
+                                        joueur1.getMain().set(index1, carteEchange);
+                                        joueur2.getMain().set(index2, carteRegardee);
+
+                                        System.out
+                                                .println("Vous avez échangé : " + carteRegardee + " avec "
+                                                        + carteEchange);
+
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                default -> System.out.println("Aucun effet à activer.");
             }
-            default -> System.out.println("Aucun effet à activer.");
+        } else {
+            switch (carte.getType()) {
+                case SEPT, HUIT -> {
+                    // Effet : Regarder une carte
+                    Joueur joueur1 = choisirJoueurAutomatique(joueurs);
+                    int choix = random.nextInt(joueur1.getMain().size());
+                    Carte carteRegardee = joueur1.getMain().get(choix);
+                    // carteRegardee.retourner(); // La rendre visible
+                    System.out.println("L'IA regarde une carte de " + joueur1);
+                }
+                case NEUF, DIX -> {
+                    // Effet : Échanger deux cartes faces cachées
+                    Joueur joueur1 = choisirJoueurAutomatique(joueurs);
+                    if (joueur1 != null) {
+                        System.out.println("lance de choisir joueur auto");
+                        Carte carte1 = choisirCarteFaceCacheeAutomatique(joueur1);
+                        if (carte1 != null) {
+                            Joueur joueur2 = choisirJoueurAutomatique(joueurs);
+                            System.out.println("lance de choisir joueur auto 2");
+                            if (joueur2 != null) {
+                                Carte carte2 = choisirCarteFaceCacheeAutomatique(joueur2);
+                                if (carte2 != null) {
+                                    // Échange les deux cartes
+                                    int index1 = joueur1.getMain().indexOf(carte1);
+                                    int index2 = joueur2.getMain().indexOf(carte2);
+                                    System.out.println("lance de l'echange de carte");
+
+                                    joueur1.getMain().set(index1, carte2);
+                                    joueur2.getMain().set(index2, carte1);
+
+                                    System.out.println("L'IA échange deux cartes entre " + joueur1 + " et " + joueur2);
+                                }
+                            }
+                        }
+                    }
+                }
+                case VALET -> {
+                    altValetIA(joueurs);
+                }
+                case DAME -> {
+                    altDameIA(deck, joueurs);
+                }
+                case ROI -> {
+                    altValetIA(joueurs);
+                    altDameIA(deck, joueurs);
+                }
+                case JOKER -> {
+                    switch ((int) (Math.random() * (4 - 1)) + 1) {
+                        case 1 -> {
+                            altValetIA(joueurs);
+                        }
+                        case 2 -> {
+                            altDameIA(deck, joueurs);
+                        }
+                        case 3 -> {
+                            altValetIA(joueurs);
+                            altDameIA(deck, joueurs);
+                        }
+                    }
+                }
+
+                default -> System.out.println("Aucun effet à activer.");
+            }
         }
 
         // Notifier les observateurs après avoir utilisé un effet
@@ -249,7 +357,7 @@ public class JoueurIA extends Joueur {
     private Carte choisirCarteFaceCacheeAutomatique(Joueur joueur) {
         List<Carte> cartesFaceCachee = new ArrayList<>();
         for (Carte carte : joueur.getMain()) {
-            if (carte.isVisible()) {
+            if (!carte.isVisible()) {
                 cartesFaceCachee.add(carte);
             }
         }
@@ -258,5 +366,95 @@ public class JoueurIA extends Joueur {
         }
         return cartesFaceCachee.get(random.nextInt(cartesFaceCachee.size()));
     }
+
+    private void altValetIA(List<Joueur> joueurs) {
+        // Effet : Regarder une de ses cartes
+        int choix = random.nextInt(mainJoueur.size());
+        Carte carteRegardee = mainJoueur.get(choix);
+        // carteRegardee.retourner(); // La rendre visible
+        System.out.println("L'IA regarde sa carte : " + carteRegardee);
+        // Effet : Regarder une carte d'un autre joueur
+        Joueur autreJoueur = choisirAdversaireAutomatique(joueurs);
+        if (autreJoueur != null) {
+            choix = random.nextInt(autreJoueur.getMain().size());
+            carteRegardee = autreJoueur.getCarte(choix);
+            // carteRegardee.retourner(); // La rendre visible
+            System.out.println("L'IA regarde une carte de " + autreJoueur + " : " + carteRegardee);
+        }
+    }
+
+    private void altDameIA(Deck deck, List<Joueur> joueurs) {
+        switch ((int) (Math.random() * (4 - 1)) + 1) {
+            case 1 -> {
+                Joueur joueur1 = choisirJoueurAutomatique(joueurs);
+                if (joueur1 != null) {
+                    System.out.println("lance de choisir joueur auto");
+                    Carte carte1 = choisirCarteFaceCacheeAutomatique(joueur1);
+                    if (carte1 != null) {
+                        Joueur joueur2 = choisirJoueurAutomatique(joueurs);
+                        System.out.println("lance de choisir joueur auto 2");
+                        if (joueur2 != null) {
+                            Carte carte2 = choisirCarteFaceCacheeAutomatique(joueur2);
+                            if (carte2 != null) {
+                                // Échange les deux cartes
+                                int index1 = joueur1.getMain().indexOf(carte1);
+                                int index2 = joueur2.getMain().indexOf(carte2);
+                                System.out.println("lance de l'echange de carte");
+
+                                joueur1.getMain().set(index1, carte2);
+                                joueur2.getMain().set(index2, carte1);
+
+                                System.out.println("L'IA échange deux cartes entre " + joueur1 + " et " + joueur2);
+                            }
+                        }
+                    }
+                }
+            }
+            case 2 -> {
+                Joueur joueur = choisirJoueurAutomatique(joueurs); // Le joueur choisit un joueur
+                if (joueur != null) {
+                    Carte carte1 = choisirCarteFaceCacheeAutomatique(joueur); // Le joueur choisit une carte de ce
+                                                                              // joueur
+                    if (carte1 != null) {
+                        Carte carte2 = deck.piocher();
+                        if (carte2 != null) {
+                            int index = joueur.getMain().indexOf(carte1);
+                            carte2.retourner();
+                            joueur.getMain().set(index, carte2);
+                            if (carte2.isVisible()) {
+                                carte2.retourner();
+                            }
+                            deck.ajouterCartePioche(carte1);
+                            System.out.println("Vous avez échangé avec la pioche.");
+                        }
+                    }
+                }
+            }
+            case 3 -> {
+                Joueur joueurbis = choisirJoueurAutomatique(joueurs); // Le joueur choisit un joueur
+                if (joueurbis != null) {
+                    Carte carte1 = choisirCarteFaceCacheeAutomatique(joueurbis); // Le joueur choisit une carte de ce
+                                                                                 // joueur
+                    if (carte1 != null) {
+                        Carte carte2 = deck.recupererDerniereCarteDefausse();
+                        if (carte2 != null) {
+                            int index = joueurbis.getMain().indexOf(carte1);
+                            carte1.retourner();
+                            deck.ajouterCarteDefausse(carte1);
+                            joueurbis.getMain().set(index, carte2);
+                            if (carte2.isVisible()) {
+                                carte2.retourner();
+                            }
+                            System.out.println("Vous avez échangé avec la défausse.");
+                        }
+                    }
+                }
+            }
+
+        }
+    }
+
+
+    
 
 }

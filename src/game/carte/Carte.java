@@ -23,6 +23,8 @@ public class Carte {
     // type passé en param
     public static int determineValue(Couleur couleur, Type type) {
         switch (type) {
+            case JOKER:
+                return 0;
             case AS:
                 return 1;
             case DEUX:
@@ -88,7 +90,7 @@ public class Carte {
 
     @Override
     public String toString() {
-        return isVisible ? type + " de " + couleur : "Carte cachée";
+        return type + " de " + couleur;
     }
 
 }

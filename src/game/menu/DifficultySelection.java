@@ -1,7 +1,6 @@
 package game.menu;
 
-import static game.Game.partie_facile;
-import static game.Game.partie_poker;
+import static game.Game.lancer_partie;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -12,6 +11,7 @@ import javax.swing.*;
 
 public class DifficultySelection extends JPanel {
 
+    private ImageIcon backgroundGif;
     private BufferedImage background;
     private JButton btnEasy;
     private JButton btnMedium;
@@ -29,26 +29,12 @@ public class DifficultySelection extends JPanel {
 
     public DifficultySelection(JFrame frame) {
         try {
-            background = ImageIO.read(new File("imageMenu/fond.jpg"));
+            backgroundGif = new ImageIcon("imageMenu/yt4.gif");
             customFont = Font.createFont(Font.TRUETYPE_FONT, new File("font/CoffeetinInitials-YXJ2.ttf"))
                     .deriveFont(60f);
 
             easyIcon = new ImageIcon(
-                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH)); // image
-                                                                                                                   // +
-                                                                                                                   // pour
-                                                                                                                   // que
-                                                                                                                   // la
-                                                                                                                   // taille
-                                                                                                                   // prend
-                                                                                                                   // une
-                                                                                                                   // taille
-                                                                                                                   // defini
-                                                                                                                   // et
-                                                                                                                   // pas
-                                                                                                                   // celle
-                                                                                                                   // de
-                                                                                                                   // base
+                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH)); 
             easyHoverIcon = new ImageIcon(
                     new ImageIcon("imageMenu/Facile.png").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
 
@@ -84,17 +70,8 @@ public class DifficultySelection extends JPanel {
             Musique.getInstance().stopMusic(); // Arrête la musique actuelle
             frame.dispose(); // Ferme le menu
             Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
-            partie_facile();
+            lancer_partie(SelectionVar.gm, 0);
         });
-        /*
-         * btnEasy.addActionListener(e -> {
-         * Musique.getInstance().stopMusic(); // Arrête la musique actuelle
-         * frame.dispose(); // Ferme le menu
-         * Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle
-         * musique
-         * Game.main(null); // Lance la partie
-         * });
-         */
         add(btnEasy);
 
         btnMedium = createImageButton(mediumIcon, mediumHoverIcon);
@@ -103,13 +80,18 @@ public class DifficultySelection extends JPanel {
             Musique.getInstance().stopMusic(); // Arrête la musique actuelle
             frame.dispose(); // Ferme le menu
             Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
-            partie_poker();
+            lancer_partie(SelectionVar.gm, 1);
         });
         add(btnMedium);
 
         btnHard = createImageButton(hardIcon, hardHoverIcon);
         btnHard.setBounds(middleW - 100, middleH + 100, 200, 70);
-        // btnHard.addActionListener(e -> );
+        btnHard.addActionListener(e -> {
+            Musique.getInstance().stopMusic(); // Arrête la musique actuelle
+            frame.dispose(); // Ferme le menu
+            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
+            lancer_partie(SelectionVar.gm, 2);
+        });
         add(btnHard);
 
         btnRetour = new JButton(retourIcon);
@@ -120,7 +102,7 @@ public class DifficultySelection extends JPanel {
         btnRetour.setOpaque(false); // Rend le bouton totalement transparent
         btnRetour.setRolloverIcon(retourHoverIcon); // Image au survol
         btnRetour.addActionListener(e -> {
-            frame.setContentPane(new SelectionMode(frame)); // Retour au menu principal
+            frame.setContentPane(new SelectionVar(frame)); // Retour au précédent
             frame.revalidate();
         });
         add(btnRetour);
@@ -137,8 +119,8 @@ public class DifficultySelection extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (background != null) {
-            g.drawImage(background, 0, 0, getWidth(), getHeight(), this);
+        if (backgroundGif != null) {
+            g.drawImage(backgroundGif.getImage(), 0, 0, getWidth(), getHeight(), this);
         }
         if (customFont != null) {
             g.setFont(customFont);

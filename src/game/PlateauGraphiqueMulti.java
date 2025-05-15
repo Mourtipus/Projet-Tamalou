@@ -408,106 +408,113 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
     }
 
     private void afficherPopupChoix(Carte cartePiochée) {
-        Joueur joueurCourant = getJoueurCourant();
-        MainJoueurVue mainVue = getMainJoueurVueCourant();
-        String[] options = { "Échanger", "Défausser" };
-        int choix = JOptionPane.showOptionDialog(
-                this,
-                "Que voulez-vous faire avec cette carte ? \n" + cartePiochée,
-                "Choix de l'action",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                options,
-                options[0]);
-                
-        if (choix == 0) { // Échanger
-            echangerCarteAvecMain(cartePiochée);
-        } else { // Défausser
-            if (cartePiochée.possedeEffet()) {
-                int activerEffet = JOptionPane.showConfirmDialog(
-                        this,
-                        "Voulez-vous activer l'effet de cette carte ?",
-                        "Activer l'effet",
-                        JOptionPane.YES_NO_OPTION);
-                if (activerEffet == JOptionPane.YES_OPTION) {
-                    joueurCourant.activerEffetCarte(cartePiochée, deck);
-                }
-            }
-            joueurCourant.defausserCarte(deck, cartePiochée);
-            afficherDerniereCarteDefausse();
-            cartePiochéeLabel.setText("Aucune carte");
-            cartePiochéeLabel.setIcon(null);
+    Joueur joueurCourant = getJoueurCourant();
+    MainJoueurVue mainVue = getMainJoueurVueCourant();
+    String[] options = { "Échanger", "Défausser" };
+    Runnable[] actions = new Runnable[2];
+    actions[0] = () -> echangerCarteAvecMain(cartePiochée);
+    actions[1] = () -> {
+        if (cartePiochée.possedeEffet()) {
+            String[] effetOptions = {"Activer l'effet", "Ignorer"};
+            Runnable[] effetActions = new Runnable[2];
+            effetActions[0] = () -> joueurCourant.activerEffetCarte(cartePiochée, deck);
+            effetActions[1] = null;
+            showElegantPopup("Voulez-vous activer l'effet de cette carte ?", effetOptions, effetActions);
         }
-        compteurLabel.setText("Cartes: " + deck.getTaillePioche());
-    }
+        joueurCourant.defausserCarte(deck, cartePiochée);
+        afficherDerniereCarteDefausse();
+        cartePiochéeLabel.setText("Aucune carte");
+        cartePiochéeLabel.setIcon(null);
+    };
+    showElegantPopup("Que voulez-vous faire avec cette carte ?\n" + cartePiochée, options, actions, -250);
+    compteurLabel.setText("Cartes: " + deck.getTaillePioche());
+}
 
     private void echangerCarteAvecMain(Carte cartePiochée) {
         Joueur joueurCourant = getJoueurCourant();
         MainJoueurVue mainVue = getMainJoueurVueCourant();
         if (joueurCourant.getMain().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Vous n'avez pas de carte à échanger.");
+            showElegantPopup("Vous n'avez pas de carte à échanger.", new String[]{"OK"}, new Runnable[]{null});
             return;
-        }
+            }
         String[] cartesMain = new String[joueurCourant.getMain().size()];
+        Runnable[] actions = new Runnable[joueurCourant.getMain().size()];
         for (int i = 0; i < joueurCourant.getMain().size(); i++) {
             cartesMain[i] = "Carte " + (i + 1);
-        }
-        String choixCarte = (String) JOptionPane.showInputDialog(
-                this,
-                "Choisissez une carte à échanger :",
-                "Échange de carte",
-                JOptionPane.QUESTION_MESSAGE,
-                null,
-                cartesMain,
-                cartesMain[0]);
-        if (choixCarte != null) {
-            int indexCarteEchange = Integer.parseInt(choixCarte.split(" ")[1]) - 1;
-            joueurCourant.echangerCarte(deck, cartePiochée, indexCarteEchange);
+            final int index = i;
+            actions[i] = () -> {
+            joueurCourant.echangerCarte(deck, cartePiochée, index);
             afficherDerniereCarteDefausse();
             mainVue.actualiserAffichage(joueurCourant);
             this.repaint();
-        }
-        cartePiochéeLabel.setText("Aucune carte");
-        cartePiochéeLabel.setIcon(null);
+            cartePiochéeLabel.setText("Aucune carte");
+            cartePiochéeLabel.setIcon(null);
+    };
+}
+showElegantPopup("Choisissez une carte à échanger :", cartesMain, actions);
     }
 
     private void afficherDerniereCarteDefausse() {
+        // Récupère la dernière carte de la défausse
         Carte carteDefausse = deck.voirDerniereCarteDefausse();
+
+        // Supprime tout contenu précédent
+        defaussePanel.removeAll();
+        defaussePanel.setLayout(new GridBagLayout()); // Utilise un layout qui centre
+
         if (carteDefausse != null) {
             try {
-                String themePath = "Images/" + CarteVue.themeFolder + "/";
+                String themePath = "Images/" + CarteVue.themeFolder + "/"; // Utilisation du thème global
                 String couleur = carteDefausse.getCouleur().toString().toLowerCase();
                 String valeur;
-
+    
                 switch (carteDefausse.getType()) {
-                    case VALET -> valeur = "V";
-                    case DAME -> valeur = "D";
-                    case ROI -> valeur = "R";
-                    case JOKER -> valeur = "Joker";
-                    default -> valeur = String.format("%02d", carteDefausse.getType().ordinal() + 1);
+                    case VALET:
+                        valeur = "V";
+                        break;
+                    case DAME:
+                        valeur = "D";
+                        break;
+                    case ROI:
+                        valeur = "R";
+                        break;
+                    case JOKER:
+                        valeur = "Joker";
+                        break;
+                    default:
+                        valeur = String.format("%02d", carteDefausse.getType().ordinal() + 1);
                 }
-
+    
+                // Construire le chemin de l'image en fonction du thème et de la carte
                 String imagePath;
                 if ("Joker".equals(valeur)) {
                     imagePath = themePath + valeur + "-" + (carteDefausse.isRed() ? "rouge" : "noir") + "-1.png";
                 } else {
                     imagePath = themePath + valeur + "-" + couleur + "-1.png";
                 }
-
                 Image img = ImageIO.read(new File(imagePath));
-                img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
-
-                defaussePanel.removeAll();
-                defaussePanel.setIcon(new ImageIcon(img));
-                defaussePanel.revalidate();
-                defaussePanel.repaint();
+                img = img.getScaledInstance(77, 117, Image.SCALE_SMOOTH);
+                JLabel carteLabel = new JLabel(new ImageIcon(img)) {
+                    @Override
+                    public Dimension getPreferredSize() {
+                        return new Dimension(77, 117); // Dimensions fixes
+                    }
+                };
+                defaussePanel.add(carteLabel);
             } catch (IOException e) {
-                defaussePanel.setText("Erreur de chargement de la carte de la défausse");
+                // En cas d'erreur, affiche un texte d'erreur centré
+                JLabel erreurLabel = new JLabel("Erreur", SwingConstants.CENTER);
+                defaussePanel.add(erreurLabel);
             }
         } else {
-            defaussePanel.setText("Aucune carte dans la défausse");
+            // Si la défausse est vide
+            JLabel videLabel = new JLabel("Aucune carte", SwingConstants.CENTER);
+            defaussePanel.add(videLabel);
         }
+
+        // Force la mise à jour de l'affichage
+        defaussePanel.revalidate();
+        defaussePanel.repaint();
     }
 
     @Override
@@ -578,40 +585,47 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
         }
     }
     private void afficherMainsDepart() {
-        setComponentsEnabled(false); // Désactive les boutons pendant la présentation
-        new javax.swing.SwingWorker<Void, Void>() {
-            @Override
-            protected Void doInBackground() throws Exception {
-                for (int i = 0; i < joueurs.size(); i++) {
-                    currentPlayerIndex = i;
-                    // Rendre visibles toutes les cartes du joueur courant
-                    for (game.carte.Carte c : joueurs.get(i).getMain()) {
-                        if (!c.isVisible()) c.retourner();
+    setComponentsEnabled(false); // Désactive les boutons pendant la présentation
+    new javax.swing.SwingWorker<Void, Void>() {
+        @Override
+        protected Void doInBackground() throws Exception {
+            for (int i = 0; i < joueurs.size(); i++) {
+                currentPlayerIndex = i;
+                // Rendre visibles uniquement les 2 premières cartes du joueur courant
+                ArrayList<game.carte.Carte> main = joueurs.get(i).getMain();
+                for (int j = 0; j < main.size(); j++) {
+                    if (j < 2 && !main.get(j).isVisible()) {
+                        main.get(j).retourner();
+                    } else if (j >= 2 && main.get(j).isVisible()) {
+                        main.get(j).retourner(); // S'assure que les autres restent cachées
                     }
-                    tourActuelLabel.setText("Regardez vos cartes ! Joueur " + (i + 1));
-                    mettreAJourAffichage();
-                    Thread.sleep(5000); // 5 secondes d'affichage
-
-                    // Re-cache les cartes du joueur courant
-                    for (game.carte.Carte c : joueurs.get(i).getMain()) {
-                        if (c.isVisible()) c.retourner();
-                    }
-                    mettreAJourAffichage();
-                    Thread.sleep(800); // Petite pause entre joueurs
                 }
-                return null;
-            }
-
-            @Override
-            protected void done() {
-                // Après la présentation, démarre la partie normalement
-                currentPlayerIndex = 0;
-                tourActuelLabel.setText("Tour de : Joueur 1");
+                tourActuelLabel.setText("Regardez vos cartes ! Joueur " + (i + 1));
                 mettreAJourAffichage();
-                setComponentsEnabled(true); // Réactive les boutons
+                Thread.sleep(1000); // 5 secondes d'affichage
+
+                // Re-cache les 2 premières cartes du joueur courant
+                for (int j = 0; j < main.size(); j++) {
+                    if (j < 2 && main.get(j).isVisible()) {
+                        main.get(j).retourner();
+                    }
+                }
+                mettreAJourAffichage();
+                Thread.sleep(800); // Petite pause entre joueurs
             }
-        }.execute();
-    }
+            return null;
+        }
+
+        @Override
+        protected void done() {
+            // Après la présentation, démarre la partie normalement
+            currentPlayerIndex = 0;
+            tourActuelLabel.setText("Tour de : Joueur 1");
+            mettreAJourAffichage();
+            setComponentsEnabled(true); // Réactive les boutons
+        }
+    }.execute();
+}
 
     /**
      * Active ou désactive tous les boutons et actions du plateau.
@@ -623,4 +637,53 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
         if (defaussePanel != null) defaussePanel.setEnabled(enabled);
         // Ajoute ici d'autres composants si besoin
     }
+    private void showElegantPopup(String message, String[] options, Runnable[] actions) {
+    showElegantPopup(message, options, actions, 0);
+}
+
+private void showElegantPopup(String message, String[] options, Runnable[] actions, int verticalOffset) {
+    JDialog dialog = new JDialog((Frame) SwingUtilities.getWindowAncestor(this), true);
+    dialog.setUndecorated(true);
+    dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+    dialog.setLayout(new BorderLayout());
+    dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
+    dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
+
+    JLabel label = new JLabel("<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
+    label.setForeground(Color.WHITE);
+    label.setFont(new Font("Georgia", Font.BOLD, 22));
+    label.setHorizontalAlignment(SwingConstants.CENTER);
+    label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
+    dialog.add(label, BorderLayout.CENTER);
+
+    JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
+    buttonPanel.setOpaque(false);
+
+    for (int i = 0; i < options.length; i++) {
+        buttonPanel.add(createElegantButton(options[i], actions[i], dialog));
+    }
+    dialog.add(buttonPanel, BorderLayout.SOUTH);
+
+    dialog.pack();
+    dialog.setLocationRelativeTo(this);
+    if (verticalOffset != 0) {
+        Point loc = dialog.getLocation();
+        dialog.setLocation(loc.x, loc.y + verticalOffset);
+    }
+    dialog.setVisible(true);
+}
+
+private JButton createElegantButton(String text, Runnable action, JDialog dialog) {
+    JButton btn = new JButton(text);
+    btn.setFont(new Font("Georgia", Font.BOLD, 18));
+    btn.setBackground(new Color(255, 215, 0));
+    btn.setForeground(Color.BLACK);
+    btn.setFocusPainted(false);
+    btn.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
+    btn.addActionListener(e -> {
+        dialog.dispose();
+        if (action != null) action.run();
+    });
+    return btn;
+}
 }

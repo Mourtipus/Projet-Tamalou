@@ -15,14 +15,18 @@ public class OptionsMenu extends JPanel {
 
     private JButton themeButton1;
     private JButton themeButton2;
-    private Image backgroundImage;
+    private ImageIcon backgroundGif;
 
     public OptionsMenu(JFrame frame, Musique musicPlayer) {
         this.frame = frame;
         this.musicPlayer = musicPlayer;
 
         // Charger le fond
-        backgroundImage = loadImage("Images/fond_opt.png");
+        try {
+            backgroundGif = new ImageIcon("imageMenu/yt4.gif");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
         setLayout(new BorderLayout());
 
@@ -30,13 +34,42 @@ public class OptionsMenu extends JPanel {
         titleLabel.setFont(new Font("Arial", Font.BOLD, 40));
         titleLabel.setForeground(Color.WHITE); // Meilleure lisibilité
         add(titleLabel, BorderLayout.NORTH);
-
-        // Volume
+  
         volumeSlider = new JSlider(JSlider.HORIZONTAL, 0, 100, 50);
         volumeSlider.setMajorTickSpacing(25);
         volumeSlider.setPaintTicks(true);
         volumeSlider.setPaintLabels(true);
         volumeSlider.addChangeListener(e -> setVolume(volumeSlider.getValue()));
+  
+        volumeSlider.setBackground(new Color(30, 30, 30, 0)); // fond transparent
+        volumeSlider.setForeground(new Color(255, 215, 0)); // couleur des graduations et labels
+        volumeSlider.setFont(new Font("Georgia", Font.BOLD, 16));
+        volumeSlider.setPreferredSize(new Dimension(300, 60));
+        volumeSlider.setUI(new javax.swing.plaf.metal.MetalSliderUI() {
+            @Override
+            public void paintThumb(Graphics g) {
+                Graphics2D g2d = (Graphics2D) g.create();
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2d.setColor(new Color(255, 215, 0));
+                g2d.fillOval(thumbRect.x, thumbRect.y, thumbRect.width, thumbRect.height);
+                g2d.setColor(Color.BLACK);
+                g2d.drawOval(thumbRect.x, thumbRect.y, thumbRect.width, thumbRect.height);
+                g2d.dispose();
+            }
+            @Override
+            public void paintTrack(Graphics g) {
+                Graphics2D g2d = (Graphics2D) g.create();
+                g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int cy = trackRect.y + (trackRect.height / 2) - 2;
+                g2d.setColor(new Color(80, 80, 80));
+                g2d.fillRoundRect(trackRect.x, cy, trackRect.width, 6, 6, 6);
+                int filled = (int) (trackRect.width * ((volumeSlider.getValue() - volumeSlider.getMinimum()) / (double)(volumeSlider.getMaximum() - volumeSlider.getMinimum())));
+                g2d.setColor(new Color(255, 215, 0));
+                g2d.fillRoundRect(trackRect.x, cy, filled, 6, 6, 6);
+                g2d.dispose();
+            }
+        });
+        
 
         JPanel centerPanel = new JPanel() {
             protected void paintComponent(Graphics g) {
@@ -55,7 +88,10 @@ public class OptionsMenu extends JPanel {
 
         JPanel themePanel = new JPanel();
         themePanel.setOpaque(false);
-        themePanel.setBorder(BorderFactory.createTitledBorder("Choisir un thème :"));
+        JLabel themeLabel = new JLabel("Choisir un thème :");
+        themeLabel.setFont(new Font("Georgia", Font.BOLD, 18));
+        themeLabel.setForeground(new Color(255, 215, 0));
+        themePanel.add(themeLabel);
 
         themeButton1 = createThemeButton("1");
         themeButton2 = createThemeButton("2");
@@ -67,11 +103,26 @@ public class OptionsMenu extends JPanel {
         add(centerPanel, BorderLayout.CENTER);
 
         btnBack = new JButton("Retour");
-        btnBack.addActionListener(e -> {
-            frame.setContentPane(new Menu(frame));
-            frame.revalidate();
-        });
-        add(btnBack, BorderLayout.SOUTH);
+btnBack.setFont(new Font("Georgia", Font.BOLD, 18));
+btnBack.setForeground(Color.BLACK);
+btnBack.setBackground(new Color(255, 215, 0));
+btnBack.setFocusPainted(false);
+btnBack.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+btnBack.setPreferredSize(new Dimension(150, 40));
+btnBack.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+btnBack.addActionListener(e -> {
+    frame.setContentPane(new Menu(frame));
+    frame.revalidate();
+});
+
+JPanel backPanel = new JPanel();
+backPanel.setOpaque(false);
+backPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+backPanel.add(btnBack);
+
+add(backPanel, BorderLayout.SOUTH);
+
 
         highlightSelectedTheme("1");
     }
@@ -122,12 +173,14 @@ public class OptionsMenu extends JPanel {
         themeButton2.setBorder(BorderFactory.createLineBorder(Color.GRAY, selectedTheme.equals("2") ? 5 : 1));
     }
 
-    // Dessine le fond derrière tout
+
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (backgroundImage != null) {
-            g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
+        if (backgroundGif != null) {
+           
+            g.drawImage(backgroundGif.getImage(), 0, 0, getWidth(), getHeight(), this);
         }
     }
 }
+

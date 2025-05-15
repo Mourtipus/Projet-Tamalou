@@ -10,6 +10,7 @@ import game.music_de_fond.Musique;
 
 public class Menu extends JPanel {
 
+    private ImageIcon backgroundGif;
     private JButton btnPlay;
     private JButton btnOptions;
     private JButton btnQuit;
@@ -25,7 +26,7 @@ public class Menu extends JPanel {
 
     public Menu(JFrame frame) {
         try {
-            background = ImageIO.read(new File("imageMenu/fond.jpg"));
+            backgroundGif = new ImageIcon("imageMenu/yt4.gif");
             customFont = Font.createFont(Font.TRUETYPE_FONT, new File("font/CoffeetinInitials-YXJ2.ttf")).deriveFont(60f);  // font du titre + la taille 
 
             playIcon = new ImageIcon(new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH)); //image + pour que la taille prend une taille defini et pas celle de base
@@ -51,7 +52,7 @@ public class Menu extends JPanel {
         btnPlay = createImageButton(playIcon, playHoverIcon);
         btnPlay.setLocation(middleW - 100, middleH - 200);
         btnPlay.addActionListener(e -> {
-            musicPlayer.playSoundEffect("Musique/Letsgo.wav"); 
+            musicPlayer.playSoundEffect("Musique/po.wav"); 
             frame.setContentPane(new SelectionMode(frame));
             frame.revalidate();
         });        
@@ -60,6 +61,7 @@ public class Menu extends JPanel {
         btnOptions = createImageButton(optionsIcon, optionsHoverIcon);
         btnOptions.setLocation(middleW - 100, middleH-100);
         btnOptions.addActionListener(e -> {
+            musicPlayer.playSoundEffect("Musique/po.wav");
             frame.setContentPane(new OptionsMenu(frame, musicPlayer));
             frame.revalidate();
         });        
@@ -82,8 +84,8 @@ public class Menu extends JPanel {
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
-        if (background != null) {
-            g.drawImage(background, 0, 0, getWidth(), getHeight(), this); 
+        if (backgroundGif != null) {
+            g.drawImage(backgroundGif.getImage(), 0, 0, getWidth(), getHeight(), this);
         }
 
         if (customFont != null) {
@@ -104,7 +106,7 @@ public class Menu extends JPanel {
 
     public static void main(String[] args) {
         musicPlayer = Musique.getInstance();
-        musicPlayer.playMusic2("Musique/wii.wav");
+        musicPlayer.playMusic2("Musique/cla.wav");
         JFrame frame = new JFrame("TAMALOUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
 
 

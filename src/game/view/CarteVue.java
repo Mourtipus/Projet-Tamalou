@@ -1,4 +1,5 @@
 package game.view;
+
 import game.carte.Carte;
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -15,27 +16,30 @@ public class CarteVue extends JPanel {
     public CarteVue(Carte carte) {
         this.carte = carte;
         this.imageLabel = new JLabel();
-        this.setPreferredSize(new Dimension(80, 120));  // Taille par défaut
+        this.setPreferredSize(new Dimension(80, 120)); // Taille par défaut
 
         // Désactivation des bordures et marges du JLabel
         imageLabel.setBorder(null);
         imageLabel.setOpaque(false);
 
         this.setLayout(new BorderLayout());
-        this.add(imageLabel, BorderLayout.CENTER);  // Ajouter l'imageLabel dans le centre du JPanel
+        this.add(imageLabel, BorderLayout.CENTER); // Ajouter l'imageLabel dans le centre du JPanel
 
         // Ajouter un écouteur de clic pour retourner la carte
-      /*    this.addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseClicked(MouseEvent e) {
-                retournerCarte();
-            }
-        });*/
+        /*
+         * this.addMouseListener(new MouseAdapter() {
+         * 
+         * @Override
+         * public void mouseClicked(MouseEvent e) {
+         * retournerCarte();
+         * }
+         * });
+         */
     }
 
     private String getImagePath() {
         // Utiliser le dossier du thème pour construire le chemin
-        String themePath = "Images/" + themeFolder + "/";  // Exemple: Images/1/
+        String themePath = "Images/" + themeFolder + "/"; // Exemple: Images/1/
         if (carte.isVisible()) {
             String couleur = carte.getCouleur().toString().toLowerCase();
             String valeur;
@@ -45,9 +49,14 @@ public class CarteVue extends JPanel {
                 case VALET -> valeur = "V";
                 case DAME -> valeur = "D";
                 case ROI -> valeur = "R";
+                case JOKER -> valeur = "Joker";
                 default -> valeur = String.format("%02d", carte.getType().ordinal() + 1);
             }
-
+            if ("Joker".equals(valeur) && carte.isRed()) {
+                couleur = "rouge";
+            } else if ("Joker".equals(valeur) && !carte.isRed()) {
+                couleur = "noir";
+            }
             return themePath + valeur + "-" + couleur + "-1.png"; // Exemple: Images/1/07-trefle-1.png
         } else {
             return themePath + "dos-bleu-1.png";
@@ -93,4 +102,3 @@ public class CarteVue extends JPanel {
         themeFolder = theme;
     }
 }
-
