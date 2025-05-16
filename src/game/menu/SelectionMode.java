@@ -97,7 +97,7 @@ public class SelectionMode extends JPanel {
             musicPlayer.playMusic2("Musique/Clair.wav"); // Joue la nouvelle musique
             musicPlayer.playSoundEffect("Musique/po.wav");
             // Lancer la partie en mode tutoriel (gamemode=0, ia=0, tutoriel=true)
-            game.Game.lancer_partie(Variante.ORIGINALE, 0);
+            game.Game.lancer_partie(Variante.ORIGINALE, 0, true);
             JFrame topFrame = (JFrame) SwingUtilities.getWindowAncestor(this);
             topFrame.dispose();
         });
