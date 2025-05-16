@@ -24,7 +24,7 @@ public class Manche {
     public Manche(ArrayList<Joueur> players, Variante variante, Deck deck) {
         nb_manches++;
         System.out.println("On demarre une nouvelle manche!");
-        System.out.println("Manche numéro "+nb_manches);
+        System.out.println("Manche numéro " + nb_manches);
         this.id = nb_manches;
         this.deck = deck;
         this.players = players;
@@ -56,62 +56,75 @@ public class Manche {
         }
     }
 
-
     public static FormeMain determinerFormeMain(ArrayList<Carte> main) {
         if (main == null || main.isEmpty()) {
             return FormeMain.AUCUNE;
         }
 
-        Map<Integer, Integer> occurrences = new HashMap<>(); //compter combien de fois apparait chaque ordre de carte
-        boolean memeCouleur = true; //pour verifier si toutes les cartes sont de la meme couleur
-        Couleur premiereCouleur = main.get(0).getCouleur(); //la couleur de la premiere carte pour comparer les autres a celle-la
-        List<Integer> ordres = new ArrayList<>(); //on stocke tous les ordres des cartes pour detecter une suite
+        Map<Integer, Integer> occurrences = new HashMap<>(); // compter combien de fois apparait chaque ordre de carte
+        boolean memeCouleur = true; // pour verifier si toutes les cartes sont de la meme couleur
+        Couleur premiereCouleur = main.get(0).getCouleur(); // la couleur de la premiere carte pour comparer les autres
+                                                            // a celle-la
+        List<Integer> ordres = new ArrayList<>(); // on stocke tous les ordres des cartes pour detecter une suite
 
-        //remplissage
+        // remplissage
         for (Carte carte : main) {
             int ordre = carte.getType().getOrdre();
-            ordres.add(ordre); //ajouter l'ordre de la carte a la liste
-            occurrences.put(ordre, occurrences.getOrDefault(ordre, 0) + 1); //incrementer le compteur d'occurence
-            if (carte.getCouleur() != premiereCouleur) { //si la carte n'a pas la meme couleur que la premiere
-                memeCouleur = false;                    //alors toutes les cartes ne sont pas de la meme couleur
+            ordres.add(ordre); // ajouter l'ordre de la carte a la liste
+            occurrences.put(ordre, occurrences.getOrDefault(ordre, 0) + 1); // incrementer le compteur d'occurence
+            if (carte.getCouleur() != premiereCouleur) { // si la carte n'a pas la meme couleur que la premiere
+                memeCouleur = false; // alors toutes les cartes ne sont pas de la meme couleur
             }
         }
 
-        Collections.sort(ordres); //on trie les ordres pour detecter facilement une suite
+        Collections.sort(ordres); // on trie les ordres pour detecter facilement une suite
         boolean estSuite = true;
-        //verifier la suite: regarder pour chaque carte si son ordre est exactement +1 par rapport a la precedente
+        // verifier la suite: regarder pour chaque carte si son ordre est exactement +1
+        // par rapport a la precedente
         for (int i = 1; i < ordres.size(); i++) {
-            if (ordres.get(i) != ordres.get(i-1)+1) {
+            if (ordres.get(i) != ordres.get(i - 1) + 1) {
                 estSuite = false;
                 break;
             }
         }
 
-        //comme on a 4 cartes par main dans cette variante de Tamalou on considere qu'une SuiteRoyale est 10-J-Q-K ou J-Q-K-A
+        // comme on a 4 cartes par main dans cette variante de Tamalou on considere
+        // qu'une SuiteRoyale est 10-J-Q-K ou J-Q-K-A
         boolean estSuiteRoyale = (ordres.equals(Arrays.asList(10, 11, 12, 13)) ||
                 ordres.equals(Arrays.asList(1, 11, 12, 13)));
 
-        //analyse des occurrences pour trouver Paire, Double Paire, Brelan, Carré
+        // analyse des occurrences pour trouver Paire, Double Paire, Brelan, Carré
         int nbPaires = 0;
         boolean aBrelan = false;
         boolean aCarre = false;
 
         for (int count : occurrences.values()) {
-            if (count == 2) nbPaires++;  //l'ordre d'une carte apparait exactement 2 fois
-            if (count == 3) aBrelan = true; //l'ordre d'une carte apparait exactement 3 fois
-            if (count == 4) aCarre = true; //l'ordre d'une carte apparait exactement 4 fois
+            if (count == 2)
+                nbPaires++; // l'ordre d'une carte apparait exactement 2 fois
+            if (count == 3)
+                aBrelan = true; // l'ordre d'une carte apparait exactement 3 fois
+            if (count == 4)
+                aCarre = true; // l'ordre d'une carte apparait exactement 4 fois
         }
 
-        if (aCarre) return FormeMain.CARRE;
-        if (estSuiteRoyale && memeCouleur) return FormeMain.SUITE_ROYALE;
-        if (estSuite && memeCouleur) return FormeMain.QUINTE_FLUSH;
-        if (aBrelan) return FormeMain.BRELAN;
-        if (estSuite) return FormeMain.SUITE;
-        if (memeCouleur) return FormeMain.COULEUR;
-        if (nbPaires >= 2) return FormeMain.DOUBLE_PAIRE;
-        if (nbPaires == 1) return FormeMain.PAIRE;
+        if (aCarre)
+            return FormeMain.CARRE;
+        if (estSuiteRoyale && memeCouleur)
+            return FormeMain.SUITE_ROYALE;
+        if (estSuite && memeCouleur)
+            return FormeMain.QUINTE_FLUSH;
+        if (aBrelan)
+            return FormeMain.BRELAN;
+        if (estSuite)
+            return FormeMain.SUITE;
+        if (memeCouleur)
+            return FormeMain.COULEUR;
+        if (nbPaires >= 2)
+            return FormeMain.DOUBLE_PAIRE;
+        if (nbPaires == 1)
+            return FormeMain.PAIRE;
 
-        return FormeMain.AUCUNE; //aucune forme speciale
+        return FormeMain.AUCUNE; // aucune forme speciale
     }
 
     public void afficherFormeMain(ArrayList<Carte> main) {
@@ -119,8 +132,9 @@ public class Manche {
         System.out.println("Forme de la main détectée : " + forme);
     }
 
-    public static int calcul_score(ArrayList<Carte> main, Variante variante){
-        if (main.isEmpty()) return 0;
+    public static int calcul_score(ArrayList<Carte> main, Variante variante) {
+        if (main.isEmpty())
+            return 0;
 
         int scoreManche = 0;
 
@@ -128,7 +142,7 @@ public class Manche {
             scoreManche += carte.getValeur();
         }
 
-        if(variante == Variante.V_POKER) {
+        if (variante == Variante.V_POKER) {
             FormeMain forme = determinerFormeMain(main);
             switch (forme) {
                 case SUITE_ROYALE:
@@ -140,7 +154,7 @@ public class Manche {
 
                 case BRELAN:
                     scoreManche = trouverValeurHorsBrelan(main);
-                    System.out.println("Forme: Brelan → Score = "+scoreManche);
+                    System.out.println("Forme: Brelan → Score = " + scoreManche);
                     System.out.println("/votre score est la valeur de la carte hors Brelan/");
                     break;
 
@@ -152,20 +166,20 @@ public class Manche {
                         }
                     }
                     scoreManche = plusPetiteValeur;
-                    System.out.println("Forme: SUITE →  Score = " + scoreManche );
+                    System.out.println("Forme: SUITE →  Score = " + scoreManche);
                     System.out.println("/votre score est la valeur de la carte la plus petite de la suite/");
                     break;
 
                 case DOUBLE_PAIRE:
                 case COULEUR:
                     scoreManche /= 2;
-                    System.out.println("Forme: " + forme+ " → Score = "+ scoreManche);
+                    System.out.println("Forme: " + forme + " → Score = " + scoreManche);
                     System.out.println("/votre score a été divisé par 2/");
                     break;
 
                 case PAIRE:
-                    scoreManche-=3;
-                    System.out.println("Forme: Paire  → Score =" + scoreManche );
+                    scoreManche -= 3;
+                    System.out.println("Forme: Paire  → Score =" + scoreManche);
                     System.out.println("/votre score a été réduit de 3 points/");
                     break;
 
@@ -177,10 +191,9 @@ public class Manche {
         return scoreManche;
     }
 
-
     private static int trouverValeurHorsBrelan(ArrayList<Carte> main) {
         Map<Integer, Integer> countMap = new HashMap<>();
-        //compter le nombre d'occurence de chaque carte
+        // compter le nombre d'occurence de chaque carte
         for (Carte c : main) {
             int val = c.getValeur();
             if (countMap.containsKey(val)) {
@@ -190,7 +203,7 @@ public class Manche {
             }
         }
 
-        //retourner la valeur de la carte qui n'apparaît qu'une seule fois
+        // retourner la valeur de la carte qui n'apparaît qu'une seule fois
         for (Carte c : main) {
             if (countMap.get(c.getValeur()) == 1) {
                 return c.getValeur();
@@ -199,7 +212,6 @@ public class Manche {
 
         return 0;
     }
-
 
     public void annoncerTamalou(Joueur joueur) {
         if (!isTamalouAnnounced) {
@@ -221,28 +233,33 @@ public class Manche {
                 int max = 0;
                 int joker = 0;
                 for (Carte carte : j.getMain()) {
-                    int value = 0;
+                    int bonus = 0;
+                    int value;
                     for (Carte valo : valorisee) {
                         if (valo != null) {
                             if (carte.getType() == valo.getType()) {
-                                value = carte.getValeur() - 2;
-                            } else {
-                                value = carte.getValeur();
+                                bonus = bonus - 2; // on compte les bonus qui peuvent ce cumuler
                             }
                         }
                     }
-                    if (max < value) max = value;
-                    if (carte.getType() == Type.JOKER) joker++;
-                    scoreManche += value;
+                    value = carte.getValeur();
+                    if (carte.getType() == Type.JOKER) { // pour ne pas fausser le calcul
+                        value = 0;
+                        joker++;
+                    }
+                    if (max < value)
+                        max = value;
+                    scoreManche += value + bonus;
                 }
-                if (scoreManche < 0) scoreManche = 0;
+                if (scoreManche < 0)
+                    scoreManche = 0;
 
-                int total = scoreManche + (max * joker);
+                int total = scoreManche + (max * joker); // joker = la plus haute valeur dans la main
                 j.setScore(j.getScore() + total);
 
                 scores.put(j, total);
                 mains.put(j, new ArrayList<>(j.getMain()));
-                formes.put(j, FormeMain.AUCUNE); //pas de forme en V_ONE
+                formes.put(j, FormeMain.AUCUNE); // pas de forme en V_ONE
             }
         } else {
             for (Joueur j : players) {
@@ -251,7 +268,7 @@ public class Manche {
                 scores.put(j, scoreManche);
                 mains.put(j, new ArrayList<>(j.getMain()));
 
-                //on ajoute la forme de la main uniquement en variante POKER
+                // on ajoute la forme de la main uniquement en variante POKER
                 if (this.variante == Variante.V_POKER) {
                     formes.put(j, determinerFormeMain(j.getMain()));
                 } else {
@@ -262,7 +279,6 @@ public class Manche {
 
         SwingUtilities.invokeLater(() -> new ResultatManchePopup(this.id, this.variante, scores, mains, formes));
     }
-
 
     public boolean isTamalouAnnounced() {
         return isTamalouAnnounced;
@@ -288,7 +304,7 @@ public class Manche {
             Manche.valorisee.add(nbrvalo, valo);
             nbrvalo++;
         }
-        
+
     }
 
     private void initvalorisee() {
