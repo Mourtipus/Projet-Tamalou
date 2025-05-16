@@ -60,6 +60,8 @@ public class Game {
             @Override
             protected void done() {
                 plateauGraphique.setComponentsEnabled(true);
+                plateauGraphique.btnFinirTour.setEnabled(false);
+                plateauGraphique.btnTamalou.setEnabled(false);
                 plateauGraphique.setCarteVisible(false);
                 plateauGraphique.actualiser();
             }

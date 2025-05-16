@@ -59,8 +59,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private JPanel scorePanel;
     public static JPanel valoPanel;
     private ArrayList<JLabel> scoreLabels;
-    private JButton btnTamalou;
-    private JButton btnFinirTour;
+    public JButton btnTamalou;
+    public JButton btnFinirTour;
     private JTextArea chatArea;
     private boolean tourEnCours = true;
     private boolean isCardsVisible = false;
@@ -392,6 +392,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     piocheDefausseSelectionnee = true;
                     piocheLabel.setBorder(normal);
                     defaussePanel.setBorder(normal);
+                    btnFinirTour.setEnabled(true);
+                    btnTamalou.setEnabled(true);
                     SwingUtilities.invokeLater(() -> {
                         if (afficherTutorielAuDemarrage) {
                             afficherTutorielApresPioche();
@@ -437,6 +439,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     piocheDefausseSelectionnee = true;
                     piocheLabel.setBorder(normal);
                     defaussePanel.setBorder(normal);
+                    btnFinirTour.setEnabled(true);
+                    btnTamalou.setEnabled(true);
                     piocherCarteDefausse();
                 }
             }
@@ -994,8 +998,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             setTourEnCours(true);
             piocheLabel.setBorder(surbrillance);
             defaussePanel.setBorder(surbrillance);
-            btnFinirTour.setEnabled(true);
-            btnTamalou.setEnabled(true);
+
             piocheLabel.setEnabled(true);
             defaussePanel.setEnabled(true);
 
@@ -1004,7 +1007,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
         if (!(currentPlayer instanceof JoueurIA)) {
             SwingUtilities.invokeLater(() -> {
-                btnTamalou.setEnabled(true);
+
                 System.out.println("btnTamalou activé après mise à jour !");
             });
         }

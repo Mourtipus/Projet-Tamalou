@@ -249,6 +249,8 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (!deck.piocheEstVide() && tourEnCours && !pressed) {
                     pressed = true;
+                    btnFinirTour.setEnabled(true);
+                    btnTamalou.setEnabled(true);
                     piocherCarte();
                 }
             }
@@ -258,6 +260,8 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 if (!deck.defausseEstVide() && tourEnCours && !pressed) {
+                    btnFinirTour.setEnabled(true);
+                    btnTamalou.setEnabled(true);
                     pressed = true;
                     piocherCarteDefausse();
                 }
@@ -566,8 +570,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
         Joueur currentPlayer = getJoueurCourant();
         System.out.println("C'est au tour du joueur " + (currentPlayerIndex + 1));
         setTourEnCours(true);
-        btnFinirTour.setEnabled(true);
-        btnTamalou.setEnabled(true);
+
         piocheLabel.setEnabled(true);
         defaussePanel.setEnabled(true);
         mettreAJourAffichage();
@@ -610,6 +613,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
 
     public void afficherMainsDepart() {
         setComponentsEnabled(false); // Désactive les boutons pendant la présentation
+        setTourEnCours(false);
         new javax.swing.SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() throws Exception {
@@ -647,6 +651,9 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                 tourActuelLabel.setText("Tour de : Joueur 1");
                 mettreAJourAffichage();
                 setComponentsEnabled(true); // Réactive les boutons
+                btnFinirTour.setEnabled(false);
+                btnTamalou.setEnabled(false);
+                setTourEnCours(true);
             }
         }.execute();
     }
