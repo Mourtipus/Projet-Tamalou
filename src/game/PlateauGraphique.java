@@ -1,23 +1,14 @@
 package game;
 
-import static game.Game.variante;
-import static game.Manche.nbrvalo;
 import game.carte.Carte;
 import game.carte.Type;
 import game.menu.Menu;
 import game.music_de_fond.Musique;
 import game.view.*;
-import game.menu.*;
-import game.menu.Menu;
-
 import java.awt.*;
-import game.carte.Couleur;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
-
-import game.carte.Type;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
@@ -27,9 +18,6 @@ import java.util.Random;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.Border;
-
-import game.Settings;
-import java.util.Random;
 
 public class PlateauGraphique extends JPanel implements Observateur {
     private Plateau plateau;
@@ -571,7 +559,13 @@ public class PlateauGraphique extends JPanel implements Observateur {
             default:
                 afficherMessageIA("Pas de pouvoir disponible.");
         }
-
+        this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "menu"); // bind echap a une action
+        this.getActionMap().put("menu", new AbstractAction() { // définie l'action quand on press echap
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                afficherMenu();
+            }
+        });
     }
 
     public void setTourEnCours(boolean valeur) {

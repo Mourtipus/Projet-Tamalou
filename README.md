@@ -29,7 +29,7 @@ changer le thème des cartes
 Activer des pouvoirs bonus 
 
 ## Indication
-Une fois en jeu, pour fermer le jeu, appuyez sur Alt+F4 ou cliquez sur le bouton "quitter" à la fin de la partie.
+Une fois en jeu, appuyer sur "ECHAP" pour ouvrir une fenêtre qui permait de fermer le jeu.Sinon appuyez sur Alt+F4 ou cliquez sur le bouton "quitter" à la fin de la partie.
 Les cartes en main sont agencées comme dans l'image si dessous
 ![1 2 \n 3 4](image.png)
 

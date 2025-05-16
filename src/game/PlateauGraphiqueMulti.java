@@ -6,6 +6,7 @@ import game.view.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -265,6 +266,14 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                     pressed = true;
                     piocherCarteDefausse();
                 }
+            }
+        });
+
+        this.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "menu"); // bind echap a une action
+        this.getActionMap().put("menu", new AbstractAction() { // définie l'action quand on press echap
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                afficherMenu();
             }
         });
     }
