@@ -1,6 +1,6 @@
 package game;
 
-import static game.Manche.revelerValorisee;
+import static game.Manche.révélerValorisé;
 import game.carte.Carte;
 import game.carte.Type;
 import game.view.MainJoueurVue;
@@ -116,7 +116,7 @@ public class Joueur {
         if (!carte.possedeEffet()) {
             return; // Pas d'effet à activer
         }
-        if (Game.variante == Variante.ORIGINALE) {
+        if (Game.gamemode == 0) {
             switch (carte.getType()) {
                 case SEPT, HUIT -> {
                     // Effet : Regarder une de ses cartes
@@ -301,7 +301,7 @@ public class Joueur {
 
     public void activerEffetCarte2(Type type) {
 
-        if (Game.variante == Variante.ORIGINALE) {
+        if (Game.gamemode == 0) {
             switch (type) {
                 case SEPT, HUIT -> {
                     int choix = demanderChoixCarteARegarder();
@@ -494,8 +494,8 @@ public class Joueur {
             if (carteDefausse != null && carteBrulee.getValeur() == carteDefausse.getValeur()) {
                 mainJoueur.remove(indexCarte);
                 deck.ajouterCarteDefausse(carteBrulee);
-                if (Game.variante == Variante.V_ONE) {
-                    revelerValorisee();
+                if (Game.gamemode == 1) {
+                    révélerValorisé();
                 }
                 return true;
             } else {

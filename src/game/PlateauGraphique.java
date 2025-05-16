@@ -123,7 +123,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         scorePanel.setOpaque(true);
         scorePanel.setBackground(new Color(255, 255, 255, 150)); // Fond semi-transparent
 
-        if (Game.variante == Variante.V_ONE) {
+        if (Game.gamemode == 1) {
             valoPanel = new JPanel();
             valoPanel.setLayout(new GridLayout(1, 5));
             valoPanel.setBackground(new Color(255, 255, 255, 150));
@@ -950,7 +950,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         mainJoueurIAVue.actualiserAffichage(iaJoueur);
         mainJoueurIAVue2.actualiserAffichage(iaJoueur2);
         mainJoueurIAVue3.actualiserAffichage(iaJoueur3);
-        if (Game.variante == Variante.V_ONE && !done) { // initialise l'affiche du tableau valo
+        if (Game.gamemode == 1 && !done) { // initialise l'affiche du tableau valo
             valoPanel.removeAll();
             actuvalo();
             done = true;
@@ -1068,7 +1068,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     }
 
     public static void actuvalo() {
-        for (Carte c : Manche.valorisee) {
+        for (Carte c : Manche.valorisé) {
             JLabel label = new JLabel();
             if (c == null) {
                 try {
