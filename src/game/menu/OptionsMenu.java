@@ -26,7 +26,6 @@ public class OptionsMenu extends JPanel {
         this.musicPlayer = musicPlayer;
         this.previousPanel = previousPanel;
 
-        // Charger le fond
         try {
             backgroundGif = new ImageIcon("imageMenu/yt4.gif");
         } catch (Exception e) {
@@ -48,7 +47,7 @@ public class OptionsMenu extends JPanel {
         volumeSlider.addChangeListener(e -> setVolume(volumeSlider.getValue()));
   
         volumeSlider.setBackground(new Color(30, 30, 30, 0)); // fond transparent
-        volumeSlider.setForeground(new Color(255, 215, 0)); // couleur des graduations et labels
+        volumeSlider.setForeground(new Color(255, 215, 0));
         volumeSlider.setFont(new Font("Georgia", Font.BOLD, 16));
         volumeSlider.setPreferredSize(new Dimension(300, 60));
         volumeSlider.setUI(new javax.swing.plaf.metal.MetalSliderUI() {

@@ -358,7 +358,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         nomJoueurHaut.setAlignmentX(Component.CENTER_ALIGNMENT);
         iaPanelHaut.add(nomJoueurHaut);
 
-        // 🔽 Réduction de l'espacement ici 🔽
+        // Réduction de l'espacement
         iaPanelHaut.add(Box.createVerticalStrut(2));
 
         // La main de l'IA
@@ -370,7 +370,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         // Ajouter le panneau au layout principal
         this.add(iaPanelHaut, BorderLayout.NORTH);
 
-        // Ajouter un événement de clic sur la pioche
         piocheLabel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -398,23 +397,14 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
             @Override
             public void mouseEntered(java.awt.event.MouseEvent evt) {
-                // Appliquer l'effet de surbrillance, par exemple en ajoutant une bordure jaune
-                // piocheLabel.setBorder(BorderFactory.createLineBorder(Color.YELLOW, 2));
                 piocheLabel.setBorder(normal);
-                // Ou changer le fond :
-                // piocheLabel.setBackground(Color.YELLOW);
-                // piocheLabel.setOpaque(true);
             }
 
             @Override
             public void mouseExited(java.awt.event.MouseEvent evt) {
-                // Réinitialiser l'apparence normale
                 if (!piocheDefausseSelectionnee) {
                     piocheLabel.setBorder(surbrillance);
                 }
-                // Si tu as modifié le fond, penser à réinitialiser :
-                // piocheLabel.setBackground(null);
-                // piocheLabel.setOpaque(false);
             }
         });
 
@@ -435,22 +425,14 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
             @Override
             public void mouseEntered(java.awt.event.MouseEvent evt) {
-                // Appliquer l'effet de surbrillance, par exemple en ajoutant une bordure jaune
                 defaussePanel.setBorder(normal);
-                // Ou changer le fond :
-                // piocheLabel.setBackground(Color.YELLOW);
-                // piocheLabel.setOpaque(true);
             }
 
             @Override
             public void mouseExited(java.awt.event.MouseEvent evt) {
-                // Réinitialiser l'apparence normale
                 if (!piocheDefausseSelectionnee && !deck.defausseEstVide()) {
                     defaussePanel.setBorder(surbrillance);
                 }
-                // Si tu as modifié le fond, penser à réinitialiser :
-                // piocheLabel.setBackground(null);
-                // piocheLabel.setOpaque(false);
             }
 
         });
@@ -598,7 +580,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
         tutorielVisible = true;
         tutorielPanel.setVisible(true);
-        // Positionnement correct après que le layout soit calculé
         tutorielPanel.setBounds(50, 50, 400, getHeight() - 100);
         repaint();
     }
@@ -606,10 +587,10 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private void afficherMenu() {
     String[] options = { "Reprendre", "Options", "Quitter" };
     Runnable[] actions = new Runnable[3];
-    actions[0] = () -> { /* Reprendre : ne rien faire, le popup se ferme */ };
+    actions[0] = () -> { };
     actions[1] = () -> {
         JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
-        frame.setContentPane(new game.menu.OptionsMenu(frame, musique, this)); // Pass 'this' as previousPanel
+        frame.setContentPane(new game.menu.OptionsMenu(frame, musique, this)); 
         frame.revalidate();
     };
     actions[2] = () -> System.exit(0);
@@ -632,7 +613,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
     }
 
     public void lancerAnimationDuel() {
-        // Vérifie si l'animationPanel existe déjà, sinon initialise-le
         if (animationPanel == null) {
             animationPanel = new DuelAnimationPanel(() -> {
                 // Suppression de l'animation une fois qu'elle est terminée
@@ -641,11 +621,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 PlateauGraphique.this.repaint();
             });
         }
-
-        // Positionner l'animation sur toute la taille du plateau
         animationPanel.setBounds(0, 0, getWidth(), getHeight());
-
-        // Vérification si animationPanel est déjà ajouté
         boolean found = false;
         for (Component component : this.getComponents()) {
             if (component == animationPanel) {
@@ -653,13 +629,10 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 break;
             }
         }
-
         // Ajouter animationPanel si ce n'est pas déjà fait
         if (!found) {
             this.add(animationPanel);
         }
-
-        // Revalidate et repaint pour actualiser l'affichage
         this.revalidate();
         this.repaint();
     }
@@ -1095,7 +1068,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
             valoPanel.add(label);
         }
     }
-
+// CODE DU TUTORIEL/////////////////////////////////////////////////////////////////////////////////////////
     private void creerPanneauTutoriel() {
         musique.playSoundEffect("Musique/me.wav");
         tutorielPanel = new JPanel();
@@ -1103,11 +1076,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
 
-        // Panel principal pour le contenu
         JPanel mainContentPanel = new JPanel(new BorderLayout());
         mainContentPanel.setOpaque(false);
 
-        // Contenu du tutoriel (texte)
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL:\n\n"
                 + "Voici le début du Tamalou\n"
@@ -1126,22 +1097,18 @@ public class PlateauGraphique extends JPanel implements Observateur {
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
-        // Ajout de l'image en bas à gauche
         try {
             Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
             img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
             JLabel imageLabel = new JLabel(new ImageIcon(img));
 
-            // Panel pour positionner l'image en bas à gauche
             JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
             imagePanel.setOpaque(false);
             imagePanel.add(imageLabel);
 
-            // Ajout des composants au panel principal
             mainContentPanel.add(contenuPanel, BorderLayout.CENTER);
             mainContentPanel.add(imagePanel, BorderLayout.SOUTH);
         } catch (IOException e) {
-            // Si l'image n'est pas trouvée, on utilise juste le texte
             mainContentPanel.add(contenuPanel, BorderLayout.CENTER);
             System.err.println("Image du tutoriel non trouvée");
         }
@@ -1149,7 +1116,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.add(mainContentPanel, BorderLayout.CENTER);
         tutorielPanel.setVisible(false);
 
-        // ECOUTEUR GLOBAL SUR tutorielPanel
         MouseAdapter fermerTutoriel = new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -1177,7 +1143,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPiochePanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPiochePanel.setBounds(0, 0, getWidth() / 2, getHeight());
 
-        // Contenu du tutoriel
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL:\n\n"
                 + "Pour commencer, cliquez sur la pioche (le paquet de cartes illuminer en rouge)\n"
@@ -1194,26 +1159,22 @@ public class PlateauGraphique extends JPanel implements Observateur {
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
-        // Ajout de l'image en bas à gauche
         try {
-            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
-            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); 
+            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); 
             JLabel imageLabel = new JLabel(new ImageIcon(img));
 
-            // Panel pour positionner l'image en bas à gauche
             JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
             imagePanel.setOpaque(false);
             imagePanel.add(imageLabel);
             tutorielPiochePanel.add(imagePanel, BorderLayout.SOUTH);
         } catch (IOException e) {
-            // Si l'image n'est pas trouvée, on utilise juste le texte
             tutorielPiochePanel.add(contenuPanel, BorderLayout.CENTER);
             System.err.println("Image du tutoriel non trouvée");
         }
         tutorielPiochePanel.add(contenuPanel);
         tutorielPiochePanel.setVisible(true);
 
-        // Ajouter un écouteur pour fermer ce tutoriel
         MouseAdapter fermerTutoriel = new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -1234,42 +1195,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         revalidate();
         repaint();
     }
-    /*
-     * private void animerClignotementPioche() {
-     * // Sauvegarder la bordure originale
-     * Border bordureOriginale = piocheLabel.getBorder();
-     * Color couleurOriginale = piocheLabel.getBackground();
-     * 
-     * // Créer une bordure clignotante
-     * Border bordureClignotante = BorderFactory.createLineBorder(Color.YELLOW, 3);
-     * 
-     * Timer timerClignotement = new Timer(500, new ActionListener() {
-     * boolean clignotementActif = true;
-     * int compteur = 0;
-     * 
-     * @Override
-     * public void actionPerformed(ActionEvent e) {
-     * if (clignotementActif) {
-     * piocheLabel.setBorder(bordureClignotante);
-     * piocheLabel.setBackground(Color.YELLOW);
-     * } else {
-     * piocheLabel.setBorder(bordureOriginale);
-     * piocheLabel.setBackground(couleurOriginale);
-     * }
-     * clignotementActif = !clignotementActif;
-     * 
-     * // Arrêter après 6 clignotements (3 secondes)
-     * compteur++;
-     * if (compteur >= 6) {
-     * ((Timer)e.getSource()).stop();
-     * piocheLabel.setBorder(bordureOriginale);
-     * piocheLabel.setBackground(couleurOriginale);
-     * }
-     * }
-     * });
-     * timerClignotement.start();
-     * }
-     */
 
     private void afficherTutorielApresPioche() {
         musique.playSoundEffect("Musique/me.wav");
@@ -1278,7 +1203,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
 
-        // Contenu du tutoriel adapté
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL:\n\n"
                 + "Maintenant que vous avez pioché une carte, vous avez deux options :\n\n"
@@ -1298,7 +1222,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
-        // Ajouter un bouton OK pour une meilleure expérience utilisateur
         JButton okButton = new JButton("c'est bon!");
         okButton.addActionListener(e -> {
             musique.playSoundEffect("Musique/po.wav");
@@ -1330,7 +1253,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
 
-        // Contenu du tutoriel adapté
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL:\n\n"
                 + "Maintenant que vous avez effectué votre action, deux options s'offrent à vous : ( en bas a droite) \n\n"
@@ -1355,7 +1277,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
-        // Ajouter un bouton OK pour une meilleure expérience utilisateur
         JButton okButton = new JButton("D'accord");
         okButton.addActionListener(e -> {
             musique.playSoundEffect("Musique/po.wav");
@@ -1386,7 +1307,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
 
-        // Contenu du tutoriel adapté
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("TUTORIEL - Fin de tour\n\n"
                 + "Lorsque vous choisissez FINIR LE TOUR :\n\n"
@@ -1415,7 +1335,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
-        // Ajouter un bouton OK pour une meilleure expérience utilisateur
         JButton okButton = new JButton("D'accord");
         musique.playSoundEffect("Musique/po.wav");
         okButton.addActionListener(e -> {
@@ -1446,7 +1365,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
 
-        // Contenu du tutoriel adapté
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText(" WOOHOO ! TAMALOU TIME ! \n\n"
                 + " VOUS SENTEZ LA VICTOIRE ?\n"
@@ -1472,7 +1390,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
-        // Ajouter un bouton OK pour une meilleure expérience utilisateur
         JButton okButton = new JButton("OUIIII");
         okButton.addActionListener(e -> {
 
@@ -1506,7 +1423,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
 
-        // Contenu du tutoriel
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("FIN DU TUTORIEL! \n\n"
                 + "Avant que vous ne partiez, voyons si vous avez retenu les règles !\n\n"
@@ -1527,11 +1443,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
-        // Panel pour les boutons de réponse
         JPanel reponsesPanel = new JPanel(new GridLayout(2, 2, 10, 10));
         reponsesPanel.setOpaque(false);
 
-        // Création des boutons de réponse
         String[] reponses = { "17,5", "28", "52", "quarante douze" };
         for (String reponse : reponses) {
             JButton btnReponse = new JButton(reponse);
@@ -1575,7 +1489,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
         tutorielPanel.setBackground(new Color(0, 0, 0, 180));
         tutorielPanel.setBounds(0, 0, getWidth() / 2, getHeight());
 
-        // Contenu du tutoriel adapté
         JTextArea texteTutoriel = new JTextArea();
         texteTutoriel.setText("Vous avez sans doute raison\n"
                 + "De toute facon je ne sais pas compter.");
@@ -1590,25 +1503,20 @@ public class PlateauGraphique extends JPanel implements Observateur {
         contenuPanel.setOpaque(false);
         contenuPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        // Ajout de l'image en bas à gauche
         try {
-            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
-            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+            Image img = ImageIO.read(new File("imageMenu/tete.jpg"));
+            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); 
             JLabel imageLabel = new JLabel(new ImageIcon(img));
-
-            // Panel pour positionner l'image en bas à gauche
             JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
             imagePanel.setOpaque(false);
             imagePanel.add(imageLabel);
             tutorielPanel.add(imagePanel, BorderLayout.SOUTH);
         } catch (IOException e) {
-            // Si l'image n'est pas trouvée, on utilise juste le texte
             tutorielPanel.add(contenuPanel, BorderLayout.CENTER);
             System.err.println("Image du tutoriel non trouvée");
         }
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
-        // Ajouter un écouteur pour fermer ce tutoriel
         MouseAdapter fermerTutoriel = new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -1616,8 +1524,6 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(PlateauGraphique.this);
                 frame.dispose();
                 musique.stopMusic();
-
-                // Recréer et afficher le menu principal
                 SwingUtilities.invokeLater(() -> {
                     Musique.getInstance().playMusic2("Musique/cla.wav");
                     JFrame menuFrame = new JFrame("TAMALOUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
@@ -1649,6 +1555,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         revalidate();
         repaint();
     }
+// FIN CODE DU TUTORIEL/////////////////////////////////////////////////////////////////////////////////////////
 
     private void showElegantPopup(String message, String[] options, Runnable[] actions) {
         showElegantPopup(message, options, actions, 0);
