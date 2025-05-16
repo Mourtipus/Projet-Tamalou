@@ -19,11 +19,12 @@ public class OptionsMenu extends JPanel {
 
     private JButton themeButton1;
     private JButton themeButton2;
-    
+    private JPanel previousPanel;
 
-    public OptionsMenu(JFrame frame, Musique musicPlayer) {
+    public OptionsMenu(JFrame frame, Musique musicPlayer, JPanel previousPanel) {
         this.frame = frame;
         this.musicPlayer = musicPlayer;
+        this.previousPanel = previousPanel;
 
         // Charger le fond
         try {
@@ -121,26 +122,29 @@ public class OptionsMenu extends JPanel {
         add(centerPanel, BorderLayout.CENTER);
 
         btnBack = new JButton("Retour");
-btnBack.setFont(new Font("Georgia", Font.BOLD, 18));
-btnBack.setForeground(Color.BLACK);
-btnBack.setBackground(new Color(255, 215, 0));
-btnBack.setFocusPainted(false);
-btnBack.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
-btnBack.setPreferredSize(new Dimension(150, 40));
-btnBack.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnBack.setFont(new Font("Georgia", Font.BOLD, 18));
+        btnBack.setForeground(Color.BLACK);
+        btnBack.setBackground(new Color(255, 215, 0));
+        btnBack.setFocusPainted(false);
+        btnBack.setBorder(BorderFactory.createLineBorder(Color.BLACK, 2));
+        btnBack.setPreferredSize(new Dimension(150, 40));
+        btnBack.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-btnBack.addActionListener(e -> {
-    frame.setContentPane(new Menu(frame));
-    frame.revalidate();
-});
+        btnBack.addActionListener(e -> {
+            if (previousPanel != null) {
+                frame.setContentPane(previousPanel);
+            } else {
+                frame.setContentPane(new Menu(frame));
+            }
+            frame.revalidate();
+        });
 
-JPanel backPanel = new JPanel();
-backPanel.setOpaque(false);
-backPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
-backPanel.add(btnBack);
+        JPanel backPanel = new JPanel();
+        backPanel.setOpaque(false);
+        backPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
+        backPanel.add(btnBack);
 
-add(backPanel, BorderLayout.SOUTH);
-
+        add(backPanel, BorderLayout.SOUTH);
 
         highlightSelectedTheme("1");
     }

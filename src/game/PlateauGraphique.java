@@ -604,27 +604,18 @@ public class PlateauGraphique extends JPanel implements Observateur {
     }
 
     private void afficherMenu() {
-        String[] options = { "Reprendre", "Options", "Quitter" };
-        int choice = JOptionPane.showOptionDialog(
-                this,
-                "Choisissez une option:",
-                "Menu",
-                JOptionPane.DEFAULT_OPTION,
-                JOptionPane.INFORMATION_MESSAGE,
-                null,
-                options,
-                options[0]);
-        if (choice == 0) {
-            // Reprendre, on peut simplement fermer le menu
-            return;
-        } else if (choice == 1) {
-            // Aller aux options
-            JOptionPane.showMessageDialog(this, "Options non implémentées.");
-        } else if (choice == 2) {
-            // Quitter le jeu
-            System.exit(0);
-        }
-    }
+    String[] options = { "Reprendre", "Options", "Quitter" };
+    Runnable[] actions = new Runnable[3];
+    actions[0] = () -> { /* Reprendre : ne rien faire, le popup se ferme */ };
+    actions[1] = () -> {
+        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
+        frame.setContentPane(new game.menu.OptionsMenu(frame, musique, this)); // Pass 'this' as previousPanel
+        frame.revalidate();
+    };
+    actions[2] = () -> System.exit(0);
+
+    showElegantPopup("Choisissez une option :", options, actions, -200);
+}
 
     public void afficherScores(Graphics g) {
         g.setFont(new Font("Arial", Font.PLAIN, 12));
