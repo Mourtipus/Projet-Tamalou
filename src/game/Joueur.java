@@ -4,21 +4,20 @@ import static game.Manche.revelerValorisee;
 import game.carte.Carte;
 import game.carte.Type;
 import game.view.MainJoueurVue;
-import java.util.ArrayList;
-import java.util.List;
-import javax.swing.JPanel;
-import javax.swing.SwingConstants;
-
-import java.awt.Frame;
-import java.awt.Point;
 import java.awt.BorderLayout;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.Frame;
+import java.awt.Point;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 
 public class Joueur {
     private static int nb = 0; // le nombre d'instances de Joueurs
@@ -444,6 +443,7 @@ public class Joueur {
                         }
                     }
                 }
+                default -> System.out.println("Aucun effet à activer.");
             }
         }
 
@@ -564,7 +564,8 @@ public class Joueur {
             int idx = 0;
             for (int i = 0; i < joueursPartie.size(); i++) {
                 if (joueursPartie.get(i) != this) {
-                    if (idx == choix) return joueursPartie.get(i);
+                    if (idx == choix)
+                        return joueursPartie.get(i);
                     idx++;
                 }
             }
@@ -673,13 +674,13 @@ public class Joueur {
     }
 
     private int joueurPiocheDefausse() {
-        String[] choixStrings = {"joueurs", "pioche", "défausse"};
+        String[] choixStrings = { "joueurs", "pioche", "défausse" };
         int choix = showElegantPopupJoueur("échanger avec :", choixStrings);
         return choix + 1;
     }
 
     private int valetDameRoi() {
-        String[] choixStrings = {"valet", "dame", "roi"};
+        String[] choixStrings = { "valet", "dame", "roi" };
         int choix = showElegantPopupJoueur("Choisissez un pouvoir:", choixStrings);
         return choix + 1;
     }
@@ -709,8 +710,11 @@ public class Joueur {
                 descriptions.add("Carte " + (i + 1) + " de Joueur " + (joueursPartie.indexOf(joueur) + 1));
             }
         }
-        if (descriptions.isEmpty()) return null;
-        int choix = showElegantPopupJoueur("Choisissez une carte face cachée de Joueur " + (joueursPartie.indexOf(joueur) + 1) + " :", descriptions.toArray(new String[0]));
+        if (descriptions.isEmpty())
+            return null;
+        int choix = showElegantPopupJoueur(
+                "Choisissez une carte face cachée de Joueur " + (joueursPartie.indexOf(joueur) + 1) + " :",
+                descriptions.toArray(new String[0]));
         if (choix >= 0) {
             return cartesFaceCachee.get(choix);
         }
@@ -726,88 +730,87 @@ public class Joueur {
     }
 
     private int showElegantPopupJoueur(String message, String[] options) {
-    final int[] result = { -1 };
-    JDialog dialog = createElegantDialog(message);
+        final int[] result = { -1 };
+        JDialog dialog = createElegantDialog(message);
 
-    JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
-    buttonPanel.setOpaque(false);
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
+        buttonPanel.setOpaque(false);
 
-    for (int i = 0; i < options.length; i++) {
-        final int idx = i;
-        JButton btn = createElegantButton(options[i], () -> {
-            result[0] = idx;
+        for (int i = 0; i < options.length; i++) {
+            final int idx = i;
+            JButton btn = createElegantButton(options[i], () -> {
+                result[0] = idx;
+                dialog.dispose();
+            });
+            buttonPanel.add(btn);
+        }
+        dialog.add(buttonPanel, BorderLayout.SOUTH);
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(null);
+        Point loc = dialog.getLocation();
+        dialog.setLocation(loc.x, loc.y - 200);
+        dialog.setVisible(true);
+        return result[0];
+    }
+
+    private boolean showElegantConfirmJoueur(String message) {
+        final boolean[] result = { false };
+        JDialog dialog = createElegantDialog(message);
+
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
+        buttonPanel.setOpaque(false);
+
+        JButton btnOui = createElegantButton("Oui", () -> {
+            result[0] = true;
             dialog.dispose();
         });
-        buttonPanel.add(btn);
+        JButton btnNon = createElegantButton("Non", () -> {
+            result[0] = false;
+            dialog.dispose();
+        });
+        buttonPanel.add(btnOui);
+        buttonPanel.add(btnNon);
+        dialog.add(buttonPanel, BorderLayout.SOUTH);
+
+        dialog.pack();
+        dialog.setLocationRelativeTo(null);
+        Point loc = dialog.getLocation();
+        dialog.setLocation(loc.x, loc.y - 200);
+        dialog.setVisible(true);
+        return result[0];
     }
-    dialog.add(buttonPanel, BorderLayout.SOUTH);
 
-    dialog.pack();
-    dialog.setLocationRelativeTo(null);
-    Point loc = dialog.getLocation();
-    dialog.setLocation(loc.x, loc.y - 200);
-    dialog.setVisible(true);
-    return result[0];
-}
+    // créer un JDialog élégant avec le message
+    private JDialog createElegantDialog(String message) {
+        JDialog dialog = new JDialog((Frame) null, true);
+        dialog.setUndecorated(true);
+        dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+        dialog.setLayout(new BorderLayout());
+        dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
+        dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
 
-private boolean showElegantConfirmJoueur(String message) {
-    final boolean[] result = { false };
-    JDialog dialog = createElegantDialog(message);
+        JLabel label = new JLabel(
+                "<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
+        label.setForeground(Color.WHITE);
+        label.setFont(new Font("Georgia", Font.BOLD, 22));
+        label.setHorizontalAlignment(SwingConstants.CENTER);
+        label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
+        dialog.add(label, BorderLayout.CENTER);
 
-    JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 30, 20));
-    buttonPanel.setOpaque(false);
+        return dialog;
+    }
 
-    JButton btnOui = createElegantButton("Oui", () -> {
-        result[0] = true;
-        dialog.dispose();
-    });
-    JButton btnNon = createElegantButton("Non", () -> {
-        result[0] = false;
-        dialog.dispose();
-    });
-    buttonPanel.add(btnOui);
-    buttonPanel.add(btnNon);
-    dialog.add(buttonPanel, BorderLayout.SOUTH);
-
-    dialog.pack();
-    dialog.setLocationRelativeTo(null);
-    Point loc = dialog.getLocation();
-    dialog.setLocation(loc.x, loc.y - 200);
-    dialog.setVisible(true);
-    return result[0];
-}
-
-// créer un JDialog élégant avec le message
-private JDialog createElegantDialog(String message) {
-    JDialog dialog = new JDialog((Frame) null, true);
-    dialog.setUndecorated(true);
-    dialog.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
-    dialog.setLayout(new BorderLayout());
-    dialog.getRootPane().setBorder(BorderFactory.createLineBorder(new Color(255, 215, 0), 4, true));
-    dialog.getContentPane().setBackground(new Color(20, 20, 20, 230));
-
-    JLabel label = new JLabel("<html><div style='text-align:center;'>" + message.replace("\n", "<br>") + "</div></html>");
-    label.setForeground(Color.WHITE);
-    label.setFont(new Font("Georgia", Font.BOLD, 22));
-    label.setHorizontalAlignment(SwingConstants.CENTER);
-    label.setBorder(BorderFactory.createEmptyBorder(30, 30, 10, 30));
-    dialog.add(label, BorderLayout.CENTER);
-
-    return dialog;
-}
-
-//créer un bouton élégant
-private JButton createElegantButton(String text, Runnable action) {
-    JButton btn = new JButton(text);
-    btn.setFont(new Font("Georgia", Font.BOLD, 18));
-    btn.setBackground(new Color(255, 215, 0));
-    btn.setForeground(Color.BLACK);
-    btn.setFocusPainted(false);
-    btn.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
-    btn.addActionListener(e -> action.run());
-    return btn;
-}
-
-
+    // créer un bouton élégant
+    private JButton createElegantButton(String text, Runnable action) {
+        JButton btn = new JButton(text);
+        btn.setFont(new Font("Georgia", Font.BOLD, 18));
+        btn.setBackground(new Color(255, 215, 0));
+        btn.setForeground(Color.BLACK);
+        btn.setFocusPainted(false);
+        btn.setBorder(BorderFactory.createEmptyBorder(8, 25, 8, 25));
+        btn.addActionListener(e -> action.run());
+        return btn;
+    }
 
 }

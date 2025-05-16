@@ -1,12 +1,12 @@
 package game.menu;
 
-import javax.swing.*;
 import game.*;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import javax.swing.*;
 
 public class WaitMenu extends JPanel {
     private JFrame frame;
@@ -88,11 +88,9 @@ public class WaitMenu extends JPanel {
         if (message.startsWith("PLAYER_COUNT:")) {
             playerCount = Integer.parseInt(message.substring(13));
             updatePlayerList();
-        } 
-        else if (message.equals("START_GAME")) {
+        } else if (message.equals("START_GAME")) {
             launchGame();
-        }
-        else {
+        } else {
             chatArea.append(message + "\n");
         }
     }
@@ -100,7 +98,7 @@ public class WaitMenu extends JPanel {
     private void updatePlayerList() {
         playerListModel.clear();
         for (int i = 0; i < playerCount; i++) {
-            playerListModel.addElement("Joueur " + (i+1));
+            playerListModel.addElement("Joueur " + (i + 1));
         }
     }
 
@@ -127,26 +125,25 @@ public class WaitMenu extends JPanel {
         }
 
         Deck deck = new Deck(52);
-        Game game = new Game(joueurs, deck, 0);
+        Game game = new Game(joueurs, deck, Variante.ORIGINALE);
 
         SwingUtilities.invokeLater(() -> {
             JFrame gameFrame = new JFrame("Jeu de Cartes");
             Plateau plateau = new Plateau(800, 600);
             Musique musicPlayer = Musique.getInstance();
-            
+
             PlateauGraphiqueMulti plateauGraphique = new PlateauGraphiqueMulti(
-                plateau, 
-                joueurs.get(0), joueurs.get(1), 
-                joueurs.size() > 2 ? joueurs.get(2) : new Joueur(),
-                joueurs.size() > 3 ? joueurs.get(3) : new Joueur(), 
-                deck, musicPlayer, joueurs, game
-            );
+                    plateau,
+                    joueurs.get(0), joueurs.get(1),
+                    joueurs.size() > 2 ? joueurs.get(2) : new Joueur(),
+                    joueurs.size() > 3 ? joueurs.get(3) : new Joueur(),
+                    deck, musicPlayer, joueurs, game);
 
             gameFrame.add(plateauGraphique);
             gameFrame.pack();
             gameFrame.setLocationRelativeTo(null);
             gameFrame.setVisible(true);
-            
+
             frame.dispose();
         });
     }

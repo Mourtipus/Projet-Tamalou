@@ -6,7 +6,6 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import javax.imageio.ImageIO;
 import javax.swing.*;
 
 public class DifficultySelection extends JPanel {
@@ -34,7 +33,7 @@ public class DifficultySelection extends JPanel {
                     .deriveFont(60f);
 
             easyIcon = new ImageIcon(
-                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH)); 
+                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
             easyHoverIcon = new ImageIcon(
                     new ImageIcon("imageMenu/Facile.png").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
 
@@ -102,7 +101,7 @@ public class DifficultySelection extends JPanel {
         btnRetour.setOpaque(false); // Rend le bouton totalement transparent
         btnRetour.setRolloverIcon(retourHoverIcon); // Image au survol
         btnRetour.addActionListener(e -> {
-            frame.setContentPane(new SelectionVar(frame)); // Retour au précédent
+            frame.setContentPane(new SelectionVar(frame, false)); // Retour au précédent
             frame.revalidate();
         });
         add(btnRetour);

@@ -12,14 +12,13 @@ public class Game {
     private Manche currentManche;
     public static Variante variante;
     private PlateauGraphique plateauGraphique;
-
+    private PlateauGraphiqueMulti plateauGraphiqueMulti;
 
     public Game(ArrayList<Joueur> joueurs, Deck deck, Variante var) {
         this.joueurs = joueurs;
         this.deck = deck;
         variante = var;
         this.plateauGraphique = null;
-        startNewManche();
     }
 
     public void startNewManche() {
@@ -144,7 +143,7 @@ public class Game {
         lancer_partie(variante, ia, false);
     }
 
-    public static void lancer_partie(Variante variante, int ia,boolean tutoriel) {
+    public static void lancer_partie(Variante variante, int ia, boolean tutoriel) {
         SwingUtilities.invokeLater(() -> {
             // Initialisation des joueurs et du plateau
             ArrayList<Joueur> joueurs = new ArrayList<>();
@@ -160,7 +159,6 @@ public class Game {
             joueurIA.setJoueursPartie(joueurs);
             joueurIA2.setJoueursPartie(joueurs);
             joueurIA3.setJoueursPartie(joueurs);
-
 
             Plateau plateau = new Plateau(800, 600);
             Musique musicPlayer = Musique.getInstance();
@@ -178,7 +176,7 @@ public class Game {
             Game game = new Game(joueurs, deck, variante);
 
             PlateauGraphique plateauGraphique = new PlateauGraphique(plateau, joueur, joueurIA, joueurIA2, joueurIA3,
-                    deck, musicPlayer, joueurs, game,tutoriel);
+                    deck, musicPlayer, joueurs, game, tutoriel);
             joueur.ajouterObservateur(plateauGraphique);
             joueurIA.ajouterObservateur(plateauGraphique);
             joueurIA2.ajouterObservateur(plateauGraphique);
@@ -200,9 +198,104 @@ public class Game {
         });
     }
 
+    public static void lancer_partiemulti(Variante variante) {
+        Musique musicPlayer = Musique.getInstance();
+        SwingUtilities.invokeLater(() -> {
+            ArrayList<Joueur> joueurs = new ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                joueurs.add(new Joueur());
+            }
+            for (Joueur j : joueurs)
+                j.setJoueursPartie(joueurs);
+            Plateau plateau = new Plateau(800, 600);
+            Deck deck;
+            if (variante == Variante.ORIGINALE || variante == Variante.V_POKER) {
+                deck = new Deck(52);
+            } else {
+                deck = new Deck(56);
+            }
+            deck.melangerPioche();
+            Game gameInstance = new Game(joueurs, deck, variante);
+            int nbCartesMain = 4;
+            for (Joueur joueur : joueurs) {
+                for (int c = 0; c < nbCartesMain; c++) {
+                    joueur.ajouterCarte(deck.piocher());
+                }
+            }
+            for (Joueur joueur : joueurs) {
+                for (Carte carte : joueur.getMain()) {
+                    if (carte.isVisible()) {
+                        carte.retourner();
+                    }
+                }
+            }
+
+            JFrame fenetre = new JFrame("Dutch Tamalou - Multijoueur local");
+            fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            fenetre.setLayout(new BorderLayout());
+            PlateauGraphiqueMulti plateauGraphique = new game.PlateauGraphiqueMulti(
+                    plateau,
+                    joueurs.get(0), joueurs.get(1), joueurs.get(2), joueurs.get(3),
+                    deck, musicPlayer, joueurs, gameInstance);
+            for (game.Joueur j : joueurs)
+                j.ajouterObservateur(plateauGraphique);
+            fenetre.add(plateauGraphique, BorderLayout.CENTER);
+            fenetre.setUndecorated(true);
+            fenetre.pack();
+            fenetre.setLocationRelativeTo(null);
+            fenetre.setVisible(true);
+            gameInstance.setPlateauGraphiqueMult(plateauGraphique);
+            gameInstance.startNewMancheMult();
+        });
+    }
+
+    public void startNewMancheMult() {
+        plateauGraphiqueMulti.done = false;
+        deck.remettreCartesDansDeck(joueurs); // Remettre toutes les cartes dans le deck
+        currentManche = new Manche(joueurs, variante, deck);
+        plateauGraphiqueMulti.setCarteVisible(true);
+        plateauGraphiqueMulti.setComponentsEnabled(false);
+        plateauGraphiqueMulti.afficherMainsDepart();
+
+    }
+
+    public void annoncerTamalouMult(Joueur joueur) {
+        currentManche.annoncerTamalou(joueur);
+        if (currentManche.isTamalouAnnounced()) {
+            // Désactiver les composants interactifs
+            plateauGraphiqueMulti.setCarteVisible(true);
+            plateauGraphiqueMulti.setComponentsEnabled(false);
+
+            new SwingWorker<Void, Void>() {
+                @Override
+                protected Void doInBackground() throws Exception {
+                    // Retourner les cartes des joueurs pendant 5 secondes
+                    plateauGraphiqueMulti.retournerCartesJoueurs(joueurs);
+
+                    // Attendre 5 secondes
+                    Thread.sleep(5000);
+                    return null;
+                }
+
+                @Override
+                protected void done() {
+                    // Réactiver les composants interactifs
+                    plateauGraphiqueMulti.setComponentsEnabled(true);
+
+                    if (!verifierFinPartie()) {
+                        startNewMancheMult(); // Démarrer une nouvelle manche seulement si la partie continue
+                    }
+                }
+            }.execute();
+        }
+    }
 
     public void setPlateauGraphique(PlateauGraphique plateauGraphique) {
         this.plateauGraphique = plateauGraphique;
+    }
+
+    public void setPlateauGraphiqueMult(PlateauGraphiqueMulti plateauGraphique) {
+        this.plateauGraphiqueMulti = plateauGraphique;
     }
 
 }

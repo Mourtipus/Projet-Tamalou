@@ -6,8 +6,6 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import javax.imageio.ImageIO;
 import javax.swing.*;
 
 public class SelectionMode extends JPanel {
@@ -67,79 +65,29 @@ public class SelectionMode extends JPanel {
         btnSolo.addActionListener(e -> {
             Musique musicPlayer = Musique.getInstance();
             musicPlayer.playSoundEffect("Musique/po.wav");
-            frame.setContentPane(new SelectionVar(frame));
+            frame.setContentPane(new SelectionVar(frame, false));
             frame.revalidate();
         });
         add(btnSolo);
-        
-
-        btnMultiplayer = createImageButton(multiplayerIcon, multiplayerHoverIcon);
-        btnMultiplayer.setBounds(middleW - 100, middleH + 50, 200, 70);
-        btnMultiplayer.addActionListener(e -> {
-            frame.setContentPane(new MultiplayerMenu(frame));
-            frame.revalidate();
-        });
-        add(btnMultiplayer);
 
         JButton btnLocalMulti = createImageButton(multiplayerIcon, multiplayerHoverIcon);
-        btnLocalMulti.setBounds(middleW - 100, middleH + 150, 200, 70);
+        btnLocalMulti.setBounds(middleW - 100, middleH + 50, 200, 70);
         btnLocalMulti.setText("");
         btnLocalMulti.addActionListener(e -> {
-    Musique musicPlayer = Musique.getInstance();
-    musicPlayer.playSoundEffect("Musique/po.wav");
-    musicPlayer.stopMusic();
-    musicPlayer.playMusic2("Musique/yu.wav");
-    SwingUtilities.invokeLater(() -> {
-        ArrayList<game.Joueur> joueurs = new ArrayList<>();
-        for (int i = 0; i < 4; i++) {
-            joueurs.add(new game.Joueur());
-        }
-        for (game.Joueur j : joueurs) j.setJoueursPartie(joueurs);
-        game.Plateau plateau = new game.Plateau(800, 600);
-        game.Deck deck = new game.Deck(52);
-        game.Game gameInstance = new game.Game(joueurs, deck, 2);
-        int nbCartesMain = 4;
-        for (game.Joueur joueur : joueurs) {
-            for (int c = 0; c < nbCartesMain; c++) {
-                joueur.ajouterCarte(deck.piocher());
-            }
-        }
-        for (game.Joueur joueur : joueurs) {
-    for (game.carte.Carte carte : joueur.getMain()) {
-        if (carte.isVisible()) {
-            carte.retourner();
-        }
-    }
-}
+            Musique musicPlayer = Musique.getInstance();
+            musicPlayer.playSoundEffect("Musique/po.wav");
+            frame.setContentPane(new SelectionVar(frame, true));
+            frame.revalidate();
 
-        JFrame fenetre = new JFrame("Dutch Tamalou - Multijoueur local");
-        fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        fenetre.setLayout(new BorderLayout());
-        game.PlateauGraphiqueMulti plateauGraphique = new game.PlateauGraphiqueMulti(
-            plateau,
-            joueurs.get(0), joueurs.get(1), joueurs.get(2), joueurs.get(3),
-            deck, musicPlayer, joueurs, gameInstance
-        );
-        for (game.Joueur j : joueurs) j.ajouterObservateur(plateauGraphique);
-        fenetre.add(plateauGraphique, BorderLayout.CENTER);
-        fenetre.setUndecorated(true);
-        fenetre.pack();
-        fenetre.setLocationRelativeTo(null);
-        fenetre.setVisible(true);
-    });
-});
-       
+        });
+
         add(btnLocalMulti);
 
-        
-
         // Bouton Tutoriel
-       JButton btnTutoriel = createImageButton(tutorielIcon, tutorielIcon);
+        JButton btnTutoriel = createImageButton(tutorielIcon, tutorielIcon);
 
-        
-        
-        btnTutoriel.setBounds(middleW - 100, middleH + 250, 200, 70);
-       
+        btnTutoriel.setBounds(middleW - 100, middleH + 150, 200, 70);
+
         btnTutoriel.setForeground(Color.BLACK);
         btnTutoriel.setFocusPainted(false);
         btnTutoriel.addActionListener(e -> {
@@ -186,7 +134,6 @@ public class SelectionMode extends JPanel {
         if (backgroundGif != null) {
             g.drawImage(backgroundGif.getImage(), 0, 0, getWidth(), getHeight(), this);
         }
-
 
         if (customFont != null) {
             g.setFont(customFont);

@@ -1,12 +1,12 @@
 package game.menu;
 
+import static game.Game.lancer_partiemulti;
 import game.Variante;
 import game.music_de_fond.Musique;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import javax.imageio.ImageIO;
 import javax.swing.*;
 
 public class SelectionVar extends JPanel {
@@ -14,6 +14,7 @@ public class SelectionVar extends JPanel {
     private ImageIcon backgroundGif;
     private BufferedImage background;
     public static Variante var;
+    public static boolean mult;
     private JButton classique;
     private JButton valorise;
     private JButton poker;
@@ -28,14 +29,15 @@ public class SelectionVar extends JPanel {
     private Font customFont;
     private JButton btnRetour;
 
-    public SelectionVar(JFrame frame) {
+    public SelectionVar(JFrame frame, boolean mult) {
+        SelectionVar.mult = mult;
         try {
             backgroundGif = new ImageIcon("imageMenu/yt4.gif");
             customFont = Font.createFont(Font.TRUETYPE_FONT, new File("font/CoffeetinInitials-YXJ2.ttf"))
                     .deriveFont(60f);
 
             classiqueIcon = new ImageIcon(
-                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH)); 
+                    new ImageIcon("imageMenu/dos.jpg").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
             classiqueHoverIcon = new ImageIcon(
                     new ImageIcon("imageMenu/Classique.png").getImage().getScaledInstance(200, 70, Image.SCALE_SMOOTH));
 
@@ -69,10 +71,17 @@ public class SelectionVar extends JPanel {
         classique.setBounds(middleW - 100, middleH - 100, 200, 70);
         classique.addActionListener(e -> {
             var = Variante.ORIGINALE;
-            Musique musicPlayer = Musique.getInstance();
-            musicPlayer.playSoundEffect("Musique/po.wav");
-            frame.setContentPane(new DifficultySelection(frame));
-            frame.revalidate();
+            if (SelectionVar.mult) {
+                lancer_partiemulti(var);
+                Musique.getInstance().stopMusic();
+                Musique.getInstance().playMusic2("Musique/yu.wav"); // Arrête la musique actuelle
+                frame.dispose(); // Ferme le menu
+            } else {
+                Musique musicPlayer = Musique.getInstance();
+                musicPlayer.playSoundEffect("Musique/po.wav");
+                frame.setContentPane(new DifficultySelection(frame));
+                frame.revalidate();
+            }
         });
         add(classique);
 
@@ -80,10 +89,17 @@ public class SelectionVar extends JPanel {
         valorise.setBounds(middleW - 100, middleH, 200, 70);
         valorise.addActionListener(e -> {
             var = Variante.V_ONE;
-            Musique musicPlayer = Musique.getInstance();
-            musicPlayer.playSoundEffect("Musique/po.wav");
-            frame.setContentPane(new DifficultySelection(frame));
-            frame.revalidate();
+            if (SelectionVar.mult) {
+                Musique.getInstance().stopMusic();
+                Musique.getInstance().playMusic2("Musique/yu.wav"); // Arrête la musique actuelle
+                frame.dispose(); // Ferme le menu
+                lancer_partiemulti(var);
+            } else {
+                Musique musicPlayer = Musique.getInstance();
+                musicPlayer.playSoundEffect("Musique/po.wav");
+                frame.setContentPane(new DifficultySelection(frame));
+                frame.revalidate();
+            }
         });
         add(valorise);
 
@@ -91,10 +107,17 @@ public class SelectionVar extends JPanel {
         poker.setBounds(middleW - 100, middleH + 100, 200, 70);
         poker.addActionListener(e -> {
             var = Variante.V_POKER;
-            Musique musicPlayer = Musique.getInstance();
-            musicPlayer.playSoundEffect("Musique/po.wav");
-            frame.setContentPane(new DifficultySelection(frame));
-            frame.revalidate();
+            if (SelectionVar.mult) {
+                Musique.getInstance().stopMusic();
+                Musique.getInstance().playMusic2("Musique/yu.wav"); // Arrête la musique actuelle
+                frame.dispose(); // Ferme le menu
+                lancer_partiemulti(var);
+            } else {
+                Musique musicPlayer = Musique.getInstance();
+                musicPlayer.playSoundEffect("Musique/po.wav");
+                frame.setContentPane(new DifficultySelection(frame));
+                frame.revalidate();
+            }
         });
         add(poker);
 

@@ -24,7 +24,7 @@ public class Carte {
     public static int determineValue(Couleur couleur, Type type) {
         switch (type) {
             case JOKER:
-                return 0;
+                return 6;
             case AS:
                 return 1;
             case DEUX:

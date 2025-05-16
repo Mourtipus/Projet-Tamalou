@@ -3,6 +3,7 @@ package game;
 import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;
+import game.menu.SelectionVar;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Stack;
@@ -47,9 +48,16 @@ public class Deck {
             if (Game.variante == Variante.V_ONE) {
                 if (this.getTaillePioche() == 30 || this.getTaillePioche() == 20 || this.getTaillePioche() == 10
                         || this.getTaillePioche() == 0) {
-                    PlateauGraphique.valoPanel.removeAll();
-                    Manche.revelerValorisee();
-                    PlateauGraphique.actuvalo();
+                    if (SelectionVar.mult == true) {
+                        PlateauGraphiqueMulti.valoPanel.removeAll();
+                        Manche.revelerValorisee();
+                        PlateauGraphiqueMulti.actuvalo();
+                    } else {
+                        PlateauGraphique.valoPanel.removeAll();
+                        Manche.revelerValorisee();
+                        PlateauGraphique.actuvalo();
+                    }
+
                 }
 
             }
@@ -60,7 +68,6 @@ public class Deck {
         }
         return null;
     }
-
 
     public void melangerPioche() {
         Collections.shuffle(pioche);
