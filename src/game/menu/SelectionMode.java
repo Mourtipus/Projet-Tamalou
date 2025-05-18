@@ -1,5 +1,6 @@
 package game.menu;
 
+import game.MainMenu;
 import game.Variante;
 import game.music_de_fond.Musique;
 import java.awt.*;
@@ -113,7 +114,7 @@ public class SelectionMode extends JPanel {
         btnRetour.setRolloverIcon(retourHoverIcon); // Image au survol
         btnRetour.addActionListener(e -> {
 
-            frame.setContentPane(new Menu(frame)); // Retour au menu principal
+            frame.setContentPane(new MainMenu(frame)); // Retour au menu principal
 
             frame.revalidate();
         });

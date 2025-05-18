@@ -1,8 +1,12 @@
-package game;
+package game.plateau;
 
+import game.*;
+import game.animation.*;
 import game.carte.Carte;
 import game.carte.Type;
-import game.menu.Menu;
+import game.joueur.Joueur;
+import game.joueur.JoueurIA;
+import game.MainMenu;
 import game.music_de_fond.Musique;
 import game.view.*;
 import java.awt.*;
@@ -1527,7 +1531,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 SwingUtilities.invokeLater(() -> {
                     Musique.getInstance().playMusic2("Musique/cla.wav");
                     JFrame menuFrame = new JFrame("TAMALOUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
-                    Menu menu = new Menu(menuFrame);
+                    MainMenu menu = new MainMenu(menuFrame);
                     menuFrame.setContentPane(menu);
 
                     Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();

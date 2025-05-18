@@ -1,7 +1,11 @@
 package game.menu;
 
 import game.*;
+import game.joueur.Joueur;
 import game.music_de_fond.Musique;
+import game.plateau.Plateau;
+import game.plateau.PlateauGraphiqueMulti;
+
 import java.awt.*;
 import java.io.*;
 import java.net.*;

@@ -1,7 +1,13 @@
 package game;
 
 import game.carte.Carte;
+import game.joueur.Joueur;
+import game.joueur.JoueurIA;
 import game.music_de_fond.Musique;
+import game.plateau.Plateau;
+import game.plateau.PlateauGraphique;
+import game.plateau.PlateauGraphiqueMulti;
+
 import java.awt.*;
 import java.util.ArrayList;
 import javax.swing.*;
@@ -235,11 +241,11 @@ public class Game {
             JFrame fenetre = new JFrame("Dutch Tamalou - Multijoueur local");
             fenetre.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             fenetre.setLayout(new BorderLayout());
-            PlateauGraphiqueMulti plateauGraphique = new game.PlateauGraphiqueMulti(
+            PlateauGraphiqueMulti plateauGraphique = new PlateauGraphiqueMulti(
                     plateau,
                     joueurs.get(0), joueurs.get(1), joueurs.get(2), joueurs.get(3),
                     deck, musicPlayer, joueurs, gameInstance);
-            for (game.Joueur j : joueurs)
+            for (Joueur j : joueurs)
                 j.ajouterObservateur(plateauGraphique);
             fenetre.add(plateauGraphique, BorderLayout.CENTER);
             fenetre.setUndecorated(true);

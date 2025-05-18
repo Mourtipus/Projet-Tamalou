@@ -1,5 +1,9 @@
-package game;
+package game.test;
 
+import game.FormeMain;
+import game.joueur.Joueur;
+import game.menu.ResultatManchePopup;
+import game.Variante;
 import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;

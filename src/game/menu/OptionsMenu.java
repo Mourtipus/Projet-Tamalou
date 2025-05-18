@@ -1,5 +1,6 @@
 package game.menu;
 
+import game.MainMenu;
 import game.Settings;
 import game.music_de_fond.Musique;
 import game.view.CarteVue;
@@ -133,7 +134,7 @@ public class OptionsMenu extends JPanel {
             if (previousPanel != null) {
                 frame.setContentPane(previousPanel);
             } else {
-                frame.setContentPane(new Menu(frame));
+                frame.setContentPane(new MainMenu(frame));
             }
             frame.revalidate();
         });

@@ -1,5 +1,8 @@
-package game;
+package game.menu;
 
+import game.FormeMain;
+import game.joueur.Joueur;
+import game.Variante;
 import game.carte.Carte;
 import java.awt.*;
 import java.util.ArrayList;
@@ -10,7 +13,7 @@ import javax.swing.*;
 
 public class ResultatManchePopup extends JDialog {
     public ResultatManchePopup(int mancheID, Variante variante, Map<Joueur, Integer> scores,
-            Map<Joueur, List<Carte>> mains, Map<Joueur, FormeMain> formes) {
+                               Map<Joueur, List<Carte>> mains, Map<Joueur, FormeMain> formes) {
         super((Frame) null, true);
         setUndecorated(true);
         setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);

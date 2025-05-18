@@ -1,14 +1,16 @@
-package game.menu;
+package game;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import javax.imageio.ImageIO;
+
+import game.menu.OptionsMenu;
+import game.menu.SelectionMode;
 import game.music_de_fond.Musique;
 
-public class Menu extends JPanel {
+public class MainMenu extends JPanel {
 
     private ImageIcon backgroundGif;
     private JButton btnPlay;
@@ -24,7 +26,7 @@ public class Menu extends JPanel {
     private Font customFont;
     public static Musique musicPlayer = Musique.getInstance();
 
-    public Menu(JFrame frame) {
+    public MainMenu(JFrame frame) {
         try {
             backgroundGif = new ImageIcon("imageMenu/yt4.gif");
             customFont = Font.createFont(Font.TRUETYPE_FONT, new File("font/CoffeetinInitials-YXJ2.ttf")).deriveFont(60f);  // font du titre + la taille 
@@ -110,7 +112,7 @@ public class Menu extends JPanel {
         JFrame frame = new JFrame("TAMALOUUUUUUUUUUUUUUUUUUUUUUUUUUUUU");
 
 
-        Menu menu = new Menu(frame);
+        MainMenu menu = new MainMenu(frame);
         frame.setContentPane(menu);
 
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();

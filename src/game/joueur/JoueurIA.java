@@ -1,6 +1,12 @@
-package game;
+package game.joueur;
 
+import game.Deck;
+import game.Game;
+import game.Variante;
 import game.carte.Carte;
+import game.joueur.Joueur;
+import game.plateau.PlateauGraphique;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;

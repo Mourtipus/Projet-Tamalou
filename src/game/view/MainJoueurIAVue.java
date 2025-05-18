@@ -1,6 +1,6 @@
 package game.view;
 
-import game.Joueur;
+import game.joueur.Joueur;
 import game.carte.Carte;
 
 import javax.swing.*;

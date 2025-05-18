@@ -1,6 +1,11 @@
-package game;
+package game.joueur;
 
 import static game.Manche.revelerValorisee;
+
+import game.Deck;
+import game.Game;
+import game.plateau.Observateur;
+import game.Variante;
 import game.carte.Carte;
 import game.carte.Type;
 import game.view.MainJoueurVue;

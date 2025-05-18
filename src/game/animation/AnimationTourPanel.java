@@ -1,11 +1,11 @@
-package game;
+package game.animation;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
- class AnimationTourPanel extends JPanel {
+ public class AnimationTourPanel extends JPanel {
     private String text = "FIN DU TOUR";
     private float alpha = 0f; // Opacité pour effet de fondu
     private int fontSize = 50;

@@ -1,6 +1,8 @@
-package game;
+package game.plateau;
 
+import game.*;
 import game.carte.Carte;
+import game.joueur.Joueur;
 import game.music_de_fond.Musique;
 import game.view.*;
 import java.awt.*;

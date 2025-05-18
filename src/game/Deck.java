@@ -3,7 +3,11 @@ package game;
 import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;
+import game.joueur.Joueur;
 import game.menu.SelectionVar;
+import game.plateau.PlateauGraphique;
+import game.plateau.PlateauGraphiqueMulti;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Stack;

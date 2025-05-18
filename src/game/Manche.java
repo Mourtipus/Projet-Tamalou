@@ -3,6 +3,8 @@ package game;
 import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;
+import game.joueur.Joueur;
+import game.menu.ResultatManchePopup;
 
 import java.util.*;
 import javax.swing.*;

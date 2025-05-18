@@ -1,4 +1,4 @@
-package game;
+package game.plateau;
 
 public class Plateau {
     private int largeur;
