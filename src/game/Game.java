@@ -117,7 +117,7 @@ public class Game {
                 // Affichage du gagnant avec une boîte de dialogue
                 int choix = JOptionPane.showOptionDialog(
                         null,
-                        gagnant.getNom() + " a gagné avec " + gagnant.getScore()
+                        "Joueur " + gagnant.getJoueurID() + " a gagné avec " + gagnant.getScore()
                                 + " points !\nVoulez-vous recommencer une partie ou quitter ?",
                         "Fin de Partie",
                         JOptionPane.YES_NO_OPTION,

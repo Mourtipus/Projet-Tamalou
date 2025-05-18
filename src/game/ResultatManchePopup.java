@@ -41,7 +41,7 @@ public class ResultatManchePopup extends JDialog {
             List<Carte> main = mains.get(joueur);
             FormeMain forme = formes.getOrDefault(joueur, FormeMain.AUCUNE);
 
-            String scoreText = "Joueur " + joueur.getJoueurID() + " : " + score + " pts";
+            String scoreText = "Joueur " + joueur.getJoueurID() + " : " + score + " pts (total: " + joueur.getScore() +")";
             if (variante == Variante.V_POKER && forme != FormeMain.AUCUNE) {
                 scoreText += " (" + forme.name().replace("_", " ") + ")";
             }

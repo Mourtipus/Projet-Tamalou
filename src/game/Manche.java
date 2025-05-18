@@ -132,7 +132,7 @@ public class Manche {
         System.out.println("Forme de la main détectée : " + forme);
     }
 
-    public static int calcul_score(ArrayList<Carte> main, Variante variante) {
+    public static int score_main(ArrayList<Carte> main, Variante variante) {
         if (main.isEmpty())
             return 0;
 
@@ -213,16 +213,72 @@ public class Manche {
         return 0;
     }
 
-    public void annoncerTamalou(Joueur joueur) {
-        if (!isTamalouAnnounced) {
-            isTamalouAnnounced = true;
-            joueur.annoncerTamalou();
+    private void appliquerReglesTamalou(Map<Joueur, Integer> scores, Map<Joueur, Integer> anciensScoresManche) {
+        Joueur annonceur = null;
 
-            calcscore(this.variante);
+        for (Joueur j : players) {
+            if (j.aAnnoncerTamalou()) {
+                annonceur = j;
+                break;
+            }
         }
+
+        if (annonceur == null) return; // aucun Tamalou annoncé
+
+        int scoreAnnonceur = scores.getOrDefault(annonceur, 0);
+        boolean tamalouReussi = scoreAnnonceur < 5;
+        boolean egalite = false;
+        boolean battu = false;
+
+        for (Joueur j : players) {
+            if (j == annonceur) continue;
+
+            int score = scores.getOrDefault(j, 0);
+
+            if (score == scoreAnnonceur) {
+                egalite = true;
+            } else if (score < scoreAnnonceur) {
+                battu = true;
+            }
+        }
+
+        if (egalite) {
+            scores.put(annonceur, 0);
+            for (Joueur j : players) {
+                if (j != annonceur && scores.get(j) == scoreAnnonceur) {
+                    scores.put(j, 0);
+                }
+            }
+        } else if (battu) {
+            scores.put(annonceur, scoreAnnonceur + 5);
+            for (Joueur j : players) {
+                if (j != annonceur && scores.get(j) < scoreAnnonceur) {
+                    scores.put(j, 0);
+                }
+            }
+        } else {
+            if (tamalouReussi) {
+                scores.put(annonceur, 0);
+            } else {
+                scores.put(annonceur, scoreAnnonceur + 5);
+            }
+        }
+
+        // Mise à jour du score total du joueur
+        for (Joueur joueur : players) {
+            int ancienScore = joueur.getScore();
+            int scoreAvantTamalou = anciensScoresManche.getOrDefault(joueur, 0);
+            int scoreApresTamalou = scores.getOrDefault(joueur, 0);
+
+            int nouveauTotal = ancienScore - scoreAvantTamalou + scoreApresTamalou;
+            joueur.setScore(nouveauTotal);
+        }
+
     }
 
+
     public void calcscore(Variante variante) {
+        Map<Joueur, Integer> anciensScoresManche = new HashMap<>();
         Map<Joueur, Integer> scores = new HashMap<>();
         Map<Joueur, List<Carte>> mains = new HashMap<>();
         Map<Joueur, FormeMain> formes = new HashMap<>();
@@ -258,14 +314,16 @@ public class Manche {
                 j.setScore(j.getScore() + total);
 
                 scores.put(j, total);
+                anciensScoresManche.put(j, total);
                 mains.put(j, new ArrayList<>(j.getMain()));
                 formes.put(j, FormeMain.AUCUNE); // pas de forme en V_ONE
             }
         } else {
             for (Joueur j : players) {
-                int scoreManche = calcul_score(j.getMain(), this.variante);
+                int scoreManche = score_main(j.getMain(), this.variante);
                 j.setScore(j.getScore() + scoreManche);
                 scores.put(j, scoreManche);
+                anciensScoresManche.put(j, scoreManche);
                 mains.put(j, new ArrayList<>(j.getMain()));
 
                 // on ajoute la forme de la main uniquement en variante POKER
@@ -276,8 +334,18 @@ public class Manche {
                 }
             }
         }
-
+        appliquerReglesTamalou(scores, anciensScoresManche);
         SwingUtilities.invokeLater(() -> new ResultatManchePopup(this.id, this.variante, scores, mains, formes));
+    }
+
+
+    public void annoncerTamalou(Joueur joueur) {
+        if (!isTamalouAnnounced) {
+            isTamalouAnnounced = true;
+            joueur.annoncerTamalou();
+
+            calcscore(this.variante);
+        }
     }
 
     public boolean isTamalouAnnounced() {

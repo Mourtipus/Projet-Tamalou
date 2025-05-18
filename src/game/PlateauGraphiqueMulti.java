@@ -84,7 +84,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
 
         scoreLabels = new ArrayList<>();
         for (Joueur j : joueurs) {
-            JLabel label = new JLabel(j.getNom() + " : " + j.getScore() + " points");
+            JLabel label = new JLabel("Joueur "+ j.getJoueurID() + " : " + j.getScore() + " points");
             scoreLabels.add(label);
             scorePanel.add(label);
         }
@@ -588,7 +588,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
     private void mettreAJourScores() {
         for (int i = 0; i < joueurs.size(); i++) {
             Joueur j = joueurs.get(i);
-            scoreLabels.get(i).setText(j.getNom() + " : " + j.getScore() + " points");
+            scoreLabels.get(i).setText("Joueur "+ j.getJoueurID() + " : " + j.getScore() + " points");
         }
     }
 

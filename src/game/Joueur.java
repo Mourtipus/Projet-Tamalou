@@ -85,7 +85,7 @@ public class Joueur {
         this.didAnnounceTamalou = true;
     }
 
-    public boolean aAnnonceTamalou() {
+    public boolean aAnnoncerTamalou() {
         return this.didAnnounceTamalou;
     }
 

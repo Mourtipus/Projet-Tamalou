@@ -27,7 +27,7 @@ public class MainJoueurVue extends JPanel {
             public void actionPerformed(ActionEvent e) {
                 joueur.annoncerTamalou(); // Appelle la méthode d'annonce
                 btnTamalou.setEnabled(false); // Désactiver après annonce
-                JOptionPane.showMessageDialog(null, joueur.getNom() + " a annoncé Tamalou !");
+                JOptionPane.showMessageDialog(null, "Joueur " + joueur.getJoueurID() + " a annoncé Tamalou !");
             }
         });
 
