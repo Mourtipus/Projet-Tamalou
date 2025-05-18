@@ -56,6 +56,7 @@ public class Manche {
         }
     }
 
+    //fonction propre a la variante V_POKER permettant d'itentifier une forme de main definie dans l'enum FormeMain
     public static FormeMain determinerFormeMain(ArrayList<Carte> main) {
         if (main == null || main.isEmpty()) {
             return FormeMain.AUCUNE;
@@ -127,21 +128,26 @@ public class Manche {
         return FormeMain.AUCUNE; // aucune forme speciale
     }
 
+    //fontion servant a tester
     public void afficherFormeMain(ArrayList<Carte> main) {
         FormeMain forme = determinerFormeMain(main);
         System.out.println("Forme de la main détectée : " + forme);
     }
 
+    //fonction permettant de determiner le score totale d'une main d'un joueur
     public static int score_main(ArrayList<Carte> main, Variante variante) {
+        //aucune carte
         if (main.isEmpty())
             return 0;
 
         int scoreManche = 0;
 
+        //on calcule le score de base en accumulant la valeur en points de chacune des cartes
         for (Carte carte : main) {
             scoreManche += carte.getValeur();
         }
 
+        //Pour la variant V_POKER, il faut apporter des modifications au score de base en prenant en compte les formes de mains
         if (variante == Variante.V_POKER) {
             FormeMain forme = determinerFormeMain(main);
             switch (forme) {
@@ -191,6 +197,7 @@ public class Manche {
         return scoreManche;
     }
 
+    //fonction auxiliere permettant de calculer le score d'une main forme BRELAN
     private static int trouverValeurHorsBrelan(ArrayList<Carte> main) {
         Map<Integer, Integer> countMap = new HashMap<>();
         // compter le nombre d'occurence de chaque carte
@@ -213,6 +220,7 @@ public class Manche {
         return 0;
     }
 
+    //Fonction qui applique pour toutes les variantes des regles de calcul de scores par rapport a l'annonce de Tamalou
     private void appliquerReglesTamalou(Map<Joueur, Integer> scores, Map<Joueur, Integer> anciensScoresManche) {
         Joueur annonceur = null;
 
@@ -226,7 +234,7 @@ public class Manche {
         if (annonceur == null) return; // aucun Tamalou annoncé
 
         int scoreAnnonceur = scores.getOrDefault(annonceur, 0);
-        boolean tamalouReussi = scoreAnnonceur < 5;
+        boolean tamalouReussi = scoreAnnonceur < 5; //l'annonceur du Tamalou doit avoir moins de 5 points pour que le Tamalou soit reussit
         boolean egalite = false;
         boolean battu = false;
 
@@ -235,36 +243,36 @@ public class Manche {
 
             int score = scores.getOrDefault(j, 0);
 
-            if (score == scoreAnnonceur) {
+            if (score == scoreAnnonceur) {  //tester si un autre joueur égalise l'annonceur de Tamalou
                 egalite = true;
-            } else if (score < scoreAnnonceur) {
+            } else if (score < scoreAnnonceur) { //tester si un joueur a un meilleur score que l'annonceur de Tamalou (moins de points)
                 battu = true;
             }
         }
 
-        if (egalite) {
+        if (egalite) { //appliquer la reduction pour les gagnants
             scores.put(annonceur, 0);
             for (Joueur j : players) {
                 if (j != annonceur && scores.get(j) == scoreAnnonceur) {
                     scores.put(j, 0);
                 }
             }
-        } else if (battu) {
+        } else if (battu) { //appliquer la pénalité pour l'annonceur de Tamalou
             scores.put(annonceur, scoreAnnonceur + 5);
             for (Joueur j : players) {
                 if (j != annonceur && scores.get(j) < scoreAnnonceur) {
-                    scores.put(j, 0);
+                    scores.put(j, 0); //appliquer la reduction pour les gagnants
                 }
             }
         } else {
             if (tamalouReussi) {
-                scores.put(annonceur, 0);
+                scores.put(annonceur, 0); //appliquer la reduction pour le gagnant (l'annonceur de Tamalou)
             } else {
-                scores.put(annonceur, scoreAnnonceur + 5);
+                scores.put(annonceur, scoreAnnonceur + 5); //appliquer la pénalité pour l'annonceur de Tamalou (car il a un total de 5 pts ou plus)
             }
         }
 
-        // Mise à jour du score total du joueur
+        // Mise à jour du score total du joueur (avec les réductions ou pénalités définies ci-dessus)
         for (Joueur joueur : players) {
             int ancienScore = joueur.getScore();
             int scoreAvantTamalou = anciensScoresManche.getOrDefault(joueur, 0);
@@ -277,12 +285,14 @@ public class Manche {
     }
 
 
+    //fonction qui sert à calculer les scores en fin d'une manche
     public void calcscore(Variante variante) {
         Map<Joueur, Integer> anciensScoresManche = new HashMap<>();
         Map<Joueur, Integer> scores = new HashMap<>();
         Map<Joueur, List<Carte>> mains = new HashMap<>();
         Map<Joueur, FormeMain> formes = new HashMap<>();
 
+        //calcul particulier pour la variante V_ONE carte valorisée
         if (variante == Variante.V_ONE) {
             for (Joueur j : players) {
                 int scoreManche = 0;
@@ -318,7 +328,7 @@ public class Manche {
                 mains.put(j, new ArrayList<>(j.getMain()));
                 formes.put(j, FormeMain.AUCUNE); // pas de forme en V_ONE
             }
-        } else {
+        } else { //calcul pour les variantes ORIGINALE et V_POKER
             for (Joueur j : players) {
                 int scoreManche = score_main(j.getMain(), this.variante);
                 j.setScore(j.getScore() + scoreManche);
@@ -334,17 +344,20 @@ public class Manche {
                 }
             }
         }
-        appliquerReglesTamalou(scores, anciensScoresManche);
+        appliquerReglesTamalou(scores, anciensScoresManche); // permet d'appliquer les dernieres modifications sur le score (reductions et penalites propre au Tamalou)
+
+        //instanciation d'une popup qui marque la fin d'une manche de jeu
         SwingUtilities.invokeLater(() -> new ResultatManchePopup(this.id, this.variante, scores, mains, formes));
     }
 
 
+    //fonction d'annonce de Tamalou marquant la fin de la manche
     public void annoncerTamalou(Joueur joueur) {
         if (!isTamalouAnnounced) {
             isTamalouAnnounced = true;
-            joueur.annoncerTamalou();
+            joueur.annoncerTamalou(); //appel de la fonction qui m-a-j le statut du joueur par rapport a l'annonce de Tamalou
 
-            calcscore(this.variante);
+            calcscore(this.variante); //effectuer tout les calcul en fin de manche
         }
     }
 
@@ -362,6 +375,8 @@ public class Manche {
         return turnPlayer;
     }
 
+
+    //fonction propre a la variante V_ONE carte valorisée
     public static void revelerValorisee() {
         Carte valo = new Carte(Couleur.values()[new Random().nextInt(Couleur.values().length)],
                 Type.values()[new Random().nextInt(Type.values().length)]);
@@ -375,6 +390,7 @@ public class Manche {
 
     }
 
+    //fonction propre a la variante V_ONE carte valorisée
     private void initvalorisee() {
         if (!valorisee.isEmpty()) {
             valorisee.clear();

@@ -81,6 +81,7 @@ public class Joueur {
         return this.score;
     }
 
+    //fonction permettant au Joueur joueur d'annoncer Tamalou
     public void annoncerTamalou() {
         this.didAnnounceTamalou = true;
     }

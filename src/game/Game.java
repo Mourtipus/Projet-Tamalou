@@ -105,7 +105,7 @@ public class Game {
 
     public boolean verifierFinPartie() {
         for (Joueur j : joueurs) {
-            if (j.getScore() >= 50) { // 🛠 Correction ici : c'était ">= 0" avant
+            if (j.getScore() >= 50) {
                 // Trouver le joueur avec le moins de points
                 Joueur gagnant = joueurs.get(0);
                 for (Joueur joueur : joueurs) {
