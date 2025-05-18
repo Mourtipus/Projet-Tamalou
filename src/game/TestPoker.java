@@ -1,8 +1,5 @@
 package game;
 
-import game.FormeMain;
-import game.Manche;
-import game.Variante;
 import game.carte.Carte;
 import game.carte.Couleur;
 import game.carte.Type;
@@ -102,23 +99,23 @@ public class TestPoker {
         System.out.println();
         System.out.println("test score mains");
         System.out.println();
-        System.out.println("Score Pair, Attendu: 11, Obtenu: "+ Manche.calcul_score(mainPaire, Variante.V_POKER));
+        System.out.println("Score Pair, Attendu: 11, Obtenu: "+ Manche.score_main(mainPaire, Variante.V_POKER));
         System.out.println();
-        System.out.println("Score Double Pair, Attendu: 8, Obtenu: "+ Manche.calcul_score(mainDoublePaire, Variante.V_POKER));
+        System.out.println("Score Double Pair, Attendu: 8, Obtenu: "+ Manche.score_main(mainDoublePaire, Variante.V_POKER));
         System.out.println();
-        System.out.println("Score Brelan, Attendu: 3, Obtenu: "+ Manche.calcul_score(mainBrelan, Variante.V_POKER));
+        System.out.println("Score Brelan, Attendu: 3, Obtenu: "+ Manche.score_main(mainBrelan, Variante.V_POKER));
         System.out.println();
-        System.out.println("Score Couleur, Attendu: 12, Obtenu: "+ Manche.calcul_score(mainCouleur, Variante.V_POKER));
+        System.out.println("Score Couleur, Attendu: 12, Obtenu: "+ Manche.score_main(mainCouleur, Variante.V_POKER));
         System.out.println();
-        System.out.println("Score Carre, Attendu: 0, Obtenu: "+ Manche.calcul_score(mainCarre, Variante.V_POKER));
+        System.out.println("Score Carre, Attendu: 0, Obtenu: "+ Manche.score_main(mainCarre, Variante.V_POKER));
         System.out.println();
-        System.out.println("Score Suite, Attendu: 2, Obtenu: "+ Manche.calcul_score(mainSuite, Variante.V_POKER));
+        System.out.println("Score Suite, Attendu: 2, Obtenu: "+ Manche.score_main(mainSuite, Variante.V_POKER));
         System.out.println();
-        System.out.println("Score Suite Royale 1, Attendu: 0, Obtenu: "+ Manche.calcul_score(mainSuiteRoyale1, Variante.V_POKER));
+        System.out.println("Score Suite Royale 1, Attendu: 0, Obtenu: "+ Manche.score_main(mainSuiteRoyale1, Variante.V_POKER));
         System.out.println();
-        System.out.println("Score Suite Royale 2, Attendu: 0, Obtenu: "+ Manche.calcul_score(mainSuiteRoyale2, Variante.V_POKER));
+        System.out.println("Score Suite Royale 2, Attendu: 0, Obtenu: "+ Manche.score_main(mainSuiteRoyale2, Variante.V_POKER));
         System.out.println();
-        System.out.println("Score Quinte Flush, Attendu: 0, Obtenu: "+ Manche.calcul_score(mainQuinteFlush, Variante.V_POKER));
+        System.out.println("Score Quinte Flush, Attendu: 0, Obtenu: "+ Manche.score_main(mainQuinteFlush, Variante.V_POKER));
 
 
 

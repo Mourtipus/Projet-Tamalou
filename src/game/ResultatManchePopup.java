@@ -41,7 +41,7 @@ public class ResultatManchePopup extends JDialog {
             List<Carte> main = mains.get(joueur);
             FormeMain forme = formes.getOrDefault(joueur, FormeMain.AUCUNE);
 
-            String scoreText = "Joueur " + joueur.getJoueurID() + " : " + score + " pts";
+            String scoreText = "Joueur " + joueur.getJoueurID() + " : " + score + " pts (total: " + joueur.getScore() +")";
             if (variante == Variante.V_POKER && forme != FormeMain.AUCUNE) {
                 scoreText += " (" + forme.name().replace("_", " ") + ")";
             }
@@ -98,16 +98,50 @@ public class ResultatManchePopup extends JDialog {
     private String getReglesPourVariante(Variante v) {
         switch (v) {
             case ORIGINALE:
-                return "regles";
+                return "As – 10 = valeur numérique points\n" +
+                        "Valets ou Dames = 10 points\n" +
+                        "Roi Noir = 15 points\n" +
+                        "Roi Rouge = 0 points\n" +
+                        "\n" +
+                        "\n" +
+                        "--> Pour le joueur ayant annoncé Tamalou :\n" +
+                        "  <5 = 0 point\n" +
+                        "  >5 = décompte total des points +5 points de pénalité\n" +
+                        "\n" +
+                        "--> Si un joueur égalise le Tamalou : 0 point pour les deux joueurs\n" +
+                        "\n" +
+                        "--> Si un joueur a moins de points que celui qui a annoncé Tamalou :\n" +
+                        " - décompte total des points +5 points de pénalité pour le joueur ayant annoncé Tamalou\n" +
+                        " - 0 point pour le joueur ayant battu le Tamalou";
             case V_ONE:
-                return "regles";
+                return "As – 10 = valeur numérique points\n" +
+                        "Valets ou Dames = 10 points\n" +
+                        "Roi Noir = 15 points\n" +
+                        "Roi Rouge = 0 points\n" +
+                        "Joker = autant que la carte possédant la plus haute valeur dans la main\n" +
+                        "\n" +
+                        "Carte valorisée --> score manche - 2 \n" +
+                        "As --> score manche - 1\n" +
+                        "Roi Rouge --> score manche - 2\n" +
+                        "Joker --> score manche - 2\n" +
+                        "\n" +
+                        "PAS DE SCORE NEGATIF";
             case V_POKER:
-                return "Forme de main :\n"
-                        + "- Paire : valeur -3\n"
-                        + "- Double Paire ou Couleur : valeur / 2\n"
-                        + "- Suite : valeur = plus petite carte\n"
-                        + "- Brelan : valeur = carte restante\n"
-                        + "- Suite Royale, Quinte flush, Carré : valeur = 0";
+                return "As – 10 = valeur numérique points\n" +
+                        "Valets ou Dames = 10 points\n" +
+                        "Roi Noir = 15 points\n" +
+                        "Roi Rouge = 0 points\n" +
+                        "\n" +
+                        "--> Forme de main (de la moins forte à la plus forte):\n" +
+                        "Pair : score - 3\n" +
+                        "Couleur et Double Paire : score / 2\n" +
+                        "Suite : score =  valeur de la plus petite carte de la suite\n" +
+                        "Brelan : score = valeur de la carte qui n'appartient pas au brelan\n" +
+                        "Suite Royale , Quinte flush et Carré : score = 0\n" +
+                        "\n" +
+                        "On applique toujours qu’une seule réduction , celle de la main de la forme la plus forte.\n" +
+                        "\n" +
+                        "PAS DE SCORE NEGATIF";
             default:
                 return "Pas de règle spécifique pour cette variante.";
         }

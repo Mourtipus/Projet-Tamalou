@@ -105,7 +105,7 @@ public class Game {
 
     public boolean verifierFinPartie() {
         for (Joueur j : joueurs) {
-            if (j.getScore() >= 50) { // 🛠 Correction ici : c'était ">= 0" avant
+            if (j.getScore() >= 50) {
                 // Trouver le joueur avec le moins de points
                 Joueur gagnant = joueurs.get(0);
                 for (Joueur joueur : joueurs) {
@@ -117,7 +117,7 @@ public class Game {
                 // Affichage du gagnant avec une boîte de dialogue
                 int choix = JOptionPane.showOptionDialog(
                         null,
-                        gagnant.getNom() + " a gagné avec " + gagnant.getScore()
+                        "Joueur " + gagnant.getJoueurID() + " a gagné avec " + gagnant.getScore()
                                 + " points !\nVoulez-vous recommencer une partie ou quitter ?",
                         "Fin de Partie",
                         JOptionPane.YES_NO_OPTION,
