@@ -16,7 +16,7 @@ Lucas Poitevin
 ## Installation
 Utilisez VScode ou un autre IDE, car la classe Musique ne compile pas avec la commande javac. 
 Télécharger les fichiers et extrairez-les.
-Ouvrez le dossier extrait dans votre IDE et exécuter le fichier src\game\menu\Menu.java (C'est là que ce trouve le main).
+Ouvrez le dossier extrait dans votre IDE et exécuter le fichier src\game\MainMenu.java (C'est là que ce trouve le main).
 
 Pour lancer une partie, cliquez sur le bouton jouer.
 Choisissez si vous voulez jouer en solo contre des IA, en multijoueur local ou suivre le tutoriel.
