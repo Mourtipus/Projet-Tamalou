@@ -65,6 +65,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private JPanel tutorielPanel;
     private boolean tutorielVisible = false;
     private boolean afficherTutorielAuDemarrage = false;
+    private int tutorielTour=0;
 
     private Game game;
     private boolean pressed = false;
@@ -387,8 +388,10 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     btnTamalou.setEnabled(true);
                     SwingUtilities.invokeLater(() -> {
                         if (afficherTutorielAuDemarrage) {
-                            afficherTutorielApresPioche();
-                            btnTamalou.setEnabled(false);
+                            if(tutorielTour==0){
+                                btnTamalou.setEnabled(false);afficherTutorielApresPioche();
+                                tutorielTour++;
+                            } else{btnTamalou.setEnabled(true);}
                             btnFinirTour.setEnabled(true);
                             piocheLabel.setEnabled(false);
                             defaussePanel.setEnabled(false);
@@ -1326,7 +1329,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 + "Attention :\n"
                 + "Si tous les joueurs passent leur tour sans annoncer Tamalou,\n"
                 + "Rien ne se passe et se sera votre tour\n"
-                + "Essayer d'appuyer sur Tamalou lorsque ce sera votre tour");
+                + "Essayer d'appuyer sur Tamalou lorsque ce sera votre tour, après avoir pioché une carte");
         texteTutoriel.setEditable(false);
         texteTutoriel.setForeground(Color.WHITE);
         texteTutoriel.setFont(new Font("Arial", Font.BOLD, 11));
