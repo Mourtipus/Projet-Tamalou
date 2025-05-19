@@ -106,7 +106,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         chatArea.setForeground(Color.WHITE);
         chatArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
         JScrollPane scrollPane = new JScrollPane(chatArea);
-        scrollPane.setBounds(10, 800, 400, 120);
+        scrollPane.setBounds(10, 800, 800, 400);
         add(scrollPane);
 
         // Création du panneau de score en haut à gauche
@@ -126,7 +126,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         // Initialisation des labels pour chaque joueur
         scoreLabels = new ArrayList<>();
         for (Joueur j : joueurs) {
-            JLabel label = new JLabel("Joueur " +j.getJoueurID() + " : " + j.getScore() + " points");
+            JLabel label = new JLabel("Joueur " + j.getJoueurID() + " : " + j.getScore() + " points");
             scoreLabels.add(label);
             scorePanel.add(label);
         }
@@ -589,18 +589,19 @@ public class PlateauGraphique extends JPanel implements Observateur {
     }
 
     private void afficherMenu() {
-    String[] options = { "Reprendre", "Options", "Quitter" };
-    Runnable[] actions = new Runnable[3];
-    actions[0] = () -> { };
-    actions[1] = () -> {
-        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
-        frame.setContentPane(new game.menu.OptionsMenu(frame, musique, this)); 
-        frame.revalidate();
-    };
-    actions[2] = () -> System.exit(0);
+        String[] options = { "Reprendre", "Options", "Quitter" };
+        Runnable[] actions = new Runnable[3];
+        actions[0] = () -> {
+        };
+        actions[1] = () -> {
+            JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
+            frame.setContentPane(new game.menu.OptionsMenu(frame, musique, this));
+            frame.revalidate();
+        };
+        actions[2] = () -> System.exit(0);
 
-    showElegantPopup("Choisissez une option :", options, actions, -200);
-}
+        showElegantPopup("Choisissez une option :", options, actions, -200);
+    }
 
     public void afficherScores(Graphics g) {
         g.setFont(new Font("Arial", Font.PLAIN, 12));
@@ -1017,7 +1018,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private void mettreAJourScores() {
         for (int i = 0; i < joueurs.size(); i++) {
             Joueur j = joueurs.get(i);
-            scoreLabels.get(i).setText("Joueur "+ j.getJoueurID() + " : " + j.getScore() + " points");
+            scoreLabels.get(i).setText("Joueur " + j.getJoueurID() + " : " + j.getScore() + " points");
         }
     }
 
@@ -1072,7 +1073,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
             valoPanel.add(label);
         }
     }
-// CODE DU TUTORIEL/////////////////////////////////////////////////////////////////////////////////////////
+
+    // CODE DU
+    // TUTORIEL/////////////////////////////////////////////////////////////////////////////////////////
     private void creerPanneauTutoriel() {
         musique.playSoundEffect("Musique/me.wav");
         tutorielPanel = new JPanel();
@@ -1164,8 +1167,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
         try {
-            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); 
-            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); 
+            Image img = ImageIO.read(new File("imageMenu/tete.jpg"));
+            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH);
             JLabel imageLabel = new JLabel(new ImageIcon(img));
 
             JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -1509,7 +1512,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
         try {
             Image img = ImageIO.read(new File("imageMenu/tete.jpg"));
-            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); 
+            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH);
             JLabel imageLabel = new JLabel(new ImageIcon(img));
             JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
             imagePanel.setOpaque(false);
@@ -1559,7 +1562,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
         revalidate();
         repaint();
     }
-// FIN CODE DU TUTORIEL/////////////////////////////////////////////////////////////////////////////////////////
+    // FIN CODE DU
+    // TUTORIEL/////////////////////////////////////////////////////////////////////////////////////////
 
     private void showElegantPopup(String message, String[] options, Runnable[] actions) {
         showElegantPopup(message, options, actions, 0);
