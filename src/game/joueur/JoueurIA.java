@@ -242,8 +242,9 @@ public class JoueurIA extends Joueur {
                     indexMax = index;
                 }
             }
-
+            System.out.println("l'indice max dans choix echanger est" + indexMax);
             return indexMax;
+
         }
 
         return random.nextInt(mainJoueur.size());
@@ -271,23 +272,24 @@ public class JoueurIA extends Joueur {
             switch (carte.getType()) {
                 case SEPT, HUIT -> {
                     // Effet : Regarder une de ses cartes
-                    int choix = random.nextInt(mainJoueur.size()) + 1;
+                    int choix = random.nextInt(mainJoueur.size());
 
                     // carteRegardee.retourner(); // La rendre visible
                     System.out.println("L'IA regarde sa carte à l'index " + choix);
-                    message = "Joueur " + getJoueurID() + " regarde sa carte à l'index " + choix;
+                    message = "Joueur " + getJoueurID() + " regarde sa carte à l'index " + (choix + 1);
                     plateauGraphique.afficherMessageIA(message);
-                    ajouterCarteVue(choix, mainJoueur.get(choix - 1));
+                    ajouterCarteVue(choix, mainJoueur.get(choix));
                 }
                 case NEUF, DIX -> {
                     // Effet : Regarder une carte d'un autre joueur
                     Joueur autreJoueur = choisirAdversaireAutomatique(joueurs);
                     if (autreJoueur != null) {
-                        int choix = random.nextInt(autreJoueur.getMain().size()) + 1;
+                        int choix = random.nextInt(autreJoueur.getMain().size());
                         Carte carteRegardee = autreJoueur.getCarte(choix);
                         // carteRegardee.retourner(); // La rendre visible
-                        System.out.println("L'IA regarde une carte de " + autreJoueur + " à l'index " + choix + " : "
-                                + carteRegardee);
+                        System.out.println(
+                                "L'IA regarde une carte de " + autreJoueur + " à l'index " + (choix + 1) + " : "
+                                        + carteRegardee);
                         message = "Joueur " + getJoueurID() + " regarde une carte du joueur "
                                 + autreJoueur.getJoueurID()
                                 + " à l'index " + choix;
@@ -314,9 +316,9 @@ public class JoueurIA extends Joueur {
                                     joueur1.getMain().set(index1, carte2);
                                     joueur2.getMain().set(index2, carte1);
 
-                                    message = "Joueur " + getJoueurID() + " échange deux cartes entre le joueur : "
+                                    message = "Joueur " + getJoueurID() + " échange deux cartes entre le joueur "
                                             + joueur1.getJoueurID()
-                                            + " et le joueur : "
+                                            + " et le joueur "
                                             + joueur2.getJoueurID();
                                     plateauGraphique.afficherMessageIA(message);
 
@@ -354,7 +356,7 @@ public class JoueurIA extends Joueur {
 
                                         System.out.println("L'IA échange " + carteRegardee + " avec " + carteEchange);
                                         message = "Joueur " + getJoueurID()
-                                                + "décide d'échanger la carte regardé avec la carte" + (index2 + 1)
+                                                + "décide d'échanger la carte regardé avec la carte " + (index2 + 1)
                                                 + "du joueur " + joueur2.getJoueurID();
 
                                         plateauGraphique.afficherMessageIA(message);
@@ -453,7 +455,7 @@ public class JoueurIA extends Joueur {
         if (joueurs.isEmpty()) {
             return null;
         }
-        System.out.println("un joueur a ete chosii");
+
         return joueurs.get(random.nextInt(joueurs.size()));
     }
 
@@ -461,7 +463,7 @@ public class JoueurIA extends Joueur {
         if (joueurs.isEmpty()) {
             return null;
         }
-        System.out.println("un joueur a ete chosii");
+
         return joueurs.get(random.nextInt(joueurs.size()));
     }
 

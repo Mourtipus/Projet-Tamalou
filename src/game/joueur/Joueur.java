@@ -545,6 +545,9 @@ public class Joueur {
     }
 
     public void echangerCarte(Deck deck, Carte piochee, int indexCarteEchange) {
+        if (indexCarteEchange >= 0 && indexCarteEchange < mainJoueur.size()) {
+            System.out.println(indexCarteEchange);
+        }
         Carte carteRemplacee = mainJoueur.set(indexCarteEchange, piochee);
         deck.ajouterCarteDefausse(carteRemplacee);
         System.out.println("Échange : " + carteRemplacee + " a été remplacée par " + piochee);
