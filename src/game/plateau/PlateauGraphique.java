@@ -6,7 +6,6 @@ import game.carte.Carte;
 import game.carte.Type;
 import game.joueur.Joueur;
 import game.joueur.JoueurIA;
-import game.MainMenu;
 import game.music_de_fond.Musique;
 import game.view.*;
 import java.awt.*;
@@ -65,7 +64,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private JPanel tutorielPanel;
     private boolean tutorielVisible = false;
     private boolean afficherTutorielAuDemarrage = false;
-    private int tutorielTour=0;
+    private int tutorielTour = 0;
 
     private Game game;
     private boolean pressed = false;
@@ -107,7 +106,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         chatArea.setForeground(Color.WHITE);
         chatArea.setFont(new Font("Monospaced", Font.PLAIN, 14));
         JScrollPane scrollPane = new JScrollPane(chatArea);
-        scrollPane.setBounds(10, 800, 800, 400);
+        scrollPane.setBounds(10, 800, 400, 120);
         add(scrollPane);
 
         // Création du panneau de score en haut à gauche
@@ -388,10 +387,13 @@ public class PlateauGraphique extends JPanel implements Observateur {
                     btnTamalou.setEnabled(true);
                     SwingUtilities.invokeLater(() -> {
                         if (afficherTutorielAuDemarrage) {
-                            if(tutorielTour==0){
-                                btnTamalou.setEnabled(false);afficherTutorielApresPioche();
+                            if (tutorielTour == 0) {
+                                btnTamalou.setEnabled(false);
+                                afficherTutorielApresPioche();
                                 tutorielTour++;
-                            } else{btnTamalou.setEnabled(true);}
+                            } else {
+                                btnTamalou.setEnabled(true);
+                            }
                             btnFinirTour.setEnabled(true);
                             piocheLabel.setEnabled(false);
                             defaussePanel.setEnabled(false);
