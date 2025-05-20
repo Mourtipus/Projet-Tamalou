@@ -300,7 +300,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
         piocheLabel = new JLabel();
         try {
-            Image img = ImageIO.read(new File("Images/dos-bleu-1.png"));
+            Image img = ImageIO.read(new File("Images/" + CarteVue.themeFolder + "/dos-bleu-1.png"));
             img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
             piocheLabel.setIcon(new ImageIcon(img));
         } catch (IOException e) {
@@ -606,6 +606,10 @@ public class PlateauGraphique extends JPanel implements Observateur {
         actions[2] = () -> System.exit(0);
 
         showElegantPopup("Choisissez une option :", options, actions, -200);
+        defaussePanel.revalidate();
+        defaussePanel.repaint();
+        piocheLabel.revalidate();
+        piocheLabel.repaint();
     }
 
     public void afficherScores(Graphics g) {
@@ -730,6 +734,9 @@ public class PlateauGraphique extends JPanel implements Observateur {
     // 🔥 Affichage d'une carte piochée avec le bon thème
     private void afficherCartePiochée(Carte carte) {
         try {
+            if (!carte.isVisible()) {
+                carte.retourner();
+            }
             String imagePath = getImagePath(carte);
             Image img = ImageIO.read(new File(imagePath));
             img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
@@ -922,6 +929,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         mainJoueurIAVue.actualiserAffichage(iaJoueur);
         mainJoueurIAVue2.actualiserAffichage(iaJoueur2);
         mainJoueurIAVue3.actualiserAffichage(iaJoueur3);
+        actuThemePioche();
         if (Game.variante == Variante.V_ONE && !done) { // initialise l'affiche du tableau valo
             valoPanel.removeAll();
             actuvalo();
@@ -1620,6 +1628,16 @@ public class PlateauGraphique extends JPanel implements Observateur {
                 action.run();
         });
         return btn;
+    }
+
+    private void actuThemePioche() {
+        try {
+            Image img = ImageIO.read(new File("Images/" + CarteVue.themeFolder + "/dos-bleu-1.png"));
+            img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+            piocheLabel.setIcon(new ImageIcon(img));
+        } catch (IOException e) {
+            piocheLabel.setText("Erreur");
+        }
     }
 
 }
