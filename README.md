@@ -47,3 +47,17 @@ Les joueurs sont agancés comme dans l'image si dessous
 ## Problèmes connus :
 Sous linux, la carte joker ne s'affiche pas correctement.
 La position de la boîte de dialogue en jeu dépend de la résolution utilisée; elle peut donc se retrouver superposée à la main du joueur de gauche selon la résolution.
+
+Problème d’affichage selon l'échelle de l’écran. Des fois, avec des échelles zoomées (plus que 100%), des éléments graphiques peuvent être mal affichés. Solution: baisser la mise en échelle de votre écran dans les paramètres de votre ordinateur. 
+Par exemple: si vous avez un problème avec une mise a l'échelle a 200%, baisser de 25%  et ainsi de suite si vous avez tjr un bug d'affichage
+![](imageMenu/imageReadme.jpg)
+
+
+## Source Musique:
+
+Menu : https://www.youtube.com/watch?v=p00EF6_b5pI 
+
+jeu: https://www.youtube.com/watch?v=m8pZjRTHIa0 
+
+Tutoriel:https://www.youtube.com/watch?v=Akplrzf5CkE
+
