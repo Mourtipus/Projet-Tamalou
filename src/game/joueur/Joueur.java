@@ -120,7 +120,7 @@ public class Joueur {
             if (this instanceof JoueurIA) {
                 System.out.println("Joueur " + getJoueurID() + " a échangé sa carte " + indexCarteEchange
                         + " avec la carte piochée ");
-                message = "Joueur " + getJoueurID() + " a échangé sa carte " + indexCarteEchange
+                message = "Joueur " + getJoueurID() + " a échangé sa carte " + (indexCarteEchange + 1)
                         + "  avec la carte piochée ";
                 if (plateauGraphique != null) {
                     plateauGraphique.afficherMessageIA(message);

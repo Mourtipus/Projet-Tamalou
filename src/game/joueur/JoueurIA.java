@@ -4,24 +4,28 @@ import game.Deck;
 import game.Game;
 import game.Variante;
 import game.carte.Carte;
+import game.carte.Type;
 import game.joueur.Joueur;
 import game.plateau.PlateauGraphique;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class JoueurIA extends Joueur {
     private int niveauIA; // Niveau de difficulté de l'IA : 0 = aléatoire, 1 = basique, 2 = avancé
     private Random random;
     private PlateauGraphique plateauGraphique;
+    private Map<Integer, Carte> cartesVues; // Map pour stocker les cartes vues par l'IA
 
     public JoueurIA(int niveauIA) {
         super();
         this.niveauIA = niveauIA;
         this.random = new Random();
         this.plateauGraphique = null;
-
+        this.cartesVues = new HashMap<>();
     }
 
     public void setPlateauGraphique(PlateauGraphique plateauGraphique) {
@@ -48,7 +52,7 @@ public class JoueurIA extends Joueur {
             return;
         }
 
-        // 1️⃣ L'IA choisit entre piocher dans la pioche et la défausse
+        // 1 L'IA choisit entre piocher dans la pioche et la défausse
         int choixPiocheOuDefausse = choisirSourceCarte(deck);
         Carte cartePiochee = piocherCarte(deck, choixPiocheOuDefausse);
 
@@ -64,7 +68,7 @@ public class JoueurIA extends Joueur {
             plateauGraphique.afficherMessageIA(message);
         }
 
-        // 2️⃣ L'IA décide si elle échange ou non la carte piochée
+        // 2) L'IA décide si elle échange ou non la carte piochée
         int action = choisirEchangeOuDefausse(cartePiochee);
 
         String actionTexte = (action == 1) ? "échanger" : "défausser";
@@ -73,15 +77,15 @@ public class JoueurIA extends Joueur {
         if (plateauGraphique != null) {
             plateauGraphique.afficherMessageIA(message);
         }
-        int indexCarteEchange = (action == 1) ? choisirCarteAEchanger() + 1 : -1;
+        int indexCarteEchange = (action == 1) ? choisirCarteAEchanger() : -1;
 
-        // 3️⃣ L'IA effectue son action
+        // 3) L'IA effectue son action
         gererAction(deck, cartePiochee, action, indexCarteEchange, plateauGraphique);
 
-        // 4️⃣ Activation du pouvoir si la carte est défaussée
+        // 4) Activation du pouvoir si la carte est défaussée
         if (action == 2 && cartePiochee.possedeEffet()) {
 
-            message = "Joueur " + getJoueurID() + "active l'effet de la carte !";
+            message = "Joueur " + getJoueurID() + " active l'effet de la carte !";
             if (plateauGraphique != null) {
                 plateauGraphique.afficherMessageIA(message);
             }
@@ -101,14 +105,29 @@ public class JoueurIA extends Joueur {
     }
 
     private boolean doitAnnoncerTamalou() {
-        // Exemple de logique : annoncer "Tamalou" si la somme des valeurs des cartes
-        // est inférieure à un certain seuil
-        int seuilAnnonce = 10; // Vous pouvez ajuster ce seuil en fonction de la stratégie de l'IA
-        int sommeValeurs = 0;
-        for (Carte carte : mainJoueur) {
-            sommeValeurs += carte.getValeur();
+        int seuilAnnonce = 10;
+
+        switch (niveauIA) {
+            case 0:
+                // Niveau 0 : au hasard
+                return random.nextInt(100) < 20; // 20% de chance d’annoncer Tamalou
+
+            case 1:
+            case 2:
+                // Niveau 1 et 2 : se basent uniquement sur les cartes mémorisées
+                int somme = 0;
+                for (Carte carte : cartesVues.values()) {
+                    somme += carte.getValeur();
+                }
+                // Plus il connaît de cartes, plus il est sûr
+                if (cartesVues.size() >= 3 && somme <= seuilAnnonce) {
+                    return true;
+                }
+                return false;
+
+            default:
+                return false;
         }
-        return sommeValeurs <= seuilAnnonce;
     }
 
     private int choisirSourceCarte(Deck deck) {
@@ -121,7 +140,7 @@ public class JoueurIA extends Joueur {
             return 2; // Niveau 1 : Prend la défausse si c'est une carte faible
         }
 
-        if (niveauIA == 2 && derniereDefausse.possedeEffet()) {
+        if (niveauIA == 2 && (derniereDefausse.possedeEffet() || derniereDefausse.getValeur() <= 5)) {
             return 2; // Niveau 2 : Privilégie les cartes avec effet
         }
         return 1;
@@ -140,12 +159,12 @@ public class JoueurIA extends Joueur {
                 return random.nextBoolean() ? 1 : 2;
 
             case 1:
-                return meilleureQueUneCarte(cartePiochee) ? 1 : 2;
+                return meilleureQueUneCarteMemorisee(cartePiochee) ? 1 : 2;
 
             case 2:
                 if (cartePiochee.possedeEffet())
                     return 2;
-                return meilleureQueUneCarte(cartePiochee) ? 1 : 2;
+                return meilleureQueUneCarteMemorisee(cartePiochee) ? 1 : 2;
 
             default:
                 return 2;
@@ -153,17 +172,34 @@ public class JoueurIA extends Joueur {
     }
 
     private int choisirCarteAEchanger() {
-        int pireIndex = 0;
-        for (int i = 1; i < mainJoueur.size(); i++) {
-            if (mainJoueur.get(i).getValeur() > mainJoueur.get(pireIndex).getValeur()) {
-                pireIndex = i;
-            }
+        if (niveauIA == 0) {
+            // Niveau 0 : choix totalement aléatoire
+            return random.nextInt(mainJoueur.size());
         }
-        return pireIndex;
+
+        // Niveau 1 ou 2 : utiliser les cartes mémorisées
+        if (!cartesVues.isEmpty()) {
+            int indexMax = -1;
+            int valeurMax = -1;
+
+            for (Map.Entry<Integer, Carte> entry : cartesVues.entrySet()) {
+                int index = entry.getKey();
+                int valeur = entry.getValue().getValeur();
+
+                if (valeur > valeurMax) {
+                    valeurMax = valeur;
+                    indexMax = index;
+                }
+            }
+
+            return indexMax;
+
+        }
+        return random.nextInt(mainJoueur.size());
     }
 
-    private boolean meilleureQueUneCarte(Carte cartePiochee) {
-        for (Carte c : mainJoueur) {
+    private boolean meilleureQueUneCarteMemorisee(Carte cartePiochee) {
+        for (Carte c : cartesVues.values()) {
             if (cartePiochee.getValeur() < c.getValeur()) {
                 return true;
             }
@@ -190,6 +226,7 @@ public class JoueurIA extends Joueur {
                     System.out.println("L'IA regarde sa carte à l'index " + choix);
                     message = "Joueur " + getJoueurID() + " regarde sa carte à l'index " + choix;
                     plateauGraphique.afficherMessageIA(message);
+                    ajouterCarteVue(choix, mainJoueur.get(choix - 1));
                 }
                 case NEUF, DIX -> {
                     // Effet : Regarder une carte d'un autre joueur
@@ -396,6 +433,7 @@ public class JoueurIA extends Joueur {
         Carte carteRegardee = mainJoueur.get(choix);
         // carteRegardee.retourner(); // La rendre visible
         System.out.println("L'IA regarde sa carte : " + carteRegardee);
+        ajouterCarteVue(choix, carteRegardee);
         // Effet : Regarder une carte d'un autre joueur
         Joueur autreJoueur = choisirAdversaireAutomatique(joueurs);
         if (autreJoueur != null) {
@@ -477,4 +515,23 @@ public class JoueurIA extends Joueur {
         }
     }
 
+    // Méthode pour mettre à jour la mémoire des cartes vues
+    public void ajouterCarteVue(int index, Carte carte) {
+        cartesVues.put(index, carte);
+    }
+
+    // Méthode pour obtenir une carte vue
+    public Carte obtenirCarteVue(int index) {
+        return cartesVues.get(index);
+    }
+
+    // Méthode pour vérifier si une carte a déjà été vue
+    public boolean aDejaVuCarte(int index) {
+        return cartesVues.containsKey(index);
+    }
+
+    // Méthode pour retirer une carte de la mémoire
+    public void retirerCarteVue(int index) {
+        cartesVues.remove(index);
+    }
 }
