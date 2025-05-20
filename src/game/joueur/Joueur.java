@@ -551,6 +551,9 @@ public class Joueur {
         if (piochee.isVisible()) {
             piochee.retourner();
         }
+        if (this instanceof JoueurIA) {
+            ((JoueurIA) this).ajouterCarteVue(indexCarteEchange, piochee);
+        }
 
     }
 

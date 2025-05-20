@@ -33,6 +33,11 @@ public class Game {
         currentManche = new Manche(joueurs, variante, deck);
         plateauGraphique.setCarteVisible(true);
         plateauGraphique.setComponentsEnabled(false);
+        for (Joueur joueur : joueurs) {
+            if (joueur instanceof JoueurIA) {
+                ((JoueurIA) joueur).memoriserDeuxPremieresCartes();
+            }
+        }
         new SwingWorker<Void, Void>() {
             @Override
             protected Void doInBackground() throws Exception {

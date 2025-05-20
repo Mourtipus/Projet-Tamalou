@@ -131,19 +131,40 @@ public class JoueurIA extends Joueur {
     }
 
     private int choisirSourceCarte(Deck deck) {
-        if (niveauIA == 0 || deck.defausseEstVide()) {
-            return 1; // Pioche aléatoirement
+        if (deck.defausseEstVide()) {
+            return 1; // Pioche aléatoirement si la défausse est vide
         }
 
         Carte derniereDefausse = deck.voirDerniereCarteDefausse();
+
+        if (niveauIA == 0) {
+            return random.nextBoolean() ? 1 : 2; // Niveau 0 : choix aléatoire
+        }
+
+        if (derniereDefausse.possedeEffet()) {
+            double probabilitePrendreDefausse = 0.0;
+            switch (niveauIA) {
+                case 1:
+                    probabilitePrendreDefausse = 0.3; // 40% de chance de prendre la défausse pour le niveau 1
+                    break;
+                case 2:
+                    probabilitePrendreDefausse = 0.5; // 70% de chance de prendre la défausse pour le niveau 2
+                    break;
+            }
+            if (random.nextDouble() < probabilitePrendreDefausse) {
+                return 2; // Prendre la défausse
+            }
+        }
+
         if (niveauIA == 1 && derniereDefausse.getValeur() <= 5) {
             return 2; // Niveau 1 : Prend la défausse si c'est une carte faible
         }
 
-        if (niveauIA == 2 && (derniereDefausse.possedeEffet() || derniereDefausse.getValeur() <= 5)) {
-            return 2; // Niveau 2 : Privilégie les cartes avec effet
+        if (niveauIA == 2 && derniereDefausse.getValeur() <= 5) {
+            return 2; // Niveau 2 : Prend la défausse si c'est une carte faible
         }
-        return 1;
+
+        return 1; // Par défaut, pioche une carte de la pioche
     }
 
     /**
@@ -177,8 +198,38 @@ public class JoueurIA extends Joueur {
             return random.nextInt(mainJoueur.size());
         }
 
-        // Niveau 1 ou 2 : utiliser les cartes mémorisées
-        if (!cartesVues.isEmpty()) {
+        // Niveau 1 : utiliser les cartes mémorisées avec une probabilité d'oubli
+        if (niveauIA == 1 && !cartesVues.isEmpty()) {
+            int indexMax = -1;
+            int valeurMax = -1;
+
+            // Trouver la pire carte mémorisée
+            for (Map.Entry<Integer, Carte> entry : cartesVues.entrySet()) {
+                int index = entry.getKey();
+                int valeur = entry.getValue().getValeur();
+
+                if (valeur > valeurMax) {
+                    valeurMax = valeur;
+                    indexMax = index;
+                }
+            }
+
+            // Introduire une probabilité d'oubli uniquement pour le niveau 1
+            double probabiliteOubli = 0.2; // 20% de chance d'oublier
+            if (random.nextDouble() < probabiliteOubli) {
+                // Choisir une autre carte aléatoirement
+                List<Integer> indices = new ArrayList<>(cartesVues.keySet());
+                indices.remove(Integer.valueOf(indexMax)); // Exclure la pire carte
+                if (!indices.isEmpty()) {
+                    indexMax = indices.get(random.nextInt(indices.size()));
+                }
+            }
+
+            return indexMax;
+        }
+
+        // Niveau 2 : utiliser les cartes mémorisées sans probabilité d'oubli
+        if (niveauIA == 2 && !cartesVues.isEmpty()) {
             int indexMax = -1;
             int valeurMax = -1;
 
@@ -193,8 +244,8 @@ public class JoueurIA extends Joueur {
             }
 
             return indexMax;
-
         }
+
         return random.nextInt(mainJoueur.size());
     }
 
@@ -518,6 +569,15 @@ public class JoueurIA extends Joueur {
     // Méthode pour mettre à jour la mémoire des cartes vues
     public void ajouterCarteVue(int index, Carte carte) {
         cartesVues.put(index, carte);
+    }
+
+    public void memoriserDeuxPremieresCartes() {
+        if (mainJoueur.size() >= 2) {
+            for (int i = 0; i < 2; i++) {
+                Carte carte = mainJoueur.get(i);
+                ajouterCarteVue(i, carte);
+            }
+        }
     }
 
     // Méthode pour obtenir une carte vue
