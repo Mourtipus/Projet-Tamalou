@@ -86,7 +86,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
 
         scoreLabels = new ArrayList<>();
         for (Joueur j : joueurs) {
-            JLabel label = new JLabel("Joueur "+ j.getJoueurID() + " : " + j.getScore() + " points");
+            JLabel label = new JLabel("Joueur " + j.getJoueurID() + " : " + j.getScore() + " points");
             scoreLabels.add(label);
             scorePanel.add(label);
         }
@@ -298,18 +298,19 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
     }
 
     private void afficherMenu() {
-    String[] options = { "Reprendre", "Options", "Quitter" };
-    Runnable[] actions = new Runnable[3];
-    actions[0] = () -> { };
-    actions[1] = () -> {
-        JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
-        frame.setContentPane(new game.menu.OptionsMenu(frame, musique, this)); 
-        frame.revalidate();
-    };
-    actions[2] = () -> System.exit(0);
+        String[] options = { "Reprendre", "Options", "Quitter" };
+        Runnable[] actions = new Runnable[3];
+        actions[0] = () -> {
+        };
+        actions[1] = () -> {
+            JFrame frame = (JFrame) SwingUtilities.getWindowAncestor(this);
+            frame.setContentPane(new game.menu.OptionsMenu(frame, musique, this));
+            frame.revalidate();
+        };
+        actions[2] = () -> System.exit(0);
 
-    showElegantPopup("Choisissez une option :", options, actions, -200);
-}
+        showElegantPopup("Choisissez une option :", options, actions, -200);
+    }
 
     public void afficherScores(Graphics g) {
         g.setFont(new Font("Arial", Font.PLAIN, 12));
@@ -401,6 +402,9 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
 
     private void afficherCartePiochée(Carte carte) {
         try {
+            if (!carte.isVisible()) {
+                carte.retourner();
+            }
             String imagePath = getImagePath(carte);
             Image img = ImageIO.read(new File(imagePath));
             img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
@@ -547,6 +551,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
         mainJoueur2Vue.actualiserAffichage(joueur2);
         mainJoueur3Vue.actualiserAffichage(joueur3);
         mainJoueur4Vue.actualiserAffichage(joueur4);
+        actuThemePioche();
         // Met en surbrillance la main du joueur courant (optionnel)
         mainJoueur1Vue.setBorder(currentPlayerIndex == 0 ? BorderFactory.createLineBorder(Color.YELLOW, 3) : null);
         mainJoueur2Vue.setBorder(currentPlayerIndex == 1 ? BorderFactory.createLineBorder(Color.YELLOW, 3) : null);
@@ -590,7 +595,7 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
     private void mettreAJourScores() {
         for (int i = 0; i < joueurs.size(); i++) {
             Joueur j = joueurs.get(i);
-            scoreLabels.get(i).setText("Joueur "+ j.getJoueurID() + " : " + j.getScore() + " points");
+            scoreLabels.get(i).setText("Joueur " + j.getJoueurID() + " : " + j.getScore() + " points");
         }
     }
 
@@ -803,6 +808,16 @@ public class PlateauGraphiqueMulti extends JPanel implements Observateur {
                 }
             }
             valoPanel.add(label);
+        }
+    }
+
+    private void actuThemePioche() {
+        try {
+            Image img = ImageIO.read(new File("Images/" + CarteVue.themeFolder + "/dos-bleu-1.png"));
+            img = img.getScaledInstance(80, 120, Image.SCALE_SMOOTH);
+            piocheLabel.setIcon(new ImageIcon(img));
+        } catch (IOException e) {
+            piocheLabel.setText("Erreur");
         }
     }
 }
