@@ -60,7 +60,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
     private DuelAnimationPanel animationPanel;
     private JPanel animationLayer;
     private int pouvoirActif = -1;
-    private JButton btnPouvoir; // pour pouvoir le désactiver
+    private JButton btnPouvoir;
     private JPanel tutorielPanel;
     private boolean tutorielVisible = false;
     private boolean afficherTutorielAuDemarrage = false;
@@ -707,7 +707,7 @@ public class PlateauGraphique extends JPanel implements Observateur {
         }
     }
 
-    // 🔥 Nouvelle méthode qui récupère l'image en fonction du thème défini
+    //nouvelle méthode qui récupère l'image en fonction du thème défini
     private String getImagePath(Carte carte) {
         String themePath = "Images/" + CarteVue.themeFolder + "/"; // 🔹 Utilisation du thème global
 
@@ -727,11 +727,11 @@ public class PlateauGraphique extends JPanel implements Observateur {
 
             return themePath + valeur + "-" + couleur + "-1.png"; // Exemple: Images/1/07-trefle-1.png
         } else {
-            return themePath + "dos-bleu-1.png"; // Dos de la carte
+            return themePath + "dos-bleu-1.png";
         }
     }
 
-    // 🔥 Affichage d'une carte piochée avec le bon thème
+    
     private void afficherCartePiochée(Carte carte) {
         try {
             if (!carte.isVisible()) {
@@ -1118,8 +1118,8 @@ public class PlateauGraphique extends JPanel implements Observateur {
         contenuPanel.add(texteTutoriel, BorderLayout.CENTER);
 
         try {
-            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); // Chemin de votre image
-            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH); // Taille ajustable
+            Image img = ImageIO.read(new File("imageMenu/tete.jpg")); 
+            img = img.getScaledInstance(200, 200, Image.SCALE_SMOOTH);
             JLabel imageLabel = new JLabel(new ImageIcon(img));
 
             JPanel imagePanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));

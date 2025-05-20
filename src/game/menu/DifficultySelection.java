@@ -66,9 +66,9 @@ public class DifficultySelection extends JPanel {
         btnEasy = createImageButton(easyIcon, easyHoverIcon);
         btnEasy.setBounds(middleW - 100, middleH - 100, 200, 70);
         btnEasy.addActionListener(e -> {
-            Musique.getInstance().stopMusic(); // Arrête la musique actuelle
+            Musique.getInstance().stopMusic();
             frame.dispose(); // Ferme le menu
-            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
+            Musique.getInstance().playMusic2("Musique/yu.wav");
             lancer_partie(SelectionVar.var, 0);
         });
         add(btnEasy);
@@ -76,9 +76,9 @@ public class DifficultySelection extends JPanel {
         btnMedium = createImageButton(mediumIcon, mediumHoverIcon);
         btnMedium.setBounds(middleW - 100, middleH, 200, 70);
         btnMedium.addActionListener(e -> {
-            Musique.getInstance().stopMusic(); // Arrête la musique actuelle
+            Musique.getInstance().stopMusic();
             frame.dispose(); // Ferme le menu
-            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
+            Musique.getInstance().playMusic2("Musique/yu.wav");
             lancer_partie(SelectionVar.var, 1);
         });
         add(btnMedium);
@@ -86,9 +86,9 @@ public class DifficultySelection extends JPanel {
         btnHard = createImageButton(hardIcon, hardHoverIcon);
         btnHard.setBounds(middleW - 100, middleH + 100, 200, 70);
         btnHard.addActionListener(e -> {
-            Musique.getInstance().stopMusic(); // Arrête la musique actuelle
+            Musique.getInstance().stopMusic();
             frame.dispose(); // Ferme le menu
-            Musique.getInstance().playMusic2("Musique/yu.wav"); // Joue la nouvelle musique
+            Musique.getInstance().playMusic2("Musique/yu.wav");
             lancer_partie(SelectionVar.var, 2);
         });
         add(btnHard);
@@ -98,8 +98,8 @@ public class DifficultySelection extends JPanel {
         btnRetour.setBorderPainted(false); // Supprime la bordure
         btnRetour.setContentAreaFilled(false); // Supprime le fond du bouton
         btnRetour.setFocusPainted(false); // Supprime l'effet de sélection
-        btnRetour.setOpaque(false); // Rend le bouton totalement transparent
-        btnRetour.setRolloverIcon(retourHoverIcon); // Image au survol
+        btnRetour.setOpaque(false);
+        btnRetour.setRolloverIcon(retourHoverIcon); 
         btnRetour.addActionListener(e -> {
             frame.setContentPane(new SelectionVar(frame, false)); // Retour au précédent
             frame.revalidate();

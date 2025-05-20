@@ -30,7 +30,7 @@ public class WaitMenu extends JPanel {
         this.isHost = (server != null);
         setLayout(new BorderLayout());
 
-        // Panel gauche (joueurs)
+        //(joueurs)
         JPanel leftPanel = new JPanel(new BorderLayout());
         playerListModel = new DefaultListModel<>();
         playerList = new JList<>(playerListModel);
@@ -41,7 +41,7 @@ public class WaitMenu extends JPanel {
         startButton.addActionListener(e -> startGame());
         leftPanel.add(startButton, BorderLayout.SOUTH);
 
-        // Panel central (chat)
+        //(chat)
         JPanel centerPanel = new JPanel(new BorderLayout());
         chatArea = new JTextArea();
         chatArea.setEditable(false);

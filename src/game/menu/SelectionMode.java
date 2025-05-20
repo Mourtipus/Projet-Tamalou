@@ -16,7 +16,7 @@ public class SelectionMode extends JPanel {
     private JButton btnSolo;
     private JButton btnMultiplayer;
     private JButton btnRetour;
-    private JButton btnTutoriel; // Nouveau bouton tutoriel
+    private JButton btnTutoriel;
     private ImageIcon soloIcon;
     private ImageIcon soloHoverIcon;
     private ImageIcon multiplayerIcon;
@@ -84,7 +84,7 @@ public class SelectionMode extends JPanel {
 
         add(btnLocalMulti);
 
-        // Bouton Tutoriel
+      
         JButton btnTutoriel = createImageButton(tutorielIcon, tutorielIcon);
 
         btnTutoriel.setBounds(middleW - 100, middleH + 150, 200, 70);
@@ -94,8 +94,8 @@ public class SelectionMode extends JPanel {
         btnTutoriel.addActionListener(e -> {
             Musique musicPlayer = Musique.getInstance();
             musicPlayer.playSoundEffect("Musique/po.wav");
-            musicPlayer.stopMusic(); // Arrête la musique actuelle
-            musicPlayer.playMusic2("Musique/Clair.wav"); // Joue la nouvelle musique
+            musicPlayer.stopMusic();
+            musicPlayer.playMusic2("Musique/Clair.wav");
             musicPlayer.playSoundEffect("Musique/po.wav");
             // Lancer la partie en mode tutoriel (gamemode=0, ia=0, tutoriel=true)
             game.Game.lancer_partie(Variante.ORIGINALE, 0, true);
@@ -104,17 +104,17 @@ public class SelectionMode extends JPanel {
         });
         add(btnTutoriel);
 
-        // Bouton Retour
+       
         btnRetour = new JButton(retourIcon);
         btnRetour.setBounds(50, 50, retourIcon.getIconWidth(), retourIcon.getIconHeight()); // Taille ajustée à l'image
         btnRetour.setBorderPainted(false); // Supprime la bordure
         btnRetour.setContentAreaFilled(false); // Supprime le fond du bouton
         btnRetour.setFocusPainted(false); // Supprime l'effet de sélection
-        btnRetour.setOpaque(false); // Rend le bouton totalement transparent
-        btnRetour.setRolloverIcon(retourHoverIcon); // Image au survol
+        btnRetour.setOpaque(false);
+        btnRetour.setRolloverIcon(retourHoverIcon);
         btnRetour.addActionListener(e -> {
 
-            frame.setContentPane(new MainMenu(frame)); // Retour au menu principal
+            frame.setContentPane(new MainMenu(frame));
 
             frame.revalidate();
         });

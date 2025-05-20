@@ -74,7 +74,7 @@ public class SelectionVar extends JPanel {
             if (SelectionVar.mult) {
                 lancer_partiemulti(var);
                 Musique.getInstance().stopMusic();
-                Musique.getInstance().playMusic2("Musique/yu.wav"); // Arrête la musique actuelle
+                Musique.getInstance().playMusic2("Musique/yu.wav");
                 frame.dispose(); // Ferme le menu
             } else {
                 Musique musicPlayer = Musique.getInstance();
@@ -91,7 +91,7 @@ public class SelectionVar extends JPanel {
             var = Variante.V_ONE;
             if (SelectionVar.mult) {
                 Musique.getInstance().stopMusic();
-                Musique.getInstance().playMusic2("Musique/yu.wav"); // Arrête la musique actuelle
+                Musique.getInstance().playMusic2("Musique/yu.wav");
                 frame.dispose(); // Ferme le menu
                 lancer_partiemulti(var);
             } else {
@@ -109,7 +109,7 @@ public class SelectionVar extends JPanel {
             var = Variante.V_POKER;
             if (SelectionVar.mult) {
                 Musique.getInstance().stopMusic();
-                Musique.getInstance().playMusic2("Musique/yu.wav"); // Arrête la musique actuelle
+                Musique.getInstance().playMusic2("Musique/yu.wav");
                 frame.dispose(); // Ferme le menu
                 lancer_partiemulti(var);
             } else {
@@ -127,9 +127,9 @@ public class SelectionVar extends JPanel {
         btnRetour.setContentAreaFilled(false); // Supprime le fond du bouton
         btnRetour.setFocusPainted(false); // Supprime l'effet de sélection
         btnRetour.setOpaque(false); // Rend le bouton totalement transparent
-        btnRetour.setRolloverIcon(retourHoverIcon); // Image au survol
+        btnRetour.setRolloverIcon(retourHoverIcon);
         btnRetour.addActionListener(e -> {
-            frame.setContentPane(new SelectionMode(frame)); // Retour au menu principal
+            frame.setContentPane(new SelectionMode(frame)); //revenir au menu pré
             frame.revalidate();
         });
         add(btnRetour);

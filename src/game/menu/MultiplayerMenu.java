@@ -14,25 +14,25 @@ public class MultiplayerMenu extends JPanel {
         setLayout(null);
         setPreferredSize(new Dimension(800, 600));
 
-        // Titre
+        
         JLabel titleLabel = new JLabel("Multijoueur", SwingConstants.CENTER);
         titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
         titleLabel.setBounds(0, 20, 800, 30);
         add(titleLabel);
 
-        // Bouton Créer serveur
+        
         btnCreateServer = new JButton("Créer un serveur");
         btnCreateServer.setBounds(300, 150, 200, 50);
         btnCreateServer.addActionListener(e -> createServer());
         add(btnCreateServer);
 
-        // Bouton Rejoindre serveur
+        
         btnJoinServer = new JButton("Rejoindre un serveur");
         btnJoinServer.setBounds(300, 220, 200, 50);
         btnJoinServer.addActionListener(e -> joinServer());
         add(btnJoinServer);
 
-        // Bouton Retour
+       
         btnRetour = new JButton("Retour");
         btnRetour.setBounds(20, 20, 80, 30);
         btnRetour.addActionListener(e -> returnToMainMenu());
