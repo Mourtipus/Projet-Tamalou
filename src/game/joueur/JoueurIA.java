@@ -346,15 +346,15 @@ public class JoueurIA extends Joueur {
                                     Carte carteEchange = choisirCarteFaceCacheeAutomatique(joueur2);
                                     if (carteEchange != null) {
                                         // Échange les deux cartes
-                                        int index1 = joueur1.getMain().indexOf(carteRegardee) + 1;
-                                        int index2 = joueur2.getMain().indexOf(carteEchange) + 1;
+                                        int index1 = joueur1.getMain().indexOf(carteRegardee);
+                                        int index2 = joueur2.getMain().indexOf(carteEchange);
 
                                         joueur1.getMain().set(index1, carteEchange);
                                         joueur2.getMain().set(index2, carteRegardee);
 
                                         System.out.println("L'IA échange " + carteRegardee + " avec " + carteEchange);
                                         message = "Joueur " + getJoueurID()
-                                                + "décide d'échanger la carte regardé avec la carte" + index2
+                                                + "décide d'échanger la carte regardé avec la carte" + (index2 + 1)
                                                 + "du joueur " + joueur2.getJoueurID();
 
                                         plateauGraphique.afficherMessageIA(message);
